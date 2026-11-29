@@ -105,6 +105,7 @@ public class SimpleDebuggerWorkFlow {
 		}
 		SimpleDebuggerLogger.info("DEBUGGER STARTED");
 		DebuggerContext.context().setStatus(SimpleDebuggerStatus.DEBUGGER_STARTED);
+		startBreakpointMonitor();
 		TargetVirtualMachineRepresentation.getInstance().getVirtualMachine().resume();
 
 		while (DebuggerContext.context().isRunning()) {
@@ -144,6 +145,26 @@ public class SimpleDebuggerWorkFlow {
 			}
 			eventSet.resume();
 		}
+	}
+	
+	private void startBreakpointMonitor() {
+	    Thread breakpointMonitor = new Thread(() -> {
+	        while (DebuggerContext.context().isRunning()) {
+	            TargetApplicationBreakpointRepresentation.getInstance()
+	                    .refreshPendingBreakpoints();
+
+	            try {
+	                Thread.sleep(500);
+	            } catch (InterruptedException e) {
+	                Thread.currentThread().interrupt();
+	                break;
+	            }
+	        }
+	    });
+
+	    breakpointMonitor.setName("Breakpoint Monitor");
+	    breakpointMonitor.setDaemon(true);
+	    breakpointMonitor.start();
 	}
 
 	private void prepareDebug(EventQueue queue, String mainClassName) {

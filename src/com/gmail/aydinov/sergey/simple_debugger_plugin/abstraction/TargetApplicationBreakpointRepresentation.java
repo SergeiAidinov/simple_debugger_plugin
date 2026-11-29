@@ -144,12 +144,76 @@ public class TargetApplicationBreakpointRepresentation implements BreakpointSubs
 	}
 
 	public synchronized void refreshBreakpoints() {
-		for (BreakpointWrapper wrapper : breakpoints) {
-			deleteJdiRequest(wrapper);
-		}
-		breakpoints.clear();
 
-		Arrays.stream(breakpointManager.getBreakpoints()).forEach(this::addBreakepoint);
+	    SimpleDebuggerLogger.info("=== REFRESH BREAKPOINTS STARTED ===");
+
+	    for (BreakpointWrapper wrapper : breakpoints) {
+	        deleteJdiRequest(wrapper);
+	    }
+
+	    breakpoints.clear();
+
+	    IBreakpoint[] eclipseBreakpoints = breakpointManager.getBreakpoints();
+
+	    SimpleDebuggerLogger.info(
+	        "ECLIPSE BREAKPOINTS COUNT: " + eclipseBreakpoints.length);
+
+	    for (IBreakpoint breakpoint : eclipseBreakpoints) {
+
+	        try {
+	            SimpleDebuggerLogger.info(
+	                "ECLIPSE BREAKPOINT: enabled=" + breakpoint.isEnabled()
+	                + ", type=" + getTypeName(breakpoint)
+	                + ", line=" + getLineNumber(breakpoint));
+	        } catch (CoreException e) {
+	            SimpleDebuggerLogger.error("Cannot read breakpoint state", e);
+	        }
+
+	        addBreakepoint(breakpoint);
+	    }
+
+	    SimpleDebuggerLogger.info(
+	        "REGISTERED BREAKPOINTS COUNT: " + breakpoints.size());
+
+	    for (BreakpointWrapper wrapper : breakpoints) {
+	        SimpleDebuggerLogger.info(
+	            "REGISTERED BREAKPOINT: type="
+	            + getTypeName(wrapper.getBreakpoint())
+	            + ", line=" + getLineNumber(wrapper.getBreakpoint())
+	            + ", JDI REQUEST="
+	            + (wrapper.getBreakpointRequest() == null ? "NULL" : "CREATED"));
+	    }
+
+	    SimpleDebuggerLogger.info("=== REFRESH BREAKPOINTS FINISHED ===");
+	}
+	
+	public synchronized void refreshPendingBreakpoints() {
+
+	    for (BreakpointWrapper wrapper : breakpoints) {
+
+	        // Уже зарегистрированные JDI-запросы не трогаем
+	        if (wrapper.getBreakpointRequest() != null)
+	            continue;
+
+	        Optional<Location> locationOptional = findLocation(wrapper.getBreakpoint());
+
+	        if (locationOptional.isEmpty())
+	            continue;
+
+	        BreakpointRequest br = TargetVirtualMachineRepresentation
+	                .getInstance()
+	                .getVirtualMachine()
+	                .eventRequestManager()
+	                .createBreakpointRequest(locationOptional.get());
+
+	        br.enable();
+	        wrapper.setBreakpointRequest(br);
+
+	        SimpleDebuggerLogger.info(
+	                "PENDING BREAKPOINT ACTIVATED: type="
+	                + getTypeName(wrapper.getBreakpoint())
+	                + ", line=" + getLineNumber(wrapper.getBreakpoint()));
+	    }
 	}
 
 	// ======================================================================
@@ -178,6 +242,9 @@ public class TargetApplicationBreakpointRepresentation implements BreakpointSubs
 
 		List<ReferenceType> classes = TargetVirtualMachineRepresentation.getInstance().getVirtualMachine()
 				.classesByName(className);
+		SimpleDebuggerLogger.info(
+			    "FIND LOCATION: class=" + className
+			    + ", loaded classes count=" + classes.size());
 		if (classes.isEmpty())
 			return Optional.empty();
 
