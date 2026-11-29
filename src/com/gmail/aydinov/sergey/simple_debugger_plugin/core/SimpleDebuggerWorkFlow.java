@@ -107,7 +107,7 @@ public class SimpleDebuggerWorkFlow {
 		DebuggerContext.context().setStatus(SimpleDebuggerStatus.DEBUGGER_STARTED);
 		startBreakpointMonitor();
 		TargetVirtualMachineRepresentation.getInstance().getVirtualMachine().resume();
-
+		try {
 		while (DebuggerContext.context().isRunning()) {
 			TargetApplicationRepresentation.getInstance().takeSnapshotOfTargetApplication(
 					TargetVirtualMachineRepresentation.getInstance().getVirtualMachine(), null);
@@ -144,6 +144,13 @@ public class SimpleDebuggerWorkFlow {
 				}
 			}
 			eventSet.resume();
+		}
+		} catch (com.sun.jdi.VMDisconnectedException e) {
+		    SimpleDebuggerLogger.info("Target application terminated. Debugger disconnected.");
+		} finally {
+			SimpleDebuggerEventCollector.instance().collectDebugEvent(new DebugEvent<SimpleDebuggerEventType>(SimpleDebuggerEventType.USER_CLOSED_INSPECTION_SEANCE, null));
+			SimpleDebuggerEventCollector.instance().collectDebugEvent(new DebugEvent<SimpleDebuggerEventType>(SimpleDebuggerEventType.USER_CLOSED_DEBUG_WINDOW, null));
+			DebuggerContext.context().setStatus(SimpleDebuggerStatus.DEBUGGER_STOPPED);
 		}
 	}
 	

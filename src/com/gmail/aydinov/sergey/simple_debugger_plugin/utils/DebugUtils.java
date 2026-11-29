@@ -21,6 +21,7 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.TripletDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.UserInvokedMethodEventDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.DebugWindowDataDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.InnerElementRepresentationDTO;
+import com.gmail.aydinov.sergey.simple_debugger_plugin.logging.SimpleDebuggerLogger;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.AbstractElementRepresentation;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.UniversalElementRepresentation;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.AbstractElementRepresentation.Tag;
@@ -41,6 +42,7 @@ import com.sun.jdi.FloatValue;
 import com.sun.jdi.IncompatibleThreadStateException;
 import com.sun.jdi.IntegerValue;
 import com.sun.jdi.InterfaceType;
+import com.sun.jdi.InvocationException;
 import com.sun.jdi.LocalVariable;
 import com.sun.jdi.Location;
 import com.sun.jdi.LongValue;
@@ -54,6 +56,7 @@ import com.sun.jdi.StackFrame;
 import com.sun.jdi.StringReference;
 import com.sun.jdi.ThreadReference;
 import com.sun.jdi.Type;
+import com.sun.jdi.VMDisconnectedException;
 import com.sun.jdi.Value;
 import com.sun.jdi.VirtualMachine;
 import com.sun.jdi.event.BreakpointEvent;
@@ -820,9 +823,21 @@ public class DebugUtils {
 
 						// next()
 						ClassType iteratorType = (ClassType) iterator.referenceType();
+
+						Method hasNextMethod = iteratorType.concreteMethodByName("hasNext", "()Z");
+						BooleanValue hasNext = (BooleanValue) iterator.invokeMethod(
+						    thread, hasNextMethod, Collections.emptyList(),
+						    ObjectReference.INVOKE_SINGLE_THREADED);
+
+						if (!hasNext.value()) {
+						    return TripletDTO.of(collectionType, N_A, N_A);
+						}
+
 						Method nextMethod = iteratorType.concreteMethodByName("next", "()Ljava/lang/Object;");
-						ObjectReference entry = (ObjectReference) iterator.invokeMethod(thread, nextMethod,
-								Collections.emptyList(), ObjectReference.INVOKE_SINGLE_THREADED);
+
+						ObjectReference entry = (ObjectReference) iterator.invokeMethod(
+						    thread, nextMethod, Collections.emptyList(),
+						    ObjectReference.INVOKE_SINGLE_THREADED);
 
 						// getKey / getValue
 						ClassType entryType = (ClassType) entry.referenceType();
@@ -870,9 +885,16 @@ public class DebugUtils {
 						}
 
 						return TripletDTO.of(collectionType, collectionFirstParameter, collectionSecondParameter);
+					} catch (InvocationException e) {
+					    SimpleDebuggerLogger.error(
+					        "Exception occurred in target application during collection inspection", e);
+					    SimpleDebuggerLogger.error(
+					        "Target exception type: " + e.exception().referenceType().name(), e);
+					} catch (VMDisconnectedException e) {
+					    throw e;
 					} catch (Exception e) {
-						// TODO Auto-generated catch block
-						e.printStackTrace();
+					    SimpleDebuggerLogger.error(
+					        "Failed to determine collection type", e);
 					}
 
 				}

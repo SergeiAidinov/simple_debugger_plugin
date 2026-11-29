@@ -1,6 +1,7 @@
 package target_debug;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +26,9 @@ public class TargetImpl implements Target {
 	List<Tourist> touristList = testDataProvider.getListOfTourists();
 	private Tourist justTourist = touristMap.get(0);
 	private int[] simpleArray = {1, 2, 3};
+	private Map<Integer, Integer> emptyMap = Map.of();
+	private Set<String> emptySet = Collections.EMPTY_SET;
+	private List<String> emptyList = Collections.EMPTY_LIST;
 	
 	@Override
 	public void work() {

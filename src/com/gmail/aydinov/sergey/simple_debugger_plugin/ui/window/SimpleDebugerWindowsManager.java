@@ -142,6 +142,8 @@ public class SimpleDebugerWindowsManager implements Runnable {
 //				System.out.println("Ignored!!!");
 			}
 		}
+		if (Objects.nonNull(universalInspectorWindow)) universalInspectorWindow.close();
+		if (Objects.nonNull(mainWindow)) mainWindow.close();
 	}
 
 	/**

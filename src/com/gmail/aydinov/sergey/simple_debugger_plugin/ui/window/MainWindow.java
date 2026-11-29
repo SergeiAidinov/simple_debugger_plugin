@@ -257,8 +257,13 @@ public class MainWindow {
 	}
 
 	public void close() {
-		// TODO Auto-generated method stub
-		
+	    Display.getDefault().syncExec(() -> {
+	        if (Objects.isNull(shell) || shell.isDisposed())
+	            return;
+
+	        shell.removeListener(SWT.Close, shell.getListeners(SWT.Close)[0]);
+	        shell.close();
+	    });
 	}
 
 }
