@@ -72,6 +72,11 @@ public class UniversalInspectorWindow implements CurrentlyInspectedObjectIdHolde
 		Display display = Display.getDefault();
 
 		shell = new Shell(display);
+		shell.setImage(
+		        SimpleDebugerWindowsManager.instance()
+		            .icons.get("inspection_seance")
+		            .getFirst()
+		    );
 		shell.setText("Universal Object Inspector");
 		shell.setSize(900, 700);
 		shell.setLayout(new FillLayout());

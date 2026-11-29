@@ -24,6 +24,7 @@ public class TargetImpl implements Target {
 	Set<Tourist> touristSet = testDataProvider.getListOfTourists().stream().collect(Collectors.toSet());
 	List<Tourist> touristList = testDataProvider.getListOfTourists();
 	private Tourist justTourist = touristMap.get(0);
+	private int[] simpleArray = {1, 2, 3};
 	
 	@Override
 	public void work() {
