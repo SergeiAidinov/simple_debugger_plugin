@@ -79,14 +79,6 @@ public class UserObjectStructureTab implements InspectorTab {
 		if (!(abstractInspectionDTO instanceof UserObjectPageDTO dto))
 			return;
 		List<InnerElementRepresentationDTO> entries = dto.getEntries() != null ? dto.getEntries() : List.of();
-		System.out.println("=== SHOW PAGE ===");
-		System.out.println("dto       = " + System.identityHashCode(dto));
-		System.out.println("entries   = " + System.identityHashCode(entries));
-		System.out.println("objectId  = " + dto.getObjectId());
-		for (InnerElementRepresentationDTO e : entries) {
-			System.out.println("DTO       = " + System.identityHashCode(e) + " name=" + e.getElementName() + " value="
-					+ e.getValue() + " tag=" + e.getTag() + " objectId=" + e.getObjectId());
-		}
 		Display.getDefault().asyncExec(() -> {
 			if (root.isDisposed() || viewer.getTable().isDisposed())
 				return;

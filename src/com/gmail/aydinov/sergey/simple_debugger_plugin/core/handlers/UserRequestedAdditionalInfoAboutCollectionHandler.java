@@ -16,8 +16,6 @@ public class UserRequestedAdditionalInfoAboutCollectionHandler implements UIEven
 	@Override
 	public boolean handle(HandlerContext abstractUIEventContext, AbstractUIEvent abstractSimpleDebuggerUIEvent) {
 		UIEvent<InnerElementRepresentationDTO> userRequestedAdditionalInfo = (UIEvent<InnerElementRepresentationDTO>) abstractSimpleDebuggerUIEvent;
-		System.out.println(SimpleDebuggerEventType.USER_REQUESTED_ADDITIONAL_INFO_ABOUT_COLLECTION.name()
-				+ userRequestedAdditionalInfo.toString());
 		collectBriefInfoAboutCollection(userRequestedAdditionalInfo);
 		return false;
 	}

@@ -42,7 +42,6 @@ public class UserObjectInspectionDataProvider implements SimpleDataProvider {
 
 	@Override
 	public void handleElementRequest(InnerElementRepresentationDTO innerElementRepresentationDTO) {
-		System.out.println("OBJECT REQUEST");
 		cachedUserObjectPageDTO = cachePage();
 		if (cachedUserObjectPageDTO == null) {
 			System.err.println("Unable to build user object page.");
@@ -50,18 +49,12 @@ public class UserObjectInspectionDataProvider implements SimpleDataProvider {
 		}
 		cachedUserObjectPageDTO
 				.setBreadcrumbs(inspectionHandlerContext.getInspectionSeanceCache().groupBreadCrumbsintoPairs());
-		System.out.println(cachedUserObjectPageDTO);
 		debugEventCollector.collectDebugEvent(new DebugEvent<>(
 				SimpleDebuggerEventType.DISPLAY_PAGE_OF_INSPECTABLE_USER_OBJECT, cachedUserObjectPageDTO));
 	}
 
 	private UserObjectPageDTO cachePage() {
 		long requestedObjectId = innerElementRepresentationDTO.getObjectId();
-		System.out.println("================================");
-		System.out.println("TYPE: " + innerElementRepresentationDTO.getTypeOrReturnType());
-		System.out.println("VALUE: " + innerElementRepresentationDTO.getValue());
-		System.out.println("OBJECT ID: " + requestedObjectId);
-		System.out.println("================================");
 		// First, try to retrieve the object from the inspection cache.
 		ObjectReference objectReference = inspectionHandlerContext.getInspectionSeanceCache().getLoadedPieces()
 				.get(requestedObjectId);
@@ -72,7 +65,6 @@ public class UserObjectInspectionDataProvider implements SimpleDataProvider {
 				System.err.println("Target Virtual Machine is unavailable.");
 				return null;
 			}
-			long searchStart = System.currentTimeMillis();
 			search: for (ReferenceType type : vm.allClasses()) {
 				if (!(type instanceof ClassType classType)) {
 					continue;
@@ -84,7 +76,6 @@ public class UserObjectInspectionDataProvider implements SimpleDataProvider {
 					}
 				}
 			}
-			System.out.println("JDI OBJECT SEARCH TIME: " + (System.currentTimeMillis() - searchStart) + " ms");
 		}
 		if (objectReference == null) {
 			System.err.println("Object not found in target JVM or inspection cache. ID: " + requestedObjectId);
@@ -96,7 +87,6 @@ public class UserObjectInspectionDataProvider implements SimpleDataProvider {
 	}
 
 	private UserObjectPageDTO build(ObjectReference obj) {
-		long start = System.currentTimeMillis();
 		ReferenceType type = obj.referenceType();
 		// ===== ROOT OBJECT =====
 		UUID rootId = UUID.randomUUID();
@@ -123,7 +113,6 @@ public class UserObjectInspectionDataProvider implements SimpleDataProvider {
 				System.err.println("Unable to inspect field " + field.name() + ": " + exception);
 			}
 		}
-		System.out.println("FIELDS TIME: " + (System.currentTimeMillis() - start) + " ms");
 		// =========================================================
 		// METHODS (class behavior)
 		// =========================================================
@@ -145,7 +134,6 @@ public class UserObjectInspectionDataProvider implements SimpleDataProvider {
 				System.err.println("Unable to inspect method " + method.name() + ": " + exception);
 			}
 		}
-		System.out.println("TOTAL BUILD TIME: " + (System.currentTimeMillis() - start) + " ms");
 		List<InnerElementRepresentationDTO> dtoEntries = entries.stream()
 				.map(InnerElementRepresentationDTO.InnerElementRepresentationDTOFactory::fromElement).toList();
 		return UserObjectPageDTO.builder().elementName(obj.type().name()).elementType(obj.type().name())
@@ -158,7 +146,6 @@ public class UserObjectInspectionDataProvider implements SimpleDataProvider {
 	 * the JDI unique object ID.
 	 */
 	private void registerObjectReference(ObjectReference objectReference) {
-		System.out.println("REGISTER OBJECT: " + objectReference.uniqueID());
 		if (objectReference == null) {
 			return;
 		}

@@ -84,7 +84,6 @@ public class InspectionSeance {
 				if (initialEventHandled) {
 					try {
 						uiEvent = uiEventCollector.takeUiEvent();
-						System.out.println("EVENT IN SEANCE: " + uiEvent);
 					} catch (InterruptedException e) {
 					}
 				} else {

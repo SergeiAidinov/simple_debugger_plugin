@@ -132,7 +132,6 @@ public class UserChangedFieldHandler implements UIEventHandler {
 					"Cannot modify a field.");
 			return false;
 		}
-		System.out.println("FIELD: " + field);
 		return true;
 	}
 

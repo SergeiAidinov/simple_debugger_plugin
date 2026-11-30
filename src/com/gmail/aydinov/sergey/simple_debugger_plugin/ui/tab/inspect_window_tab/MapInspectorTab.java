@@ -142,7 +142,6 @@ public class MapInspectorTab implements InspectorTab {
 
 	private void setupClickListener(Table table) {
 		table.addListener(SWT.MouseDown, event -> {
-			System.out.println("MAP TAB: MOUSE DOWN");
 			TableItem item = table.getItem(new Point(event.x, event.y));
 			if (item == null)
 				return;

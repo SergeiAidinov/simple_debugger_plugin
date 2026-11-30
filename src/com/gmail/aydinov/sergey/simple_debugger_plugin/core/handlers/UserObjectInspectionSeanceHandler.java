@@ -1,6 +1,5 @@
 package com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers;
 
-import java.util.Map.Entry;
 import java.util.Objects;
 
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.DebuggerContext;
@@ -32,27 +31,17 @@ public class UserObjectInspectionSeanceHandler implements UIEventHandler {
 				uiEvent.getPayload().getValue(), 0);
 		DataProviderHolder dataProviderHolder = inspectionHandlerContext.getInspectionSeanceCache()
 				.getDataProviderHolders().get(id);
-		System.out.println("=================================");
-		System.out.println("REQUEST OBJECT ID = " + id);
-		System.out.println("PROVIDERS:");
 //		inspectionHandlerContext
 //		                    "  objectId=" + objectId
 //		                    + " holder=" + holder
-		for (Entry<Long, DataProviderHolder> entry : inspectionHandlerContext.getInspectionSeanceCache()
-				.getDataProviderHolders().entrySet()) {
-			System.out.println(entry.getKey() + " : " + entry.getValue());
-		}
-		System.out.println("=================================");
 		if (Objects.nonNull(dataProviderHolder)) {
 			SimpleDataProvider simpleDataProvider = (SimpleDataProvider) dataProviderHolder.getDataProvider();
-			System.out.println(dataProviderHolder.getDataProvider());
 			simpleDataProvider.handleElementRequest(uiEvent.getPayload());
 		} else {
 			UserObjectInspectionDataProvider userObjectInspectionDataProvider = new UserObjectInspectionDataProvider(
 					uiEvent.getPayload(), inspectionHandlerContext);
 			dataProviderHolder = new SimpleDataProviderHolderImpl(userObjectInspectionDataProvider,
 					DebuggerContext.context().getInspectionSeanceId());
-			System.out.println(dataProviderHolder.getClass());
 			inspectionHandlerContext.getInspectionSeanceCache().getDataProviderHolders().put(id, dataProviderHolder);
 			inspectionHandlerContext.getInspectionSeanceCache().getDataProviderHolders().get(id).startDataProvider();
 			inspectionHandlerContext.getInspectionSeanceCache().getDataProviderHolders().get(id).handleEvent(uiEvent);

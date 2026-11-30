@@ -713,9 +713,6 @@ public class DebugUtils {
 						key.type();
 						collectionFirstParameter = key.type().name();
 						collectionSecondParameter = value.type().name();
-						System.out.println("key = " + key.type());
-						System.out.println("value = " + value);
-						System.out.println(collectionType);
 						return TripletDTO.of(collectionType, collectionFirstParameter, collectionSecondParameter);
 					} catch (Exception e) {
 						// TODO Auto-generated catch block

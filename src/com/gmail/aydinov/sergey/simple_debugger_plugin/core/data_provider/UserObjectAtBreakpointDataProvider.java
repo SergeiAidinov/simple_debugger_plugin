@@ -35,16 +35,10 @@ public class UserObjectAtBreakpointDataProvider implements SimpleDataProvider {
 
 	@Override
 	public void handleElementRequest(InnerElementRepresentationDTO innerElementRepresentationDTO) {
-		System.out.println("=== OBJECT PAGE REQUEST ===");
-		System.out.println("anchor name     = " + anchor.getElementName());
-		System.out.println("anchor value    = " + anchor.getValue());
-		System.out.println("anchor objectId = " + anchor.getObjectId());
-		System.out.println("anchor tag      = " + anchor.getTag());
 		if (cachedPage == null) {
 			cachedPage = buildPage();
 		}
 		if (cachedPage == null) {
-			System.out.println("Unable to build object page");
 			return;
 		}
 		cachedPage.setBreadcrumbs(inspectionHandlerContext.getInspectionSeanceCache().groupBreadCrumbsintoPairs());
@@ -64,13 +58,8 @@ public class UserObjectAtBreakpointDataProvider implements SimpleDataProvider {
 	private UserObjectPageDTO buildPage() {
 		UniversalElementRepresentation objectRepresentation = findObjectRepresentation(anchor);
 		if (objectRepresentation == null) {
-			System.out.println("OBJECT REPRESENTATION NOT FOUND");
 			return null;
 		}
-		System.out.println("=== OBJECT REPRESENTATION FOUND ===");
-		System.out.println("object representation = " + objectRepresentation);
-		System.out.println("object id              = " + getObjectId(objectRepresentation));
-		System.out.println("object tag             = " + objectRepresentation.getTag());
 		List<InnerElementRepresentationDTO> fields = findObjectFields(objectRepresentation);
 		List<InnerElementRepresentationDTO> methods = findClassMethods(objectRepresentation);
 		List<InnerElementRepresentationDTO> entries = mergeEntries(fields, methods);
@@ -86,23 +75,14 @@ public class UserObjectAtBreakpointDataProvider implements SimpleDataProvider {
 	private UniversalElementRepresentation findObjectRepresentation(InnerElementRepresentationDTO anchor) {
 		List<UniversalElementRepresentation> elements = getUniversalElements();
 		Tag anchorTag = anchor.getTag();
-		System.out.println("=== TAG LOOKUP ===");
-		System.out.println("ANCHOR TAG: " + anchorTag);
 		if (anchorTag != null) {
 			for (UniversalElementRepresentation element : elements) {
 				Tag elementTag = element.getTag();
-				if (elementTag != null && Objects.equals(elementTag.getUniqueId(), anchorTag.getUniqueId())) {
-					System.out.println("SAME UNIQUE ID FOUND");
-					System.out.println("ELEMENT TAG: " + elementTag);
-					System.out.println("TAGS EQUAL: " + Objects.equals(elementTag, anchorTag));
-				}
 				if (Objects.equals(elementTag, anchorTag)) {
-					System.out.println("EXACT TAG MATCH");
 					return element;
 				}
 			}
 		}
-		System.out.println("NO EXACT TAG MATCH");
 		Long objectId = anchor.getObjectId();
 		if (objectId != null) {
 			for (UniversalElementRepresentation element : elements) {
@@ -127,13 +107,6 @@ public class UserObjectAtBreakpointDataProvider implements SimpleDataProvider {
 		if (objectTag == null) {
 			return List.of();
 		}
-		System.out.println("=== FIND OBJECT FIELDS ===");
-		System.out.println("object name = " + object.getElementName());
-		System.out.println("object tag = " + object.getTag());
-		System.out.println("object uniqueId = " + object.getTag().getUniqueId());
-		getUniversalElements().stream().filter(this::isField).filter(element -> element.getTag() != null)
-				.forEach(element -> System.out.println(
-						"FIELD: " + element.getElementName() + ", parentId = " + element.getTag().getParentId()));
 		return getUniversalElements().stream().filter(this::isField).filter(element -> element.getTag() != null)
 				.filter(element -> Objects.equals(element.getTag().getParentId(), objectTag.getUniqueId()))
 				.peek(element -> {

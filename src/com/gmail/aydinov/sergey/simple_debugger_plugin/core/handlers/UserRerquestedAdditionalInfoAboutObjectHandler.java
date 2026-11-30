@@ -45,7 +45,6 @@ public class UserRerquestedAdditionalInfoAboutObjectHandler implements UIEventHa
 
 	private void provideAdditionalInfoAboutObject(UIEvent<InnerElementRepresentationDTO> userRequestedAdditionalInfo) {
 		InnerElementRepresentationDTO anchorElement = userRequestedAdditionalInfo.getPayload();
-		System.out.println("ANCHOR: " + anchorElement.toString());
 		Optional<UniversalElementRepresentation> topLevelElementOptional = Optional.empty();
 		if (anchorElement.getElementType().equals(UniversalElementType.FIELD)) {
 			topLevelElementOptional = TargetApplicationRepresentation.getInstance().getAllElements().stream()
@@ -61,7 +60,6 @@ public class UserRerquestedAdditionalInfoAboutObjectHandler implements UIEventHa
 							return false;
 					}).map(e -> (UniversalElementRepresentation) e).findAny();
 		} else if (anchorElement.getElementType().equals(UniversalElementType.COLLECTION_ELEMENT)) {
-			System.out.println(anchorElement);
 			topLevelElementOptional = TargetApplicationRepresentation.getInstance().getAllElements().stream()
 					.filter(e -> {
 						if (Objects.nonNull(e.getObjectReference())) {

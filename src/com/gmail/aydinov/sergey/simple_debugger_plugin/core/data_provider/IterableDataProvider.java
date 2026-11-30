@@ -92,15 +92,6 @@ public class IterableDataProvider implements TerminableDataProvider {
 	}
 
 	private ArrayPageDTO createPage(NavigableMap<Integer, Value> selectedItems) {
-		ObjectReference collectionReference = iterableRepresentation.getObjectReference();
-		System.out.println("=== JDI TYPE DIAGNOSTICS ===");
-		System.out.println("Collection reference type: " + collectionReference.referenceType().name());
-		for (Value value : elements.values()) {
-			if (value != null) {
-				System.out.println("Element value type: " + value.type().name());
-				break;
-			}
-		}
 		Map<Integer, UniversalElementRepresentation> entries = new LinkedHashMap<>();
 		for (Entry<Integer, Value> entry : selectedItems.entrySet()) {
 			Value value = entry.getValue();
@@ -127,18 +118,11 @@ public class IterableDataProvider implements TerminableDataProvider {
 		String collectionType = iterableRepresentation.getObjectReference().referenceType().name();
 		String elementType = elements.values().stream().filter(value -> value != null).findFirst()
 				.map(value -> value.type().name()).orElse(null);
-		System.out.println("=== ARRAY PAGE DTO ===");
-		System.out.println("Collection name: " + iterableRepresentation.getElementName());
-		System.out.println("Collection type: " + collectionType);
-		System.out.println("Element type: " + elementType);
 		ArrayPageDTO page = ArrayPageDTO.builder().objectId(iterableRepresentation.getObjectReferenceId())
 				.elementName(iterableRepresentation.getElementName()).collectionType(collectionType)
 				.elementType(elementType).totalElements(totalEntries).currentPage(pageNumber).totalPages(totalPages)
 				.fromIndex(fromIndex).toIndex(toIndex).entries(entries).anchorTag(iterableRepresentation.getTag())
 				.build();
-		System.out.println("=== BUILT DTO ===");
-		System.out.println("Collection type: " + page.getCollectionType());
-		System.out.println("Element type: " + page.getElementType());
 		return page;
 	}
 

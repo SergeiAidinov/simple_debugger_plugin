@@ -132,7 +132,6 @@ public class DebugSessionImpl implements DebugSession {
 					// TODO Auto-generated catch block
 					e.printStackTrace();
 				}
-				System.out.println("EVENT IN DEGUG SESSION: " + uiEvent);
 				if (Objects.isNull(uiEvent))
 					continue;
 				if (uiEvent.getType() == SimpleDebuggerEventType.USER_PRESSED_RESUME_BUTTON)
@@ -202,14 +201,11 @@ public class DebugSessionImpl implements DebugSession {
 			List<UniversalElementRepresentation> allEntities = new ArrayList<>(snapShot.getFirst().values());
 //			allEntities.addAll(snapShot.getFirst().values().stream()
 			if (thisObject != null) {
-				System.out.println("Instance: " + thisObject);
 				breakpointInstance = allEntities.stream().filter(e -> Objects.nonNull(e.getObjectReference()))
 						.filter(e -> Objects.equals(e.getObjectReference().uniqueID(), thisObject.uniqueID()))
 						.findAny();
 			} else {
-				System.out.println("Static context (no instance)");
 				ReferenceType refType = frame.location().declaringType();
-				System.out.println(refType.name());
 				breakpointInstance = allEntities.stream().filter(e -> Objects.nonNull(e.getReferenceType()))
 						.filter(e -> Objects.equals(e.getReferenceType(), refType)).findAny();
 			}

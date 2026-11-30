@@ -42,12 +42,10 @@ public class UserRequestedCollectionPageHandler implements UIEventHandler {
 		try {
 			userReqeustedMapPageEvent = (UIEvent<PairDTO<InnerElementRepresentationDTO, Integer>>) abstractSimpleDebuggerUIEvent;
 		} catch (ClassCastException castException) {
-			System.out.println(castException);
 		}
 		final long id = userReqeustedMapPageEvent.getPayload().getFirst().getObjectId();
 		String descriprion = userReqeustedMapPageEvent.getPayload().getFirst().getElementName() + " page: "
 				+ userReqeustedMapPageEvent.getPayload().getSecond();
-		System.out.println(descriprion);
 		inspectionHandlerContext.getInspectionSeanceCache().addOrModifyBreadCrumb(
 				userReqeustedMapPageEvent.getPayload().getFirst().getObjectId(), userReqeustedMapPageEvent, descriprion,
 				userReqeustedMapPageEvent.getPayload().getSecond());
@@ -56,7 +54,6 @@ public class UserRequestedCollectionPageHandler implements UIEventHandler {
 		// MapPageDTO<InnerElementRepresentationDTO, InnerElementRepresentationDTO> page
 		if (Objects.nonNull(dataProviderHolder)) {
 			dataProviderHolder.handleEvent(userReqeustedMapPageEvent);
-			System.out.println();
 		} else {
 			Optional<UniversalElementRepresentation> i = TargetApplicationRepresentation.getInstance().getAllElements()
 					.stream().filter(e -> e instanceof UniversalElementRepresentation)
@@ -84,7 +81,6 @@ public class UserRequestedCollectionPageHandler implements UIEventHandler {
 					DebuggerContext.context().getInspectionSeanceId());
 			dataProviderHolder.startDataProvider();
 			inspectionHandlerContext.getInspectionSeanceCache().getDataProviderHolders().put(id, dataProviderHolder);
-			System.out.println(userReqeustedMapPageEvent);
 			inspectionHandlerContext.getInspectionSeanceCache().getDataProviderHolders().get(id)
 					.handleEvent(userReqeustedMapPageEvent);
 		}

@@ -189,7 +189,6 @@ public class UiUtils {
 				.fromElement(UniversalElementRepresentation.builder().elementName(dto.getFieldName())
 						.elementType(UniversalElementType.FIELD).value(dto.toString())
 						.valueCategory(ValueCategory.USER_OBJECT).uniqueId(dto.getTag().getUniqueId())
-						.parentUniqueId(dto.getTag().getParentId()).objectId(dto.getObjectId())
-						.build());
+						.parentUniqueId(dto.getTag().getParentId()).objectId(dto.getObjectId()).build());
 	}
 }

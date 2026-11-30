@@ -80,13 +80,6 @@ public class UserObjectExamHandler implements UIEventHandler {
 //
 
 	private List<UniversalElementRepresentation> findAllUserObjects(InnerElementRepresentationDTO anchor) {
-		TargetApplicationRepresentation.getInstance().getAllElements().stream()
-				.filter(e -> e instanceof UniversalElementRepresentation).map(e -> (UniversalElementRepresentation) e)
-				.filter(e -> e.getObjectReference() != null).forEach(e -> {
-					if (Objects.equals(e.getObjectReference().uniqueID(), anchor.getObjectId())) {
-						System.out.println("FOUND MATCH: " + e);
-					}
-				});
 		List<UniversalElementRepresentation> userObjects = new ArrayList<UniversalElementRepresentation>();
 		userObjects.addAll(TargetApplicationRepresentation.getInstance().getAllElements().stream()
 				.filter(e -> e instanceof UniversalElementRepresentation).map(e -> (UniversalElementRepresentation) e)
