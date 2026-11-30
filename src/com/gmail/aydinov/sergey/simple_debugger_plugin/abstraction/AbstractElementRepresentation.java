@@ -5,26 +5,25 @@ import java.util.UUID;
 import com.sun.jdi.ObjectReference;
 
 public abstract class AbstractElementRepresentation {
-    private final Tag tag;
-    private final ObjectReference objectReference;
-    private final int level;
+	private final Tag tag;
+	private final ObjectReference objectReference;
+	private final int level;
 
-    protected AbstractElementRepresentation(Tag tag, ObjectReference objectReference, int level) {
-        this.tag = tag;
-        this.objectReference = objectReference;
-        this.level = level;
-    }
+	protected AbstractElementRepresentation(Tag tag, ObjectReference objectReference, int level) {
+		this.tag = tag;
+		this.objectReference = objectReference;
+		this.level = level;
+	}
 
-    public Tag getTag() {
-        return tag;
-    }
+	public Tag getTag() {
+		return tag;
+	}
 
-    public ObjectReference getObjectReference() {
-        return objectReference;
-    }
-    
+	public ObjectReference getObjectReference() {
+		return objectReference;
+	}
 
-    public int getLevel() {
+	public int getLevel() {
 		return level;
 	}
 
@@ -35,36 +34,42 @@ public abstract class AbstractElementRepresentation {
 
 	public abstract String getElementName();
 
-    // =================== Вложенный статический класс Tag ===================
-    public static final class Tag {
-        private final UUID uniqueId;
-        private final UUID parentId;
+	// =================== Вложенный статический класс Tag ===================
+	public static final class Tag {
+		private final UUID uniqueId;
+		private final UUID parentId;
 
-        public Tag(UUID uniqueId, UUID parentId) {
-            this.uniqueId = uniqueId;
-            this.parentId = parentId;
-        }
+		public Tag(UUID uniqueId, UUID parentId) {
+			this.uniqueId = uniqueId;
+			this.parentId = parentId;
+		}
 
-        public UUID getUniqueId() { return uniqueId; }
-        public UUID getParentId() { return parentId; }
+		public UUID getUniqueId() {
+			return uniqueId;
+		}
 
-        @Override
-        public boolean equals(Object obj) {
-            if (this == obj) return true;
-            if (obj == null || getClass() != obj.getClass()) return false;
-            Tag other = (Tag) obj;
-            return Objects.equals(uniqueId, other.uniqueId) &&
-                   Objects.equals(parentId, other.parentId);
-        }
+		public UUID getParentId() {
+			return parentId;
+		}
 
-        @Override
-        public int hashCode() {
-            return Objects.hash(uniqueId, parentId);
-        }
+		@Override
+		public boolean equals(Object obj) {
+			if (this == obj)
+				return true;
+			if (obj == null || getClass() != obj.getClass())
+				return false;
+			Tag other = (Tag) obj;
+			return Objects.equals(uniqueId, other.uniqueId) && Objects.equals(parentId, other.parentId);
+		}
 
-        @Override
-        public String toString() {
-            return "Tag{uniqueId=" + uniqueId + ", parentId=" + parentId + "}";
-        }
-    }
+		@Override
+		public int hashCode() {
+			return Objects.hash(uniqueId, parentId);
+		}
+
+		@Override
+		public String toString() {
+			return "Tag{uniqueId=" + uniqueId + ", parentId=" + parentId + "}";
+		}
+	}
 }

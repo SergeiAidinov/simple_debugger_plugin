@@ -28,7 +28,6 @@ import com.sun.jdi.ReferenceType;
 import com.sun.jdi.event.BreakpointEvent;
 
 public class UserRequestedCollectionPageHandler implements UIEventHandler {
-
 	private final TreeMap<Integer, InnerElementRepresentationDTO> collectionElements = new TreeMap<>();
 	private final DebugEventCollector debugEventCollector = SimpleDebuggerEventCollector.instance();
 	private BreakpointEvent breakpointEvent;
@@ -46,7 +45,6 @@ public class UserRequestedCollectionPageHandler implements UIEventHandler {
 		} catch (ClassCastException castException) {
 			System.out.println(castException);
 		}
-
 		final long id = userReqeustedMapPageEvent.getPayload().getFirst().getObjectId();
 		String descriprion = userReqeustedMapPageEvent.getPayload().getFirst().getElementName() + " page: "
 				+ userReqeustedMapPageEvent.getPayload().getSecond();
@@ -67,52 +65,31 @@ public class UserRequestedCollectionPageHandler implements UIEventHandler {
 					.map(e -> (UniversalElementRepresentation) e)
 					.filter(e -> Objects.equals(e.getObjectReferenceId(), id)).findAny();
 			UniversalElementRepresentation collectionRepresentation;
-
 			if (i.isPresent()) {
-
-			    collectionRepresentation = i.get();
-
+				collectionRepresentation = i.get();
 			} else {
-
-				ObjectReference objectReference =
-				        inspectionHandlerContext.getInspectionSeanceCache()
-				                .getLoadedPieces()
-				                .get(id);
-
+				ObjectReference objectReference = inspectionHandlerContext.getInspectionSeanceCache().getLoadedPieces()
+						.get(id);
 				if (objectReference == null) {
-				    System.err.println(
-				            "Object not found in inspection cache. ID: " + id);
-				    return false;
+					System.err.println("Object not found in inspection cache. ID: " + id);
+					return false;
 				}
-
-				InnerElementRepresentationDTO requestedCollection =
-				        userReqeustedMapPageEvent.getPayload().getFirst();
-
-				collectionRepresentation = UniversalElementRepresentation.fromObjectReference(
-				        objectReference,
-				        requestedCollection.getElementName(),
-				        requestedCollection.getAdditionalInfo(),
-				        requestedCollection.getElementType(),
-				        requestedCollection.getValueCategory(),
-				        requestedCollection.getTypeOrReturnType(),
-				        requestedCollection.getObjectId()
-				);
-
+				InnerElementRepresentationDTO requestedCollection = userReqeustedMapPageEvent.getPayload().getFirst();
+				collectionRepresentation = UniversalElementRepresentation.fromObjectReference(objectReference,
+						requestedCollection.getElementName(), requestedCollection.getAdditionalInfo(),
+						requestedCollection.getElementType(), requestedCollection.getValueCategory(),
+						requestedCollection.getTypeOrReturnType(), requestedCollection.getObjectId());
 			}
-
-			PageableDataProvider pageableDataProvider =
-			        new IterableDataProvider(collectionRepresentation, inspectionHandlerContext);
-				dataProviderHolder = new PageableDataProviderHolderImpl(pageableDataProvider,
-						DebuggerContext.context().getInspectionSeanceId());
-				dataProviderHolder.startDataProvider();
-				inspectionHandlerContext.getInspectionSeanceCache().getDataProviderHolders().put(id,
-						dataProviderHolder);
-				System.out.println(userReqeustedMapPageEvent);
-				inspectionHandlerContext.getInspectionSeanceCache().getDataProviderHolders().get(id)
-						.handleEvent(userReqeustedMapPageEvent);
-
-			}
-			return false;
-		
+			PageableDataProvider pageableDataProvider = new IterableDataProvider(collectionRepresentation,
+					inspectionHandlerContext);
+			dataProviderHolder = new PageableDataProviderHolderImpl(pageableDataProvider,
+					DebuggerContext.context().getInspectionSeanceId());
+			dataProviderHolder.startDataProvider();
+			inspectionHandlerContext.getInspectionSeanceCache().getDataProviderHolders().put(id, dataProviderHolder);
+			System.out.println(userReqeustedMapPageEvent);
+			inspectionHandlerContext.getInspectionSeanceCache().getDataProviderHolders().get(id)
+					.handleEvent(userReqeustedMapPageEvent);
+		}
+		return false;
 	}
 }

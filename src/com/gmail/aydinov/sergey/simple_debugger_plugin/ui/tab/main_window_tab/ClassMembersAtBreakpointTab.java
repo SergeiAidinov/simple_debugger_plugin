@@ -49,7 +49,6 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.ui.window.SimpleDebugerWi
  * редактирования примитивов и генерацией UI-событий.
  */
 public class ClassMembersAtBreakpointTab {
-
 	private final Composite root;
 	private final TableViewer viewer;
 	private final UiEventCollector uiEventCollector = SimpleDebuggerEventCollector.instance();
@@ -58,7 +57,6 @@ public class ClassMembersAtBreakpointTab {
 	private static final String SPACE = "     ";
 	private static final String BRANCH = "├── ";
 	private static final String LAST = "└── ";
-
 	private UUID currentElementId;
 	private TooltipManager tooltipManager;
 //	private InstanceInspectionPopupManager popupManager;
@@ -81,30 +79,24 @@ public class ClassMembersAtBreakpointTab {
 
 	private boolean isLast(List<InnerElementRepresentationDTO> list, int index) {
 		int currentLevel = list.get(index).getLevel();
-
 		for (int i = index + 1; i < list.size(); i++) {
 			int nextLevel = list.get(i).getLevel();
-
 			if (nextLevel == currentLevel) {
 				return false; // есть сосед ниже
 			}
-
 			if (nextLevel < currentLevel) {
 				return true; // вышли из уровня
 			}
 		}
-
 		return true;
 	}
 
 	private boolean hasNextSiblingOnSameParent(List<InnerElementRepresentationDTO> list, int index, int level) {
 		for (int i = index + 1; i < list.size(); i++) {
 			int nextLevel = list.get(i).getLevel();
-
 			if (nextLevel < level) {
 				return false;
 			}
-
 			if (nextLevel == level) {
 				return true;
 			}
@@ -115,20 +107,14 @@ public class ClassMembersAtBreakpointTab {
 	public void showInnerElementsInTable(DebugWindowDataDTO dto) {
 		if (dto == null || dto.getTopElementsWithSubordinates().isEmpty())
 			return;
-
 		List<InnerElementRepresentationDTO> ordered = new ArrayList<>();
-
 		Entry<InnerElementRepresentationDTO, List<InnerElementRepresentationDTO>> firstEntry = dto
 				.getTopElementsWithSubordinates().entrySet().iterator().next();
-
 		InnerElementRepresentationDTO root = firstEntry.getKey();
-
 		List<InnerElementRepresentationDTO> all = new ArrayList<>();
 		all.add(root);
 		all.addAll(firstEntry.getValue());
-
 		ordered.add(root);
-
 		// =========================================================
 		// 1️⃣ ПОЛЯ
 		// =========================================================
@@ -137,7 +123,6 @@ public class ClassMembersAtBreakpointTab {
 						&& Objects.equals(e.getTag().getParentId(), root.getTag().getUniqueId()))
 				.sorted(Comparator.comparing(e -> e.getElementName().toLowerCase()))
 				.forEach(field -> addRecursivelySorted(ordered, field, all));
-
 		// =========================================================
 		// 2️⃣ МЕТОДЫ
 		// =========================================================
@@ -145,10 +130,8 @@ public class ClassMembersAtBreakpointTab {
 				.filter(e -> e.getElementType() == UniversalElementType.METHOD
 						&& Objects.equals(e.getTag().getParentId(), root.getTag().getUniqueId()))
 				.sorted(Comparator.comparing(e -> e.getElementName().toLowerCase())).toList();
-
 		for (InnerElementRepresentationDTO method : methods) {
 			ordered.add(method);
-
 			// =========================================================
 			// 3️⃣ ЛОКАЛЬНЫЕ ПЕРЕМЕННЫЕ МЕТОДА
 			// =========================================================
@@ -156,12 +139,10 @@ public class ClassMembersAtBreakpointTab {
 					.filter(e -> e.getElementType() == UniversalElementType.LOCAL_VARIABLE
 							&& Objects.equals(e.getTag().getParentId(), method.getTag().getUniqueId()))
 					.sorted(Comparator.comparing(e -> e.getElementName().toLowerCase())).toList();
-
 			for (InnerElementRepresentationDTO local : locals) {
 				addRecursivelySorted(ordered, local, all);
 			}
 		}
-
 		Display.getDefault().asyncExec(() -> {
 			if (!viewer.getTable().isDisposed()) {
 				viewer.setInput(ordered);
@@ -172,13 +153,10 @@ public class ClassMembersAtBreakpointTab {
 
 	private void addRecursivelySorted(List<InnerElementRepresentationDTO> result, InnerElementRepresentationDTO parent,
 			List<InnerElementRepresentationDTO> all) {
-
 		result.add(parent);
-
 		List<InnerElementRepresentationDTO> children = all.stream()
 				.filter(e -> Objects.equals(e.getTag().getParentId(), parent.getTag().getUniqueId()))
 				.sorted(Comparator.comparing(e -> e.getElementName().toLowerCase())).toList();
-
 		for (InnerElementRepresentationDTO child : children) {
 			addRecursivelySorted(result, child, all);
 		}
@@ -197,7 +175,6 @@ public class ClassMembersAtBreakpointTab {
 	public Composite getControl() {
 		return root;
 	}
-
 	// =========================================================
 	// Columns
 	// =========================================================
@@ -207,16 +184,12 @@ public class ClassMembersAtBreakpointTab {
 		char arrow = '⮡';
 		createColumn(0, "Name", 250, e -> {
 			InnerElementRepresentationDTO dto = (InnerElementRepresentationDTO) e;
-
 			List<?> input = (List<?>) viewer.getInput();
 			@SuppressWarnings("unchecked")
 			List<InnerElementRepresentationDTO> list = (List<InnerElementRepresentationDTO>) input;
-
 			int index = list.indexOf(dto);
 			int level = dto.getLevel();
-
 			StringBuilder indent = new StringBuilder();
-
 			// вертикали
 			for (int l = 0; l < level - 1; l++) {
 				if (hasNextSiblingOnSameParent(list, index, l + 1)) {
@@ -225,14 +198,11 @@ public class ClassMembersAtBreakpointTab {
 					indent.append(SPACE);
 				}
 			}
-
 			// ветка
 			if (level > 0) {
 				indent.append(isLast(list, index) ? LAST : BRANCH);
 			}
-
 			return indent + dto.getElementName();
-
 		}, e -> null);
 		// 1: Type / Return Type
 		createColumn(1, "Type / Return Type", 300, InnerElementRepresentationDTO::getTypeOrReturnType,
@@ -248,7 +218,6 @@ public class ClassMembersAtBreakpointTab {
 			}
 			return ""; // иначе пусто
 		}, this::getIcon);
-
 		valueColumn.setEditingSupport(new ValueEditingSupport(viewer));
 	}
 
@@ -260,7 +229,6 @@ public class ClassMembersAtBreakpointTab {
 		column.getColumn().setWidth(width);
 		column.getColumn().setResizable(true);
 		column.setLabelProvider(new ColumnLabelProvider() {
-
 			@Override
 			public String getText(Object element) {
 				if (element instanceof InnerElementRepresentationDTO dto) {
@@ -274,18 +242,14 @@ public class ClassMembersAtBreakpointTab {
 			public Image getImage(Object element) {
 				if (!(element instanceof InnerElementRepresentationDTO dto))
 					return null;
-
 				if (dto.getLevel() != 1 && index == 2 && dto.getElementType() == UniversalElementType.FIELD)
 					return null;
-
 				Image img = imageExtractor.apply(dto);
 				if (img == null)
 					return null;
-
 				TableItem item = findTableItem(dto);
 				if (item == null)
 					return img;
-
 				if (index == 1) {
 					PairDTO<Image, String> tooltip = UiUtils.getTypeTooltip(dto);
 					if (tooltip != null) {
@@ -298,7 +262,6 @@ public class ClassMembersAtBreakpointTab {
 				return img;
 			}
 		});
-
 		return column;
 	}
 
@@ -343,7 +306,6 @@ public class ClassMembersAtBreakpointTab {
 		uiEventCollector.collectUiEvent(new UIEvent<>(SimpleDebuggerEventType.USER_CHANGED_VARIABLE,
 				new UserChangedVariableEventDTO(dto.getElementName(), dto.getAdditionalInfo(), newValue)));
 	}
-
 	// =========================================================
 	// Tooltips
 	// =========================================================
@@ -368,7 +330,6 @@ public class ClassMembersAtBreakpointTab {
 		}
 		return table.getColumnCount() - 1;
 	}
-
 	// =========================================================
 	// Display
 	// =========================================================
@@ -379,50 +340,33 @@ public class ClassMembersAtBreakpointTab {
 			TableItem item = table.getItem(new Point(event.x, event.y));
 			if (item == null)
 				return;
-
 			int colIndex = getColumnIndexAtPoint(table, event.x);
 			if (colIndex != 2)
 				return; // только третья колонка
-
 			Object data = item.getData();
 			if (!(data instanceof InnerElementRepresentationDTO dto))
 				return;
-
 			// 🔹 Используем category вместо сравнения Image
 			ValueCategory category = dto.getValueCategory();
 			if (category != ValueCategory.MAP && category != ValueCategory.COLLECTION)
 				return;
-
 			// Открываем инспектор для данного объекта
 			requestMapOrCollectionPage(dto);
 		});
 	}
-	
+
 	private void requestMapOrCollectionPage(InnerElementRepresentationDTO dto) {
-
-	    if (dto == null || dto.getValueCategory() == null)
-	        return;
-
-	    switch (dto.getValueCategory()) {
-
-	        case MAP -> uiEventCollector.collectUiEvent(
-	                new UIEvent<>(
-	                        SimpleDebuggerEventType.USER_REQUESTED_MAP_PAGE,
-	                        PairDTO.of(dto, 0)
-	                )
-	        );
-
-	        case COLLECTION -> uiEventCollector.collectUiEvent(
-	                new UIEvent<>(
-	                        SimpleDebuggerEventType.USER_REQUESTED_COLLECTION_PAGE,
-	                        PairDTO.of(dto, 0)
-	                )
-	        );
-
-	        default -> {
-	            // No-op.
-	        }
-	    }
+		if (dto == null || dto.getValueCategory() == null)
+			return;
+		switch (dto.getValueCategory()) {
+		case MAP -> uiEventCollector
+				.collectUiEvent(new UIEvent<>(SimpleDebuggerEventType.USER_REQUESTED_MAP_PAGE, PairDTO.of(dto, 0)));
+		case COLLECTION -> uiEventCollector.collectUiEvent(
+				new UIEvent<>(SimpleDebuggerEventType.USER_REQUESTED_COLLECTION_PAGE, PairDTO.of(dto, 0)));
+		default -> {
+			// No-op.
+		}
+		}
 	}
 
 	private void setupHoverInspectionListener() {
@@ -445,9 +389,10 @@ public class ClassMembersAtBreakpointTab {
 				tooltipManager.closePopup();
 				if (dto != null) {
 					if (getIcon(dto) == SimpleDebugerWindowsManager.instance().icons.get("inspectIcon").getFirst()) {
-					//	DebuggerContext.context().setStatus(SimpleDebuggerStatus.DEBUG_SESSION_RUNNING);
+						// DebuggerContext.context().setStatus(SimpleDebuggerStatus.DEBUG_SESSION_RUNNING);
 						uiEventCollector.collectUiEvent(new UIEvent<>(
-								SimpleDebuggerEventType.USER_REQUESTED_ADDITIONAL_INFO_ABOUT_OBJECT_IN_DEBUG_SESSION, dto));
+								SimpleDebuggerEventType.USER_REQUESTED_ADDITIONAL_INFO_ABOUT_OBJECT_IN_DEBUG_SESSION,
+								dto));
 					} else if (getIcon(dto) == SimpleDebugerWindowsManager.instance().icons.get("lens").getFirst()) {
 						Display display = root.getDisplay();
 						Point location = display.getCursorLocation();

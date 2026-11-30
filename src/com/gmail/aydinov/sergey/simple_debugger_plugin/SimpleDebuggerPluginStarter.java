@@ -34,23 +34,18 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.ui.dialogs.DebugConfigura
  * Handler for starting the Simple Debugger plugin from Eclipse UI. Launches the
  * target application in debug mode and starts the workflow.
  * <p>
- * Author: Sergei Aidinov
- * <br>
+ * Author: Sergei Aidinov <br>
  * Email: <a href="mailto:sergey.aydinov@gmail.com">sergey.aydinov@gmail.com</a>
  * </p>
  */
 public class SimpleDebuggerPluginStarter extends AbstractHandler {
-
 	@Override
 	public Object execute(ExecutionEvent event) throws ExecutionException {
-
 		Shell shell = HandlerUtil.getActiveShell(event);
-
 		try {
 			// Launch configuration selection
 			ILaunchConfiguration[] iLaunchConfigurations = DebugPlugin.getDefault().getLaunchManager()
 					.getLaunchConfigurations();
-
 			ElementListSelectionDialog selectionDialog = new ElementListSelectionDialog(shell, new LabelProvider() {
 				@Override
 				public String getText(Object element) {
@@ -60,30 +55,23 @@ public class SimpleDebuggerPluginStarter extends AbstractHandler {
 					return super.getText(element);
 				}
 			});
-
 			selectionDialog.setTitle("Select Java Launch Configuration");
 			selectionDialog.setMessage("Select the target application for debugging:");
 			selectionDialog.setElements(iLaunchConfigurations);
 			selectionDialog.setMultipleSelection(false);
-
 			if (selectionDialog.open() != Window.OK) {
 				return null;
 			}
-
 			ILaunchConfiguration selectedConfiguration = (ILaunchConfiguration) selectionDialog.getFirstResult();
-
 			// Build DebugConfiguration
 			DebugConfiguration debugConfiguration = buildDebugConfiguration(selectedConfiguration);
-
 			// Edit VM options and port
 			DebugConfigurationEditDialog editDialog = new DebugConfigurationEditDialog(
 					Display.getDefault().getActiveShell(), debugConfiguration);
-
 			if (editDialog.open() != Window.OK) {
 				SimpleDebuggerLogger.info("Debug launch cancelled by user.");
 				return null;
 			}
-
 			// Start workflow with updated configuration
 			SimpleDebuggerWorkFlowFactory.createWorkflow(debugConfiguration, workflow -> new Thread(() -> {
 				try {
@@ -93,11 +81,9 @@ public class SimpleDebuggerPluginStarter extends AbstractHandler {
 					ex.printStackTrace();
 				}
 			}, "Workflow-Thread").start());
-
 		} catch (Exception ex) {
 			ex.printStackTrace();
 		}
-
 		return shell;
 	}
 
@@ -110,14 +96,11 @@ public class SimpleDebuggerPluginStarter extends AbstractHandler {
 	 * @throws Exception if project or main class cannot be resolved
 	 */
 	private DebugConfiguration buildDebugConfiguration(ILaunchConfiguration selectedConfig) throws Exception {
-
 		// VM arguments and debug port
 		String virtualMachineArgs = selectedConfig.getAttribute(IJavaLaunchConfigurationConstants.ATTR_VM_ARGUMENTS,
 				"");
 		int port = extractPortFromVmArgsOrDefault(virtualMachineArgs);
-
 		ILaunchConfigurationWorkingCopy launchConfigurationCopy = selectedConfig.getWorkingCopy();
-
 		if (!virtualMachineArgs.contains("-agentlib:jdwp")) {
 			if (!virtualMachineArgs.isEmpty()) {
 				virtualMachineArgs += " ";
@@ -127,31 +110,22 @@ public class SimpleDebuggerPluginStarter extends AbstractHandler {
 					virtualMachineArgs);
 			launchConfigurationCopy.doSave();
 		}
-
 		List<String> options = Arrays.stream(virtualMachineArgs.split("\\s+")).filter(s -> !s.isBlank()).toList();
-
 		// Main class
 		String mainClassName = selectedConfig.getAttribute(IJavaLaunchConfigurationConstants.ATTR_MAIN_TYPE_NAME,
 				"<null>");
-
 		// Project paths
 		IJavaProject javaProject = JavaRuntime.getJavaProject(selectedConfig);
 		IType mainType = javaProject.findType(mainClassName);
-
 		Path workingDirPath = null;
 		Path outputFolderPath = null;
 		List<Path> additionalClasspath = new ArrayList<>();
-
 		if (Objects.nonNull(mainType) && Objects.nonNull(mainType.getCompilationUnit())) {
-
 			IProject project = mainType.getCompilationUnit().getResource().getProject();
-
 			// Working directory is the project root
 			workingDirPath = project.getLocation().toFile().toPath();
-
 			// Output folder (bin)
 			outputFolderPath = workingDirPath.resolve("bin");
-
 			// Additional JAR dependencies
 			for (IClasspathEntry entry : javaProject.getRawClasspath()) {
 				if (entry.getEntryKind() == IClasspathEntry.CPE_LIBRARY) {
@@ -162,7 +136,6 @@ public class SimpleDebuggerPluginStarter extends AbstractHandler {
 				}
 			}
 		}
-
 		// Create DebugConfiguration
 		return new DebugConfiguration(mainClassName, options, port, workingDirPath, outputFolderPath,
 				additionalClasspath);
@@ -176,13 +149,10 @@ public class SimpleDebuggerPluginStarter extends AbstractHandler {
 	 */
 	private int extractPortFromVmArgsOrDefault(String vmArgs) {
 		int port = 5005;
-
 		if (Objects.isNull(vmArgs) || vmArgs.isEmpty()) {
 			return port;
 		}
-
 		String[] parts = vmArgs.split(",");
-
 		for (String part : parts) {
 			part = part.trim();
 			if (part.startsWith("address=")) {

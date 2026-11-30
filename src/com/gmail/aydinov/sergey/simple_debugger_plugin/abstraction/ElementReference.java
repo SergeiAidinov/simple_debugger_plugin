@@ -6,23 +6,22 @@ import com.sun.jdi.ObjectReference;
  * Ссылка на существующий UniversalElementRepresentation
  */
 public class ElementReference extends AbstractElementRepresentation {
-    private final AbstractElementRepresentation.Tag referenceTag;
+	private final AbstractElementRepresentation.Tag referenceTag;
 
-    public ElementReference(AbstractElementRepresentation.Tag ownTag,
-                            AbstractElementRepresentation.Tag referenceTag,
-                            ObjectReference objectReference, int level) {
-        super(ownTag, objectReference, level);
-        this.referenceTag = referenceTag;
-    }
+	public ElementReference(AbstractElementRepresentation.Tag ownTag, AbstractElementRepresentation.Tag referenceTag,
+			ObjectReference objectReference, int level) {
+		super(ownTag, objectReference, level);
+		this.referenceTag = referenceTag;
+	}
 
-    public AbstractElementRepresentation.Tag getReferenceTag() {
-        return referenceTag;
-    }
+	public AbstractElementRepresentation.Tag getReferenceTag() {
+		return referenceTag;
+	}
 
-    @Override
-    public String getElementName() {
-        return "<reference to " + referenceTag.getUniqueId() + ">";
-    }
+	@Override
+	public String getElementName() {
+		return "<reference to " + referenceTag.getUniqueId() + ">";
+	}
 
 	@Override
 	public String toString() {
@@ -31,6 +30,4 @@ public class ElementReference extends AbstractElementRepresentation {
 				+ ", getObjectReference()=" + getObjectReference() + ", getClass()=" + getClass() + ", hashCode()="
 				+ hashCode() + ", toString()=" + super.toString() + "]";
 	}
-
-    
 }

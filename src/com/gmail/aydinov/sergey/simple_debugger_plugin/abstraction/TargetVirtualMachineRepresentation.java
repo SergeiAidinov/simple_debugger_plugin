@@ -4,57 +4,57 @@ import com.sun.jdi.VirtualMachine;
 import java.util.Objects;
 
 /**
- * Singleton representation of a target virtual machine.
- * Экземпляр создаётся один раз и больше не может быть пересоздан.
+ * Singleton representation of a target virtual machine. Экземпляр создаётся
+ * один раз и больше не может быть пересоздан.
  */
 public class TargetVirtualMachineRepresentation {
+	private static TargetVirtualMachineRepresentation instance;
+	private final String host;
+	private final Integer port;
+	private final VirtualMachine virtualMachine;
 
-    private static TargetVirtualMachineRepresentation instance;
+	/** Приватный конструктор — создаётся только через getInstanceFor(...) */
+	private TargetVirtualMachineRepresentation(String host, Integer port, VirtualMachine virtualMachine) {
+		Objects.requireNonNull(virtualMachine, "VirtualMachine не может быть null");
+		this.host = host;
+		this.port = port;
+		this.virtualMachine = virtualMachine;
+	}
 
-    private final String host;
-    private final Integer port;
-    private final VirtualMachine virtualMachine;
+	/**
+	 * Создаёт и возвращает экземпляр с параметрами. Если экземпляр уже существует —
+	 * бросает исключение.
+	 */
+	public static synchronized TargetVirtualMachineRepresentation getInstanceFor(String host, Integer port,
+			VirtualMachine virtualMachine) {
+		if (instance != null) {
+			throw new IllegalStateException("TargetVirtualMachineRepresentation уже создан!");
+		}
+		instance = new TargetVirtualMachineRepresentation(host, port, virtualMachine);
+		return instance;
+	}
 
-    /** Приватный конструктор — создаётся только через getInstanceFor(...) */
-    private TargetVirtualMachineRepresentation(String host, Integer port, VirtualMachine virtualMachine) {
-        Objects.requireNonNull(virtualMachine, "VirtualMachine не может быть null");
-        this.host = host;
-        this.port = port;
-        this.virtualMachine = virtualMachine;
-    }
+	/**
+	 * Возвращает уже созданный экземпляр. Если экземпляр ещё не создан — бросает
+	 * исключение.
+	 */
+	public static TargetVirtualMachineRepresentation getInstance() {
+		if (instance == null) {
+			throw new IllegalStateException(
+					"TargetVirtualMachineRepresentation ещё не создан. Вызовите getInstanceFor(...) первым!");
+		}
+		return instance;
+	}
 
-    /**
-     * Создаёт и возвращает экземпляр с параметрами.
-     * Если экземпляр уже существует — бросает исключение.
-     */
-    public static synchronized TargetVirtualMachineRepresentation getInstanceFor(String host, Integer port, VirtualMachine virtualMachine) {
-        if (instance != null) {
-            throw new IllegalStateException("TargetVirtualMachineRepresentation уже создан!");
-        }
-        instance = new TargetVirtualMachineRepresentation(host, port, virtualMachine);
-        return instance;
-    }
+	public String getHost() {
+		return host;
+	}
 
-    /**
-     * Возвращает уже созданный экземпляр.
-     * Если экземпляр ещё не создан — бросает исключение.
-     */
-    public static TargetVirtualMachineRepresentation getInstance() {
-        if (instance == null) {
-            throw new IllegalStateException("TargetVirtualMachineRepresentation ещё не создан. Вызовите getInstanceFor(...) первым!");
-        }
-        return instance;
-    }
+	public Integer getPort() {
+		return port;
+	}
 
-    public String getHost() {
-        return host;
-    }
-
-    public Integer getPort() {
-        return port;
-    }
-
-    public VirtualMachine getVirtualMachine() {
-        return virtualMachine;
-    }
+	public VirtualMachine getVirtualMachine() {
+		return virtualMachine;
+	}
 }

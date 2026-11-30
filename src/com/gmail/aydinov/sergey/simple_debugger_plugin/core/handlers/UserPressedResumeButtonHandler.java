@@ -9,14 +9,11 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.logging.SimpleDebuggerLog
 import com.sun.jdi.StackFrame;
 import com.sun.jdi.event.BreakpointEvent;
 
-public class UserPressedResumeButtonHandler implements UIEventHandler{
-
+public class UserPressedResumeButtonHandler implements UIEventHandler {
 	@Override
 	public boolean handle(HandlerContext abstractUIEventContext, AbstractUIEvent abstractSimpleDebuggerUIEvent) {
 		SimpleDebuggerLogger.info("User pressed RESUME");
 		DebuggerContext.context().setStatus(SimpleDebuggerStatus.DEBUG_SESSION_FINISHED);
-		
 		return true;
 	}
-
 }

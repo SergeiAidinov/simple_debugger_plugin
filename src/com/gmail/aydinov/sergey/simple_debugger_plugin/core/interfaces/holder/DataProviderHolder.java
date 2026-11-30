@@ -5,7 +5,6 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.provider.
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.AbstractSimpleDebuggerEvent;
 
 public interface DataProviderHolder {
-
 	void handleEvent(AbstractSimpleDebuggerEvent abstractSimpleDebuggerEvent);
 
 	void startDataProvider();
@@ -13,5 +12,4 @@ public interface DataProviderHolder {
 	void terminateCurrentRequest();
 
 	DataProvider getDataProvider();
-
 }

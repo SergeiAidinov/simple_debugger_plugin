@@ -8,11 +8,11 @@ import com.sun.jdi.event.BreakpointEvent;
 
 @FunctionalInterface
 public interface UIEventHandler {
-    /**
-     * Обрабатывает событие UI.
-     *
-     * @param event событие UI
-     * @return true, если после обработки нужно обновить snapshot и UI
-     */
+	/**
+	 * Обрабатывает событие UI.
+	 *
+	 * @param event событие UI
+	 * @return true, если после обработки нужно обновить snapshot и UI
+	 */
 	boolean handle(HandlerContext context, AbstractUIEvent event);
 }

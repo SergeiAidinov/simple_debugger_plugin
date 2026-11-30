@@ -16,13 +16,11 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.logging.SimpleDebuggerLog
  * Listener for Eclipse breakpoints, forwarding events to the registered
  * subscriber.
  * <p>
- * Author: Sergei Aidinov
- * <br>
+ * Author: Sergei Aidinov <br>
  * Email: <a href="mailto:sergey.aydinov@gmail.com">sergey.aydinov@gmail.com</a>
  * </p>
  */
 public class BreakePointListener implements IBreakpointListener, BreakpointSubscriberRegistrar {
-
 	private BreakpointSubscriber breakpointSubscriber;
 
 	/**
@@ -81,10 +79,8 @@ public class BreakePointListener implements IBreakpointListener, BreakpointSubsc
 			String fileName = (Objects.nonNull(resource)) ? resource.getName() : "Unknown File";
 			int lineNumber = breakpoint.getMarker().getAttribute("lineNumber", -1);
 			boolean enabled = breakpoint.isEnabled();
-
 			SimpleDebuggerLogger.info(action + " -> project: " + projectName + ", file: " + fileName + ", line: "
 					+ lineNumber + ", enabled: " + enabled);
-
 		} catch (Exception exception) {
 			SimpleDebuggerLogger.error(exception.getMessage(), exception);
 		}

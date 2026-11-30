@@ -6,16 +6,16 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.TripletDTO;
 import com.sun.jdi.ObjectReference;
 
 public class LocalVariableShortDTO {
-	
 	private final String elementName;
-    private final String additionalInfo;
-    private final String value;
-    private final ValueCategory valueCategory;
-    private final String typeOrReturnType;
-    private final TripletDTO<String, String, String> data;
-    private final ObjectReference objectReference;
-    
-	public LocalVariableShortDTO(String elementName, String additionalInfo, String value, ValueCategory valueCategory, String typeOrReturnType, TripletDTO<String, String, String> data, ObjectReference objectReference) {
+	private final String additionalInfo;
+	private final String value;
+	private final ValueCategory valueCategory;
+	private final String typeOrReturnType;
+	private final TripletDTO<String, String, String> data;
+	private final ObjectReference objectReference;
+
+	public LocalVariableShortDTO(String elementName, String additionalInfo, String value, ValueCategory valueCategory,
+			String typeOrReturnType, TripletDTO<String, String, String> data, ObjectReference objectReference) {
 		this.elementName = elementName;
 		this.additionalInfo = additionalInfo;
 		this.value = value;
@@ -23,7 +23,6 @@ public class LocalVariableShortDTO {
 		this.typeOrReturnType = typeOrReturnType;
 		this.data = data;
 		this.objectReference = objectReference;
-		
 	}
 
 	public String getElementName() {
@@ -41,7 +40,7 @@ public class LocalVariableShortDTO {
 	public ValueCategory getValueCategory() {
 		return valueCategory;
 	}
-	
+
 	public String getTypeOrReturnType() {
 		return typeOrReturnType;
 	}
@@ -53,5 +52,4 @@ public class LocalVariableShortDTO {
 	public ObjectReference getObjectReference() {
 		return objectReference;
 	}
-
 }

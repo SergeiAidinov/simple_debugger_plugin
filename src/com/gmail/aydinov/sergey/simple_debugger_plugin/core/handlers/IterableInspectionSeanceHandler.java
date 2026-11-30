@@ -6,15 +6,10 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.event.ui_event.AbstractUI
 import com.sun.jdi.StackFrame;
 import com.sun.jdi.event.BreakpointEvent;
 
-public class IterableInspectionSeanceHandler implements UIEventHandler{
-
+public class IterableInspectionSeanceHandler implements UIEventHandler {
 	@Override
-	public boolean handle(HandlerContext abstractUIEventContext,
-			AbstractUIEvent abstractSimpleDebuggerUIEvent) {
+	public boolean handle(HandlerContext abstractUIEventContext, AbstractUIEvent abstractSimpleDebuggerUIEvent) {
 		// TODO Auto-generated method stub
 		return false;
 	}
-
-	
-
 }

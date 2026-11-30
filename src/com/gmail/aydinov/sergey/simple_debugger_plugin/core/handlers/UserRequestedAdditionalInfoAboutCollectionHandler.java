@@ -11,8 +11,7 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.event.ui_event.UIEvent;
 import com.sun.jdi.StackFrame;
 import com.sun.jdi.event.BreakpointEvent;
 
-public class UserRequestedAdditionalInfoAboutCollectionHandler implements UIEventHandler{
-
+public class UserRequestedAdditionalInfoAboutCollectionHandler implements UIEventHandler {
 	@SuppressWarnings("unchecked")
 	@Override
 	public boolean handle(HandlerContext abstractUIEventContext, AbstractUIEvent abstractSimpleDebuggerUIEvent) {
@@ -23,11 +22,9 @@ public class UserRequestedAdditionalInfoAboutCollectionHandler implements UIEven
 		return false;
 	}
 
-	
 	private void collectBriefInfoAboutCollection(UIEvent<InnerElementRepresentationDTO> userRequestedAdditionalInfo) {
 //		InnerElementRepresentationDTO anchorElement = userRequestedAdditionalInfo.getPayload();
 //		UniversalElementRepresentation qq = TargetApplicationRepresentation.getInstance().getTargetApplicationSnapshot().get(anchorElement.getTag());
 //		System.out.println(qq);
 	}
-
 }

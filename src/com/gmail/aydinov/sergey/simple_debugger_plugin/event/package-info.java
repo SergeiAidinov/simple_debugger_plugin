@@ -1,11 +1,11 @@
 /**
  * Event model of the Simple Debugger Plugin.
  * <p>
- * This package contains event classes used for communication between
- * different components of the debugger, including core logic, UI layer,
- * and command handlers.
- * Events represent significant state changes and actions such as debugger
- * lifecycle transitions, execution flow updates, and user-triggered operations.
+ * This package contains event classes used for communication between different
+ * components of the debugger, including core logic, UI layer, and command
+ * handlers. Events represent significant state changes and actions such as
+ * debugger lifecycle transitions, execution flow updates, and user-triggered
+ * operations.
  * </p>
  *
  * <p>
@@ -15,13 +15,11 @@
  * </p>
  *
  * <p>
- * Author: Sergei Aidinov
- * <br>
+ * Author: Sergei Aidinov <br>
  * Email: <a href="mailto:sergey.aydinov@gmail.com">sergey.aydinov@gmail.com</a>
  * <br>
  * LinkedIn: <a href="https://www.linkedin.com/in/sergei-aydinov/">
- * https://www.linkedin.com/in/sergei-aydinov/
- * </a>
+ * https://www.linkedin.com/in/sergei-aydinov/ </a>
  * </p>
  *
  * @since 1.0

@@ -7,13 +7,12 @@ import java.util.Objects;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.AbstractElementRepresentation.Tag;
 
 public class UserInstanceDetailsDTO {
-	
 	private final Tag tag;
-	private final  String fieldName;
+	private final String fieldName;
 	private final String typeName;
 	private final Map<Integer, ArrayList<UserElementDetailDTO>> innerElementsByGroups;
 	private final Long objectId;
-	
+
 	public UserInstanceDetailsDTO(Tag tag, String fieldName, String typeName,
 			Map<Integer, ArrayList<UserElementDetailDTO>> innerElementsByGroups, Long objectId) {
 		this.tag = tag;
@@ -22,7 +21,7 @@ public class UserInstanceDetailsDTO {
 		this.innerElementsByGroups = innerElementsByGroups;
 		this.objectId = objectId;
 	}
-	
+
 	public Tag getTag() {
 		return tag;
 	}
@@ -62,6 +61,4 @@ public class UserInstanceDetailsDTO {
 				&& Objects.equals(objectId, other.objectId) && Objects.equals(tag, other.tag)
 				&& Objects.equals(typeName, other.typeName);
 	}
-	
-	
 }

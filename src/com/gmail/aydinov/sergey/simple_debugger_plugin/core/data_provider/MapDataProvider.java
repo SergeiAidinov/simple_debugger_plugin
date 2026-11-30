@@ -45,10 +45,8 @@ import com.sun.jdi.ThreadReference;
 import com.sun.jdi.Value;
 
 public final class MapDataProvider implements TerminableDataProvider {
-
 	private final UniversalElementRepresentation mapRepresentation;
 	private final InspectionHandlerContext inspectionHandlerContext;
-
 	private final NavigableMap<Integer, Map.Entry<Value, Value>> mapElements = new ConcurrentSkipListMap<>();
 	private final DebugEventCollector debugEventCollector = SimpleDebuggerEventCollector.instance();
 	private final AtomicInteger order = new AtomicInteger(0);
@@ -61,7 +59,6 @@ public final class MapDataProvider implements TerminableDataProvider {
 	private Integer pageNumber = null;
 	private volatile String totalPages = "calculating...";
 	private volatile String totalEntries = "calculating...";
-
 	private InitializationState initState = InitializationState.NOT_STARTED;
 	private final AtomicBoolean allElementsLoaded = new AtomicBoolean(false);
 	private final AtomicBoolean readingStarted = new AtomicBoolean(false);
@@ -105,12 +102,10 @@ public final class MapDataProvider implements TerminableDataProvider {
 		}
 		currentRequestActive.set(true);
 		NavigableMap<Integer, Entry<Value, Value>> selectedItems = waitForPageLoading();
-
 		MapPageDTO<InnerElementRepresentationDTO, InnerElementRepresentationDTO> page = createPageOfMap(
 				mapRepresentation, selectedItems);
 		List<PairDTO<Integer, BreadCrumbDTO>> breadCrumbs = inspectionHandlerContext.getInspectionSeanceCache()
 				.groupBreadCrumbsintoPairs();
-
 		page.setBreadcrumbs(breadCrumbs);
 		debugEventCollector.collectDebugEvent(new DebugEvent<>(
 				SimpleDebuggerEventTypes.SimpleDebuggerEventType.DISPLAY_PAGE_OF_INSPECTABLE_MAP, page));
@@ -119,7 +114,8 @@ public final class MapDataProvider implements TerminableDataProvider {
 	}
 
 	private void iterateThroughMap() {
-		if (allElementsLoaded.get()) return;
+		if (allElementsLoaded.get())
+			return;
 		new Thread(() -> {
 			while (true) {
 				Value hasNextVal = null;
@@ -139,7 +135,6 @@ public final class MapDataProvider implements TerminableDataProvider {
 					if (value instanceof ObjectReference valueObjectReference)
 						inspectionHandlerContext.getInspectionSeanceCache().getLoadedPieces()
 								.put(valueObjectReference.uniqueID(), valueObjectReference);
-
 					final int index = order.getAndIncrement();
 					mapElements.put(index, new AbstractMap.SimpleEntry<>(key, value));
 				} catch (Exception e) {
@@ -197,7 +192,6 @@ public final class MapDataProvider implements TerminableDataProvider {
 		if (!(iteratorValue instanceof ObjectReference iterator))
 			return false;
 		this.iterator = iterator;
-
 		iteratorType = (ClassType) this.iterator.referenceType();
 		hasNextMethod = iteratorType.concreteMethodByName("hasNext", "()Z");
 		nextMethod = iteratorType.concreteMethodByName("next", "()Ljava/lang/Object;");
@@ -231,23 +225,10 @@ public final class MapDataProvider implements TerminableDataProvider {
 				String valueValueText = DebugUtils.getObjectReferenceValueAsString(valueReference) + " (id="
 						+ valueReference.uniqueID() + ")";
 				collectionElements.put(
-				        new MapEntryDTO(
-				                null,
-				                keyValueText,
-				                keyReference.uniqueID(),
-				                keyCategory,
-				                keyEntries,
-				                keyReference.type().name()
-				        ),
-				        new MapEntryDTO(
-				                DebugUtils.getObjectReferenceValueAsString(keyReference),
-				                valueValueText,
-				                valueReference.uniqueID(),
-				                valueCategory,
-				                valueEntries,
-				                valueReference.type().name()
-				        )
-				);
+						new MapEntryDTO(null, keyValueText, keyReference.uniqueID(), keyCategory, keyEntries,
+								keyReference.type().name()),
+						new MapEntryDTO(DebugUtils.getObjectReferenceValueAsString(keyReference), valueValueText,
+								valueReference.uniqueID(), valueCategory, valueEntries, valueReference.type().name()));
 			}
 		}
 		int fromIndex = pageNumber * DebugUtils.PAGE_SIZE;
@@ -270,13 +251,11 @@ public final class MapDataProvider implements TerminableDataProvider {
 			pageNumber = 0;
 		NavigableMap<Integer, Entry<Value, Value>> selectedItems = Collections.emptyNavigableMap();
 		int lastSentPageNumber = -1;
-
 		while (currentRequestActive.get()) {
 			selectedItems = mapElements.subMap(pageNumber * DebugUtils.PAGE_SIZE, true,
 					pageNumber * DebugUtils.PAGE_SIZE + DebugUtils.PAGE_SIZE, false);
 			if (selectedItems.size() == DebugUtils.PAGE_SIZE)
 				return selectedItems;
-
 			if (allElementsLoaded.get())
 				return selectedItems;
 			try {
@@ -287,8 +266,8 @@ public final class MapDataProvider implements TerminableDataProvider {
 					&& ((mapElements.size() / DebugUtils.PAGE_SIZE) < pageNumber)) {
 				debugEventCollector.collectDebugEvent(new DebugEvent<>(SimpleDebuggerEventType.SHOW_LOADING_POPUP,
 						// TODO: Replace this workaround with a proper solution
-						PairDTO.of("Loading page: " + (mapElements.size() / DebugUtils.PAGE_SIZE), Long.valueOf(mapElements.size() / DebugUtils.PAGE_SIZE))
-						));
+						PairDTO.of("Loading page: " + (mapElements.size() / DebugUtils.PAGE_SIZE),
+								Long.valueOf(mapElements.size() / DebugUtils.PAGE_SIZE))));
 				lastSentPageNumber = mapElements.size() / DebugUtils.PAGE_SIZE;
 			}
 		}
@@ -296,7 +275,6 @@ public final class MapDataProvider implements TerminableDataProvider {
 	}
 
 	public List<UniversalElementRepresentation> populateSubordinatesElements(ObjectReference objRef) {
-
 		if (objRef == null)
 			return Collections.emptyList();
 		List<UniversalElementRepresentation> subordinates = new ArrayList<>();
@@ -304,7 +282,6 @@ public final class MapDataProvider implements TerminableDataProvider {
 		try {
 			ReferenceType refType = objRef.referenceType();
 			for (Method method : refType.allMethods()) {
-
 				if (DebugUtils.shouldSkipMethod(method))
 					continue;
 				List<String> args = method.argumentTypeNames();
@@ -353,9 +330,7 @@ public final class MapDataProvider implements TerminableDataProvider {
 	@Override
 	public void terminateCurrentRequest() {
 		currentRequestActive.set(false);
-
 	}
-
 //	@Override
 //	public void setDataProviderHolderId(long id) {
 //		dataProviderHolderId = id;
@@ -366,5 +341,4 @@ public final class MapDataProvider implements TerminableDataProvider {
 	public long getDataProviderHolderId() {
 		return dataProviderHolderId;
 	}
-
 }

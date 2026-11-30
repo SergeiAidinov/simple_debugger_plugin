@@ -16,7 +16,6 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.event.ui_event.AbstractUI
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.ui_event.UIEvent;
 
 public class UserClickedBreadcrumbHandler implements UIEventHandler {
-
 	private final UiEventCollector uiEventCollector = SimpleDebuggerEventCollector.instance();
 
 	@SuppressWarnings("unchecked")
@@ -32,5 +31,4 @@ public class UserClickedBreadcrumbHandler implements UIEventHandler {
 		}
 		return false;
 	}
-
 }

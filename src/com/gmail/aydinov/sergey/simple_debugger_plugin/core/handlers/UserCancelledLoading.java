@@ -11,7 +11,6 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.event.ui_event.AbstractUI
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.ui_event.UIEvent;
 
 public class UserCancelledLoading implements UIEventHandler {
-
 	@Override
 	public boolean handle(HandlerContext context, AbstractUIEvent event) {
 		@SuppressWarnings("unchecked")
@@ -22,5 +21,4 @@ public class UserCancelledLoading implements UIEventHandler {
 				.ifPresent(dataProvider -> dataProvider.terminateCurrentRequest());
 		return false;
 	}
-
 }

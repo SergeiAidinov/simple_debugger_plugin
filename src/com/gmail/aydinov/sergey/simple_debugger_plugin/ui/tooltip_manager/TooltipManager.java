@@ -42,12 +42,10 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.ui.utils.UiUtils;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.ui.window.SimpleDebugerWindowsManager;
 
 public class TooltipManager {
-
 //	private static final int OFFSET_X = -100;
 //	private static final int OFFSET_Y = OFFSET_X;
 //	private static String GAP = "  ";
 //	private static String SEPARATOR = "---------------------------------------------- \n";
-
 	private final Table table;
 	private final Composite root;
 	private Function<TableItem, String> tooltipProvider;
@@ -129,7 +127,6 @@ public class TooltipManager {
 		boolean cursorInsidePopup = popupBounds.contains(cursor);
 		Point tableLocation = table.toDisplay(0, 0);
 		Rectangle tableBounds = new Rectangle(tableLocation.x, tableLocation.y, table.getSize().x, table.getSize().y);
-
 		boolean cursorInsideTable = tableBounds.contains(cursor);
 		if (!cursorInsidePopup && !cursorInsideTable) {
 			closePopup();
@@ -139,18 +136,15 @@ public class TooltipManager {
 	}
 
 	public void showTooltipForUserObject(UserInstanceDetailsDTO dto, Point location) {
-
 		if (dto.getInnerElementsByGroups().get(1).isEmpty() && dto.getInnerElementsByGroups().get(2).isEmpty()
 				&& dto.getInnerElementsByGroups().get(3).isEmpty())
 			return;
-
 		showPopup(dto, location, d -> buildUserObjectText((UserInstanceDetailsDTO) d),
 //				() -> uiEventCollector.collectUiEvent(new UIEvent<>(
 //						SimpleDebuggerEventType.USER_STARTED_INSPECTION_SEANCE, UiUtils.convertUserInstanceToInnerDTO(dto)))
-				() -> uiEventCollector.collectUiEvent(new UIEvent<>(SimpleDebuggerEventType.USER_EXAMINES_USER_OBJECT_AT_BREAKPOINT,
-						convertUserInstanceToInnerDTO(dto)))
-
-		);
+				() -> uiEventCollector
+						.collectUiEvent(new UIEvent<>(SimpleDebuggerEventType.USER_EXAMINES_USER_OBJECT_AT_BREAKPOINT,
+								convertUserInstanceToInnerDTO(dto))));
 	}
 
 	public void closePopup() {
@@ -162,7 +156,6 @@ public class TooltipManager {
 
 	private void addGroupOfElements(StringBuilder stringBuilder, List<UserElementDetailDTO> list,
 			List<String> markers) {
-
 		for (int outer = 0; outer < list.size(); outer++) {
 			UserElementDetailDTO innerElement = list.get(outer);
 			for (int i = 0; i < markers.size(); i++) {
@@ -185,121 +178,96 @@ public class TooltipManager {
 	}
 
 	public void showTooltipForCollection(InnerElementRepresentationDTO dto, Point location) {
-
 		InnerPageableElementRepresentationDTO innerPageableElementRepresentationDTO = new InnerPageableElementRepresentationDTO(
 				dto.getTag(), dto.getElementName(), dto.getAdditionalInfo(), dto.getElementType(), dto.getValue(),
-				dto.isStatic(), dto.getValueCategory(), dto.getTypeOrReturnType(), dto.getLevel(), dto.getObjectId(), 0, 20);
-
+				dto.isStatic(), dto.getValueCategory(), dto.getTypeOrReturnType(), dto.getLevel(), dto.getObjectId(), 0,
+				20);
 //		  ValueCategory category = dto.getValueCategory();
 //		if (category.equals(ValueCategory.COLLECTION) || category.equals(ValueCategory.MAP)) {
 //			uiEventCollector
 //			.collectUiEvent(new UIEvent<>(SimpleDebuggerEventType.USER_STARTED_INSPECTION_SEANCE, dto));
 //		} 
-
 		showPopup(dto, location, d -> buildCollectionText((InnerElementRepresentationDTO) d), () -> {
 			switch (dto.getValueCategory()) {
-			case COLLECTION -> uiEventCollector
-					.collectUiEvent(new UIEvent<>(SimpleDebuggerEventType.USER_REQUESTED_COLLECTION_PAGE, PairDTO.of(dto, 0)));
-			case MAP -> uiEventCollector.collectUiEvent(new UIEvent<>(SimpleDebuggerEventType.USER_REQUESTED_MAP_PAGE, PairDTO.of(dto, 0)));
-			default -> {}
+			case COLLECTION -> uiEventCollector.collectUiEvent(
+					new UIEvent<>(SimpleDebuggerEventType.USER_REQUESTED_COLLECTION_PAGE, PairDTO.of(dto, 0)));
+			case MAP -> uiEventCollector
+					.collectUiEvent(new UIEvent<>(SimpleDebuggerEventType.USER_REQUESTED_MAP_PAGE, PairDTO.of(dto, 0)));
+			default -> {
+			}
 			}
 		});
 	}
 
 	private void showPopup(Object dto, Point location, Function<Object, String> textBuilder, Runnable onClick) {
-
 		Display display = root.getDisplay();
-
 		display.asyncExec(() -> {
 			if (root.isDisposed() || dto == null)
 				return;
-
 			closePopup();
-
 			Shell popup = new Shell(root.getShell(), SWT.ON_TOP | SWT.TOOL | SWT.NO_FOCUS);
 			popup.setLayout(new GridLayout(1, false));
-
 // 👉 курсор только если кликабельный
 			if (onClick != null) {
 				popup.setCursor(display.getSystemCursor(SWT.CURSOR_HAND));
 			}
-
 // UI
 			ScrolledComposite scrolled = new ScrolledComposite(popup, SWT.V_SCROLL | SWT.H_SCROLL);
 			scrolled.setLayoutData(new GridData(400, 200));
-
 			Composite content = new Composite(scrolled, SWT.NONE);
 			content.setLayout(new GridLayout(1, false));
-
 			Label label = new Label(content, SWT.WRAP);
 			label.setText(textBuilder.apply(dto));
 			label.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
-
 			if (onClick != null) {
 				label.setCursor(display.getSystemCursor(SWT.CURSOR_HAND));
 			}
-
 			scrolled.setContent(content);
 			scrolled.setExpandHorizontal(true);
 			scrolled.setExpandVertical(true);
 			scrolled.setMinSize(content.computeSize(SWT.DEFAULT, SWT.DEFAULT));
-
 // 👉 обработчик только если есть действие
 			if (onClick != null) {
 				Listener clickHandler = e -> {
 					onClick.run();
 					closePopup();
 				};
-
 				popup.addListener(SWT.MouseDown, clickHandler);
 				content.addListener(SWT.MouseDown, clickHandler);
 				label.addListener(SWT.MouseDown, clickHandler);
 				scrolled.addListener(SWT.MouseDown, clickHandler);
 			}
-
 			popup.pack();
 			Point popupSize = popup.getSize();
 			Point adjustedLocation = adjustToScreen(location, popupSize);
-
 			popup.setLocation(adjustedLocation);
 			popup.open();
-
 			currentPopup = popup;
 			popup.addListener(SWT.Dispose, e -> currentPopup = null);
-
 			display.timerExec(150, this::checkPopupCursor);
 		});
 	}
 
 	private String buildUserObjectText(UserInstanceDetailsDTO dto) {
 		StringBuilder info = new StringBuilder();
-
 		info.append("Field name: ").append(dto.getFieldName()).append("\n");
 		info.append("Field type: ").append(dto.getTypeName()).append("\n\n");
-
 		info.append("INFO:\nFields:\n");
 		addGroupOfElements(info, dto.getInnerElementsByGroups().get(1), List.of("name: ", "type: ", "value: "));
-
 		info.append("Methods:\n");
 		addGroupOfElements(info, dto.getInnerElementsByGroups().get(2), List.of("name: ", "return type: ", ""));
-
 		info.append("Others:\n");
 		addGroupOfElements(info, dto.getInnerElementsByGroups().get(3), List.of("name: ", "type: ", "value: "));
-
 		return info.toString();
 	}
 
 	private String buildCollectionText(InnerElementRepresentationDTO dto) {
 		String value = dto.getValue();
-
 		int comma = value.indexOf(',');
 		int gt = value.indexOf('>');
-
 		StringBuilder info = new StringBuilder();
-
 		info.append("Inspect element:\n").append(UiUtils.GAP).append("name: ").append(dto.getElementName()).append("\n")
 				.append(UiUtils.GAP).append("id = ").append(dto.getAdditionalInfo()).append("\n");
-
 		if (comma != -1 && gt != -1) {
 			info.append(UiUtils.GAP).append(value.substring(0, comma)).append("\n").append(UiUtils.GAP)
 					.append(value.substring(comma + 2, gt + 1)).append("\n").append(UiUtils.GAP).append("instance: ")
@@ -307,150 +275,74 @@ public class TooltipManager {
 		} else {
 			info.append(UiUtils.GAP).append(value);
 		}
-
 		return info.toString();
 	}
 
 	private InnerElementRepresentationDTO convertUserInstanceToInnerDTO(UserInstanceDetailsDTO dto) {
-	    return InnerElementRepresentationDTO.InnerElementRepresentationDTOFactory
-	            .fromUserInstanceDetails(dto);
-	}
-	
-	public void showTooltipForMapEntry(
-	        InnerElementRepresentationDTO dto,
-	        String entryName,
-	        Point location) {
-
-	    showTooltipForMapEntry(dto, entryName, location, null);
+		return InnerElementRepresentationDTO.InnerElementRepresentationDTOFactory.fromUserInstanceDetails(dto);
 	}
 
-	public void showTooltipForMapEntry(
-	        InnerElementRepresentationDTO dto,
-	        String entryName,
-	        Point location,
-	        Runnable onClick) {
-
-	    showPopup(
-	            dto,
-	            location,
-	            d -> buildMapEntryText(
-	                    (InnerElementRepresentationDTO) d,
-	                    entryName
-	            ),
-	            onClick
-	    );
+	public void showTooltipForMapEntry(InnerElementRepresentationDTO dto, String entryName, Point location) {
+		showTooltipForMapEntry(dto, entryName, location, null);
 	}
-	
-	public void showTooltipForMapUserObject(
-	        MapEntryDTO dto,
-	        Point location) {
 
-	    if (dto == null)
-	        return;
-
-	    InnerElementRepresentationDTO anchor =
-	            InnerElementRepresentationDTO.InnerElementRepresentationDTOFactory
-	                    .fromMapEntry(dto);
-
-	    showPopup(
-	            dto,
-	            location,
-	            d -> buildMapUserObjectText((MapEntryDTO) d),
-	            () -> fireMapUserObjectInspectionEvent(anchor)
-	    );
+	public void showTooltipForMapEntry(InnerElementRepresentationDTO dto, String entryName, Point location,
+			Runnable onClick) {
+		showPopup(dto, location, d -> buildMapEntryText((InnerElementRepresentationDTO) d, entryName), onClick);
 	}
-	
-	private void fireMapUserObjectInspectionEvent(
-	        InnerElementRepresentationDTO anchor) {
 
-	    DebuggerContext context = DebuggerContext.context();
-
-	    SimpleDebuggerEventType eventType = null;
-
-	    if (context.isInspectionSeanceActive()) {
-	        eventType = SimpleDebuggerEventType
-	                .USER_INSPECTS_USER_OBJECT_IN_INSPECTION_SEANCE;
-	    } else if (context.isDebugSessionActive()) {
-	        eventType = SimpleDebuggerEventType
-	                .USER_INSPECTS_USER_OBJECT_IN_DEBUG_SESSION;
-	    }
-
-	    if (eventType != null) {
-	        uiEventCollector.collectUiEvent(
-	                new UIEvent<>(eventType, anchor)
-	        );
-	    }
+	public void showTooltipForMapUserObject(MapEntryDTO dto, Point location) {
+		if (dto == null)
+			return;
+		InnerElementRepresentationDTO anchor = InnerElementRepresentationDTO.InnerElementRepresentationDTOFactory
+				.fromMapEntry(dto);
+		showPopup(dto, location, d -> buildMapUserObjectText((MapEntryDTO) d),
+				() -> fireMapUserObjectInspectionEvent(anchor));
 	}
-	
+
+	private void fireMapUserObjectInspectionEvent(InnerElementRepresentationDTO anchor) {
+		DebuggerContext context = DebuggerContext.context();
+		SimpleDebuggerEventType eventType = null;
+		if (context.isInspectionSeanceActive()) {
+			eventType = SimpleDebuggerEventType.USER_INSPECTS_USER_OBJECT_IN_INSPECTION_SEANCE;
+		} else if (context.isDebugSessionActive()) {
+			eventType = SimpleDebuggerEventType.USER_INSPECTS_USER_OBJECT_IN_DEBUG_SESSION;
+		}
+		if (eventType != null) {
+			uiEventCollector.collectUiEvent(new UIEvent<>(eventType, anchor));
+		}
+	}
+
 	private String buildMapUserObjectText(MapEntryDTO dto) {
-
-	    StringBuilder info = new StringBuilder();
-
-	    info.append(dto.getTypeName())
-	        .append("\n")
-	        .append("Object ID: ")
-	        .append(dto.getObjectId())
-	        .append("\n\n");
-
-	    List<InnerElementRepresentationDTO> fields =
-	            dto.getElements() == null
-	                    ? List.of()
-	                    : dto.getElements().stream()
-	                            .filter(Objects::nonNull)
-	                            .filter(e -> e.getElementType()
-	                                    == UniversalElementType.FIELD)
-	                            .sorted(Comparator.comparing(
-	                                    InnerElementRepresentationDTO::getElementName,
-	                                    Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)
-	                            ))
-	                            .toList();
-
-	    info.append("Fields (")
-	        .append(fields.size())
-	        .append("):\n\n");
-
-	    for (InnerElementRepresentationDTO field : fields) {
-
-	        info.append(field.getElementName())
-	            .append(" : ")
-	            .append(field.getTypeOrReturnType());
-
-	        if (field.isStatic())
-	            info.append(" [static]");
-
-	        info.append("\n");
-
-	        String value = field.getValue();
-
-	        if (value == null)
-	            value = "null";
-
-	        if (value.length() > 120)
-	            value = value.substring(0, 117) + "...";
-
-	        info.append(UiUtils.GAP)
-	            .append(value)
-	            .append("\n\n");
-	    }
-
-	    return info.toString();
+		StringBuilder info = new StringBuilder();
+		info.append(dto.getTypeName()).append("\n").append("Object ID: ").append(dto.getObjectId()).append("\n\n");
+		List<InnerElementRepresentationDTO> fields = dto.getElements() == null ? List.of()
+				: dto.getElements().stream().filter(Objects::nonNull)
+						.filter(e -> e.getElementType() == UniversalElementType.FIELD)
+						.sorted(Comparator.comparing(InnerElementRepresentationDTO::getElementName,
+								Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)))
+						.toList();
+		info.append("Fields (").append(fields.size()).append("):\n\n");
+		for (InnerElementRepresentationDTO field : fields) {
+			info.append(field.getElementName()).append(" : ").append(field.getTypeOrReturnType());
+			if (field.isStatic())
+				info.append(" [static]");
+			info.append("\n");
+			String value = field.getValue();
+			if (value == null)
+				value = "null";
+			if (value.length() > 120)
+				value = value.substring(0, 117) + "...";
+			info.append(UiUtils.GAP).append(value).append("\n\n");
+		}
+		return info.toString();
 	}
-	
-	private String buildMapEntryText(
-	        InnerElementRepresentationDTO dto,
-	        String entryName) {
 
-	    StringBuilder info = new StringBuilder();
-
-	    info.append("Map entry:\n")
-	        .append(UiUtils.GAP)
-	        .append("element: ").append(entryName).append("\n")
-	        .append(UiUtils.GAP)
-	        .append("id: ").append(dto.getAdditionalInfo()).append("\n")
-	        .append(UiUtils.GAP)
-	        .append("value: ").append(dto.getValue());
-
-	    return info.toString();
+	private String buildMapEntryText(InnerElementRepresentationDTO dto, String entryName) {
+		StringBuilder info = new StringBuilder();
+		info.append("Map entry:\n").append(UiUtils.GAP).append("element: ").append(entryName).append("\n")
+				.append(UiUtils.GAP).append("id: ").append(dto.getAdditionalInfo()).append("\n").append(UiUtils.GAP)
+				.append("value: ").append(dto.getValue());
+		return info.toString();
 	}
-	
 }

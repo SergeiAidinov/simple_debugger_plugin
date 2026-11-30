@@ -30,13 +30,10 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.event.debug_event.DebugEv
 import com.gmail.aydinov.sergey.simple_debugger_plugin.logging.SimpleDebuggerLogger;
 
 public class SimpleDebugerWindowsManager implements Runnable {
-
 	private static SimpleDebugerWindowsManager INSTANCE;
-
 	private MainWindow mainWindow;
 	private UniversalInspectorWindow universalInspectorWindow;
 //	private final Queue<Tag> tagQueue = new LinkedList();
-
 	/** Минимальный ресурсный источник: карта с изображениями */
 	public final Map<String, PairDTO<Image, String>> icons;
 
@@ -44,8 +41,7 @@ public class SimpleDebugerWindowsManager implements Runnable {
 		Map<String, PairDTO<Image, String>> iconsTemp = new HashMap<>();
 		List<TripletDTO<String, String, String>> namesAndPaths = List.of(
 				TripletDTO.of("interface", "/icons/interface.png", "interface"),
-				TripletDTO.of("class", "/icons/class.png", "class"), 
-				TripletDTO.of("enum", "/icons/enum.png", "enum"),
+				TripletDTO.of("class", "/icons/class.png", "class"), TripletDTO.of("enum", "/icons/enum.png", "enum"),
 				TripletDTO.of("fieldIcon", "/icons/field.png", "non-static field"),
 				TripletDTO.of("debugger", "/icons/icon.png", "debugger_icon"),
 				TripletDTO.of("inspection_seance", "/icons/inspection_icon.png", "inspection_seance_icon"),
@@ -100,20 +96,15 @@ public class SimpleDebugerWindowsManager implements Runnable {
 	@SuppressWarnings("unchecked")
 	private void dispatchEventToWindow() {
 		Display display = Display.getDefault();
-
 		while (!DebuggerContext.context().isInTerminalState()) {
 			AtomicReference<AbstractDebugEvent> eventReference = new AtomicReference<AbstractDebugEvent>();
-
 			try {
 				eventReference.set(SimpleDebuggerEventCollector.instance().takeDebugEvent());
-
 			} catch (InterruptedException e) {
 				e.printStackTrace();
 			}
-
 			if (eventReference.get() == null)
 				continue;
-
 			SimpleDebuggerLogger.info("SimpleDebugEvent: " + eventReference.get());
 			if (eventReference.get().getType().equals(SimpleDebuggerEventType.SET_RESUME_BUTTON_STATE)) {
 				mainWindow.handleDebugEvent(eventReference.get());
@@ -123,10 +114,9 @@ public class SimpleDebugerWindowsManager implements Runnable {
 				mainWindow.handleDebugEvent(eventReference.get());
 				continue;
 			}
-
 			if (DebuggerContext.context().getStatus().equals(SimpleDebuggerStatus.DEBUG_SESSION_RUNNING)) {
 				mainWindow.handleDebugEvent(eventReference.get());
-			} else if (DebuggerContext.context().getStatus().equals(SimpleDebuggerStatus.INSPECTION_SEANCE_RUNNING))  {
+			} else if (DebuggerContext.context().getStatus().equals(SimpleDebuggerStatus.INSPECTION_SEANCE_RUNNING)) {
 				display.asyncExec(() -> {
 					// создаём новое окно только если его нет
 					if (universalInspectorWindow == null || universalInspectorWindow.getShell().isDisposed()) {
@@ -134,16 +124,16 @@ public class SimpleDebugerWindowsManager implements Runnable {
 						// tagQueue.offer(finalNewAnchorTag);
 						universalInspectorWindow.open();
 					}
-
 					universalInspectorWindow.handleDebugEvent(eventReference.get());
 				});
-
 //			} else {
 //				System.out.println("Ignored!!!");
 			}
 		}
-		if (Objects.nonNull(universalInspectorWindow)) universalInspectorWindow.close();
-		if (Objects.nonNull(mainWindow)) mainWindow.close();
+		if (Objects.nonNull(universalInspectorWindow))
+			universalInspectorWindow.close();
+		if (Objects.nonNull(mainWindow))
+			mainWindow.close();
 	}
 
 	/**
@@ -170,6 +160,5 @@ public class SimpleDebugerWindowsManager implements Runnable {
 
 	public void setManageableCollectionInspectorWindow(UniversalInspectorWindow universalInspectorWindow) {
 		this.universalInspectorWindow = universalInspectorWindow;
-
 	}
 }

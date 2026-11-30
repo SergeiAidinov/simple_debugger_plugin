@@ -18,13 +18,11 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.event.AbstractSimpleDebug
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.ui_event.UIEvent;
 
 public class PageableDataProviderHolderImpl implements PageableDataProviderHolder {
-
 	private final PageableDataProvider dataProvider;
 	private final int inspectionSeanceId;
 	private final Thread thread;
 	private final AtomicBoolean started = new AtomicBoolean(false);
 	private final AtomicBoolean stopped = new AtomicBoolean(false);
-
 	private final BlockingQueue<AbstractSimpleDebuggerEvent> eventsForProvider = new LinkedBlockingQueue<>();
 
 	public PageableDataProviderHolderImpl(PageableDataProvider dataProvider, int inspectionSeanceId) {
@@ -51,7 +49,6 @@ public class PageableDataProviderHolderImpl implements PageableDataProviderHolde
 		stopped.set(true);
 		thread.interrupt();
 	}
-
 //	public Thread getThread() {
 //		return thread;
 //	}
@@ -60,7 +57,6 @@ public class PageableDataProviderHolderImpl implements PageableDataProviderHolde
 	public PageableDataProvider getDataProvider() {
 		return dataProvider;
 	}
-
 //	public BlockingQueue<AbstractSimpleDebuggerEvent> getEventsForProvider() {
 //		return eventsForProvider;
 //	}
@@ -92,15 +88,12 @@ public class PageableDataProviderHolderImpl implements PageableDataProviderHolde
 					}
 				}
 			}
-
 		}
 	}
 
 	@Override
 	public void terminateCurrentRequest() {
 		if (dataProvider instanceof TerminableDataProvider terminableDataProvider)
-		terminableDataProvider.terminateCurrentRequest();
-
+			terminableDataProvider.terminateCurrentRequest();
 	}
-
 }

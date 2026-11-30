@@ -7,11 +7,9 @@ import com.sun.jdi.StackFrame;
 import com.sun.jdi.event.BreakpointEvent;
 
 public class EmptyHandler implements UIEventHandler {
-
 	@Override
 	public boolean handle(HandlerContext uiEventContext, AbstractUIEvent uIEvent) {
 		// TODO Auto-generated method stub
 		return false;
 	}
-
 }

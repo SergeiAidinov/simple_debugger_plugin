@@ -41,9 +41,7 @@ import com.sun.jdi.Value;
 import com.sun.jdi.VirtualMachine;
 import com.sun.jdi.event.BreakpointEvent;
 
-
 public class TargetApplicationRepresentation {
-
 	public static final int DEAFAULT_LEVEL_RECURSION = 3;
 	private final Map<AbstractElementRepresentation.Tag, UniversalElementRepresentation> topLevelElements = new ConcurrentHashMap<>();
 	private final Map<AbstractElementRepresentation.Tag, AbstractElementRepresentation> subordinates = new ConcurrentHashMap<>();
@@ -54,7 +52,6 @@ public class TargetApplicationRepresentation {
 
 	private TargetApplicationRepresentation(IBreakpointManager iBreakpointManager,
 			BreakpointSubscriberRegistrar breakpointSubscriberRegistrar, DebugConfiguration debugConfiguration) {
-
 		// Регистрируем синглтон брейкпоинтов
 		breakpointSubscriberRegistrar.register(TargetApplicationBreakpointRepresentation.getInstance());
 		this.debugConfiguration = debugConfiguration;
@@ -63,7 +60,6 @@ public class TargetApplicationRepresentation {
 	/** Создаём синглтон с параметрами */
 	public static synchronized TargetApplicationRepresentation getInstanceFor(IBreakpointManager iBreakpointManager,
 			BreakpointSubscriberRegistrar breakpointSubscriberRegistrar, DebugConfiguration debugConfiguration) {
-
 		if (INSTANCE != null) {
 			throw new IllegalStateException("TargetApplicationRepresentation уже создан");
 		}
@@ -91,31 +87,22 @@ public class TargetApplicationRepresentation {
 	public void takeSnapshotOfTargetApplication(VirtualMachine virtualMachine, BreakpointEvent breakpointEvent) {
 		subordinates.clear();
 		topLevelElements.clear();
-	//	visitedElements.clear();
+		// visitedElements.clear();
 		SimpleDebuggerLogger.info("Waiting for target classes to load...");
-
 		// 1. Ждем загрузки всех классов
 		List<ReferenceType> loadedReferenceTypes = filterTargetClasses(waitUntilClassesAreLoaded(virtualMachine));
 		// System.out.println(loadedReferenceTypes);
 		loadTopLevelElements(loadedReferenceTypes, breakpointEvent);
-
 		Map<String, LocalVariableShortDTO> localsSnapshot = compileShortInfoAboutVariables(virtualMachine,
 				breakpointEvent);
 		Map<Tag, AbstractElementRepresentation> iterationSubordinates = new ConcurrentHashMap<>();
-
 		for (Entry<Tag, UniversalElementRepresentation> entry : topLevelElements.entrySet()) {
-		    iterationSubordinates =
-		        elementsLoader.recursievlyPopulateSubordinatesElements(
-		            PairDTO.of(entry.getKey(), entry.getValue()),
-		            breakpointEvent,
-		            iterationSubordinates,
-		            1, false
-		        );
+			iterationSubordinates = elementsLoader.recursievlyPopulateSubordinatesElements(
+					PairDTO.of(entry.getKey(), entry.getValue()), breakpointEvent, iterationSubordinates, 1, false);
 		}
 		subordinates.putAll(iterationSubordinates);
 		if (!localsSnapshot.isEmpty())
 			addLocalVariables(virtualMachine, breakpointEvent, localsSnapshot);
-
 //		System.out.println("SNAPSOT BEGINNING: ");
 //		topLevelElements.values().stream().forEach(System.out::println);
 //		subordinates.values().stream().forEach(System.out::println);
@@ -144,25 +131,21 @@ public class TargetApplicationRepresentation {
 			TripletDTO<String, String, String> data = null;
 			String typeOrReturnType;
 			ObjectReference objReference = null;
-
 			// ---------- Для ObjectReference (коллекции, объекты) ----------
 			if (value instanceof ObjectReference objRef) {
 				// размер коллекции
 				objReference = objRef;
 				int collectionSize = DebugUtils.getCollectionSize(objRef, breakpointEvent);
 				data = DebugUtils.determinCollectionType(objRef, breakpointEvent);
-
 				valueText = collectionSize >= 0 ? "size:" + collectionSize
 						: DebugUtils.getLocalVariableValueAsString(value);
 				typeOrReturnType = DebugUtils.determineValueCategory(value) == ValueCategory.COLLECTION
 						|| DebugUtils.determineValueCategory(value) == ValueCategory.MAP
 								? DebugUtils.compileCollectionDescription(data)
 								: objRef.referenceType().name();
-
 			} else {
 				// ---------- Для примитивов или null ----------
 				valueText = DebugUtils.getLocalVariableValueAsString(value);
-
 				// Если null, используем тип локальной переменной
 				if (value == null) {
 					typeOrReturnType = local.typeName();
@@ -171,13 +154,11 @@ public class TargetApplicationRepresentation {
 					typeOrReturnType = value.type().name();
 				}
 			}
-
 			shortInfo.put(name, new LocalVariableShortDTO(name, local.typeName(), valueText,
 					DebugUtils.determineValueCategory(value), typeOrReturnType, data, objReference));
 		}
 		return shortInfo;
 	}
-
 
 	private List<ReferenceType> waitUntilClassesAreLoaded(VirtualMachine virtualMachine) {
 		List<ReferenceType> referenceTypes = new ArrayList<>();
@@ -230,27 +211,22 @@ public class TargetApplicationRepresentation {
 				e.printStackTrace();
 			}
 		}
-
 		for (ReferenceType refType : loadedReferenceTypes) {
-
 			UniversalElementType elementType = DebugUtils.determineUniversalElementType(refType);
 			if (elementType == null)
 				continue;
-
 			// Если текущий refType совпадает с объектом на стеке, используем его
 			// ObjectReference
 			ObjectReference refObject = thisObject;
 			if (refObject != null && !Objects.equals(refObject.referenceType(), refType)) {
 				refObject = null; // если объект не того типа, оставляем null
 			}
-
 			UniversalElementRepresentation topLevelElement = UniversalElementRepresentation.builder()
 					.referenceType(refType).objectReference(refObject) // вот сюда кладем реальный объект
 					.elementName(DebugUtils.extractSimpleName(refType.name())).additionalInfo(refType.name())
 					.elementType(elementType).currentRole(CurrentRole.OUTER).value(refType.name())
 					.isStatic(refType.isStatic()).valueCategory(ValueCategory.USER_OBJECT)
 					.typeOrReturnType(refType.name()).uniqueId(UUID.randomUUID()).parentUniqueId(null).level(0).build();
-
 			topLevelElements.put(topLevelElement.getTag(), topLevelElement);
 		}
 	}
@@ -270,7 +246,6 @@ public class TargetApplicationRepresentation {
 		if (methodRepresentationOptional.isEmpty())
 			return false;
 		for (Entry<String, LocalVariableShortDTO> entry : localsSnapshot.entrySet()) {
-
 			if (List.of(ValueCategory.COLLECTION, ValueCategory.ARRAY, ValueCategory.MAP)
 					.contains(entry.getValue().getValueCategory())) {
 				String parameters = Objects.isNull(entry.getValue().getData().getThird())
@@ -281,7 +256,7 @@ public class TargetApplicationRepresentation {
 						+ entry.getValue().getData().getFirst();
 				UniversalElementRepresentation localStructure = UniversalElementRepresentation.builder()
 						.referenceType(methodRepresentationOptional.get().getReferenceType())
-						.objectReference(entry.getValue().getObjectReference()) 
+						.objectReference(entry.getValue().getObjectReference())
 						.elementName(entry.getValue().getElementName())
 						.additionalInfo(entry.getValue().getAdditionalInfo())
 						.elementType(UniversalElementType.LOCAL_VARIABLE).currentRole(CurrentRole.LOCAL)
@@ -289,9 +264,7 @@ public class TargetApplicationRepresentation {
 						.typeOrReturnType(entry.getValue().getTypeOrReturnType()).uniqueId(UUID.randomUUID())
 						.parentUniqueId(methodRepresentationOptional.get().getTag().getUniqueId())
 						.level(methodRepresentationOptional.get().getLevel() + 1).build();
-
 				subordinates.put(localStructure.getTag(), localStructure);
-
 			} else {
 				UniversalElementRepresentation localPrimitive = UniversalElementRepresentation.builder()
 						.referenceType(methodRepresentationOptional.get().getReferenceType())
@@ -303,7 +276,6 @@ public class TargetApplicationRepresentation {
 						.typeOrReturnType(entry.getValue().getTypeOrReturnType()).uniqueId(UUID.randomUUID())
 						.parentUniqueId(methodRepresentationOptional.get().getTag().getUniqueId())
 						.level(methodRepresentationOptional.get().getLevel() + 1).build();
-
 				subordinates.put(localPrimitive.getTag(), localPrimitive);
 			}
 		}
@@ -317,7 +289,6 @@ public class TargetApplicationRepresentation {
 		try {
 			TargetVirtualMachineRepresentation.getInstance().getVirtualMachine().eventRequestManager()
 					.deleteAllBreakpoints();
-
 			TargetVirtualMachineRepresentation.getInstance().getVirtualMachine().allThreads()
 					.forEach(threadReference -> {
 						try {
@@ -328,7 +299,6 @@ public class TargetApplicationRepresentation {
 						}
 					});
 			TargetVirtualMachineRepresentation.getInstance().getVirtualMachine().dispose();
-
 		} catch (VMDisconnectedException ignored) {
 		} catch (Exception exception) {
 			exception.printStackTrace();
@@ -342,5 +312,4 @@ public class TargetApplicationRepresentation {
 				TargetApplicationRepresentation.getInstance().getTargetApplicationSnapshot().getSecond().values());
 		return allElements;
 	}
-
 }

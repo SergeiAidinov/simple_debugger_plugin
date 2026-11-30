@@ -17,7 +17,6 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.event.ui_event.AbstractUI
 import com.sun.jdi.ObjectReference;
 
 public class InspectionSeanceCacheImpl implements InspectionSeanceCache {
-
 	private final Map<Long, DataProviderHolder> dataProviderHolders = new ConcurrentHashMap<Long, DataProviderHolder>();
 	private final Map<Long, ObjectReference> loadedPieces = new ConcurrentHashMap<Long, ObjectReference>();
 	private final SortedMap<Integer, NavigationHistoryStep> navigationHistory = new java.util.concurrent.ConcurrentSkipListMap<>();
@@ -58,7 +57,6 @@ public class InspectionSeanceCacheImpl implements InspectionSeanceCache {
 			navigationHistory.put(order, breadCrumb);
 			headPosition.set(order);
 		}
-
 	}
 
 	@Override

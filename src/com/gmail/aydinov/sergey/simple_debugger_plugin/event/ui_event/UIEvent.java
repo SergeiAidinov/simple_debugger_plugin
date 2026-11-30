@@ -4,8 +4,7 @@ import java.util.Objects;
 
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.SimpleDebuggerEventTypes.SimpleDebuggerEventType;
 
-public class UIEvent<T> extends AbstractUIEvent{
-	
+public class UIEvent<T> extends AbstractUIEvent {
 	private final T payload;
 
 	public UIEvent(SimpleDebuggerEventType type, T payload) {
@@ -16,7 +15,7 @@ public class UIEvent<T> extends AbstractUIEvent{
 		}
 		this.payload = payload;
 	}
-	
+
 	public T getPayload() {
 		return payload;
 	}

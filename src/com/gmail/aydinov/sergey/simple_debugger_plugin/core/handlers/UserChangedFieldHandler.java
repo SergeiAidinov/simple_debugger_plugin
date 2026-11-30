@@ -32,7 +32,6 @@ import com.sun.jdi.Value;
 import com.sun.jdi.event.BreakpointEvent;
 
 public class UserChangedFieldHandler implements UIEventHandler {
-
 	@Override
 	@SuppressWarnings("unchecked")
 	public boolean handle(HandlerContext abstractUIEventContext, AbstractUIEvent abstractUIEvent) {
@@ -41,11 +40,13 @@ public class UserChangedFieldHandler implements UIEventHandler {
 		UserChangedFieldEventDTO payload = event.getPayload();
 		boolean shouldUpdateUi = false;
 		// Сначала пытаемся изменить примитив / строку
-		shouldUpdateUi = updatePrimitiveField(payload, debugSessionUIEventContext.getFrame(), debugSessionUIEventContext.getBreakpointEvent());
+		shouldUpdateUi = updatePrimitiveField(payload, debugSessionUIEventContext.getFrame(),
+				debugSessionUIEventContext.getBreakpointEvent());
 		if (shouldUpdateUi)
 			return shouldUpdateUi;
 		else
-			return updateObjectField(payload, debugSessionUIEventContext.getFrame(), debugSessionUIEventContext.getBreakpointEvent());
+			return updateObjectField(payload, debugSessionUIEventContext.getFrame(),
+					debugSessionUIEventContext.getBreakpointEvent());
 	}
 
 	// ------------------- Примитивы -------------------
@@ -55,37 +56,29 @@ public class UserChangedFieldHandler implements UIEventHandler {
 				.getTargetApplicationSnapshot().getSecond().values().stream()
 				.filter(e -> e instanceof UniversalElementRepresentation).map(e -> (UniversalElementRepresentation) e)
 				.filter(e -> Objects.equals(e.getTag(), fieldEvent.getTag())).findAny();
-
 		if (elementOptional.isEmpty())
 			return false;
-
 		UniversalElementRepresentation element = elementOptional.get();
 		ObjectReference targetObject = element.getObjectReference();
-
 		// Если объекта нет, пробуем родителя
 		if (targetObject == null) {
 			targetObject = findParentObject(fieldEvent.getTag().getParentId());
 			if (targetObject == null)
 				return false;
 		}
-
 		ReferenceType type = targetObject.referenceType();
 		Field field = type.fieldByName(element.getElementName());
 		if (field == null)
 			return false;
-
 		try {
 			// Пробуем создать JDI Value через DebugUtils
 			Value newValue = DebugUtils.createJdiObjectFromString(
 					TargetVirtualMachineRepresentation.getInstance().getVirtualMachine(), field.type(),
 					fieldEvent.getNewValue(), breakpointEvent.thread());
-
 			if (newValue == null)
 				return false;
-
 			targetObject.setValue(field, newValue);
 			return true;
-
 		} catch (InvalidTypeException | ClassNotLoadedException e) {
 			SimpleDebuggerLogger.error("Failed to update primitive field " + field.name(), e);
 			return false;

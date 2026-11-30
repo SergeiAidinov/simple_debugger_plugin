@@ -7,11 +7,10 @@ import com.sun.jdi.event.BreakpointEvent;
  */
 @FunctionalInterface
 public interface BreakpointEventHandler {
-
-    /**
-     * Handles a breakpoint event triggered in the target VM.
-     *
-     * @param breakpointEvent the breakpoint event to handle
-     */
-    void handle(BreakpointEvent breakpointEvent);
+	/**
+	 * Handles a breakpoint event triggered in the target VM.
+	 *
+	 * @param breakpointEvent the breakpoint event to handle
+	 */
+	void handle(BreakpointEvent breakpointEvent);
 }

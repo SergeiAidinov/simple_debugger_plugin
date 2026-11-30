@@ -15,8 +15,7 @@ import com.sun.jdi.StackFrame;
 import com.sun.jdi.Value;
 import com.sun.jdi.event.BreakpointEvent;
 
-public class UserChangedVariableHandler implements UIEventHandler{
-
+public class UserChangedVariableHandler implements UIEventHandler {
 	@Override
 	@SuppressWarnings("unchecked")
 	public boolean handle(HandlerContext abstractUIEventContext, AbstractUIEvent abstractUIEvent) {
@@ -25,15 +24,18 @@ public class UserChangedVariableHandler implements UIEventHandler{
 		updateLocalVariable(userChangedVariableEvent, debugSessionUIEventContext.getFrame());
 		return true;
 	}
-	
-	private void updateLocalVariable(UIEvent<UserChangedVariableEventDTO> userChangedVariableEventDTO, StackFrame currentFrame) {
+
+	private void updateLocalVariable(UIEvent<UserChangedVariableEventDTO> userChangedVariableEventDTO,
+			StackFrame currentFrame) {
 		try {
 			LocalVariable localVariable = currentFrame.visibleVariables().stream()
-					.filter(v -> v.name().equals(userChangedVariableEventDTO.getPayload().getName())).findFirst().orElse(null);
+					.filter(v -> v.name().equals(userChangedVariableEventDTO.getPayload().getName())).findFirst()
+					.orElse(null);
 			if (Objects.isNull(localVariable))
 				return;
-			Value value = DebugUtils.createJdiValueFromString(TargetVirtualMachineRepresentation.getInstance().getVirtualMachine(),
-					localVariable, userChangedVariableEventDTO.getPayload().getNewValue().toString());
+			Value value = DebugUtils.createJdiValueFromString(
+					TargetVirtualMachineRepresentation.getInstance().getVirtualMachine(), localVariable,
+					userChangedVariableEventDTO.getPayload().getNewValue().toString());
 			currentFrame.setValue(localVariable, value);
 		} catch (Exception e) {
 			e.printStackTrace();

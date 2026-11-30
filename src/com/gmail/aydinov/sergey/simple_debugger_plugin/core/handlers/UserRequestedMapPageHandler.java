@@ -20,12 +20,12 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.event.ui_event.UIEvent;
 import com.sun.jdi.ObjectReference;
 
 public class UserRequestedMapPageHandler implements UIEventHandler {
-
 	@SuppressWarnings("unchecked")
 	@Override
 	public boolean handle(HandlerContext abstractUIEventContext, AbstractUIEvent abstractSimpleDebuggerUIEvent) {
-		if (DebuggerContext.context().isInspectionSeanceActive() == false) return true;
-		InspectionHandlerContext inspectionHandlerContext =  (InspectionHandlerContext) abstractUIEventContext;
+		if (DebuggerContext.context().isInspectionSeanceActive() == false)
+			return true;
+		InspectionHandlerContext inspectionHandlerContext = (InspectionHandlerContext) abstractUIEventContext;
 		// UIEvent<T> uiEvent = (UIEvent<T>) abstractSimpleDebuggerUIEvent;
 		UIEvent<PairDTO<InnerElementRepresentationDTO, Integer>> userReqeustedMapPageEvent = null;
 		try {
@@ -33,14 +33,13 @@ public class UserRequestedMapPageHandler implements UIEventHandler {
 		} catch (ClassCastException castException) {
 			System.out.println(castException);
 		}
-
 		final long id = userReqeustedMapPageEvent.getPayload().getFirst().getObjectId();
 		String descriprion = userReqeustedMapPageEvent.getPayload().getFirst().getElementName() + " page: "
 				+ userReqeustedMapPageEvent.getPayload().getSecond();
 		System.out.println(descriprion);
 		inspectionHandlerContext.getInspectionSeanceCache().addOrModifyBreadCrumb(
-				userReqeustedMapPageEvent.getPayload().getFirst().getObjectId(), userReqeustedMapPageEvent,
-				descriprion, userReqeustedMapPageEvent.getPayload().getSecond());
+				userReqeustedMapPageEvent.getPayload().getFirst().getObjectId(), userReqeustedMapPageEvent, descriprion,
+				userReqeustedMapPageEvent.getPayload().getSecond());
 		DataProviderHolder dataProviderHolder = inspectionHandlerContext.getInspectionSeanceCache()
 				.getDataProviderHolders().get(id);
 		// MapPageDTO<InnerElementRepresentationDTO, InnerElementRepresentationDTO> page
@@ -53,52 +52,36 @@ public class UserRequestedMapPageHandler implements UIEventHandler {
 					.stream().filter(e -> e instanceof UniversalElementRepresentation)
 					.map(e -> (UniversalElementRepresentation) e)
 					.filter(e -> Objects.equals(e.getObjectReferenceId(), id)).findAny();
-
 			UniversalElementRepresentation mapRepresentation;
-
 			if (i.isPresent()) {
-			    mapRepresentation = i.get();
+				mapRepresentation = i.get();
 			} else {
-			    ObjectReference objectReference = inspectionHandlerContext
-			            .getInspectionSeanceCache()
-			            .getLoadedPieces()
-			            .get(id);
-
-			    if (objectReference == null) {
-			        System.err.println("Map object not found in inspection cache. ID: " + id);
-			        return false;
-			    }
-
-			    InnerElementRepresentationDTO requestedMap =
-			            userReqeustedMapPageEvent.getPayload().getFirst();
-
-			    mapRepresentation = UniversalElementRepresentation.fromObjectReference(
-			            objectReference,
-			            requestedMap.getElementName(),
-			            requestedMap.getAdditionalInfo(),
-			            requestedMap.getElementType(),
-			            requestedMap.getValueCategory(),
-			            requestedMap.getTypeOrReturnType(),
-			            requestedMap.getObjectId()
-			    );
+				ObjectReference objectReference = inspectionHandlerContext.getInspectionSeanceCache().getLoadedPieces()
+						.get(id);
+				if (objectReference == null) {
+					System.err.println("Map object not found in inspection cache. ID: " + id);
+					return false;
+				}
+				InnerElementRepresentationDTO requestedMap = userReqeustedMapPageEvent.getPayload().getFirst();
+				mapRepresentation = UniversalElementRepresentation.fromObjectReference(objectReference,
+						requestedMap.getElementName(), requestedMap.getAdditionalInfo(), requestedMap.getElementType(),
+						requestedMap.getValueCategory(), requestedMap.getTypeOrReturnType(),
+						requestedMap.getObjectId());
 			}
 			PageableDataProvider mapDataProvider = new MapDataProvider(mapRepresentation, inspectionHandlerContext);
 			dataProviderHolder = new PageableDataProviderHolderImpl(mapDataProvider,
 					DebuggerContext.context().getInspectionSeanceId());
 			dataProviderHolder.startDataProvider();
-			inspectionHandlerContext.getInspectionSeanceCache().getDataProviderHolders().put(id,
-					dataProviderHolder);
+			inspectionHandlerContext.getInspectionSeanceCache().getDataProviderHolders().put(id, dataProviderHolder);
 			System.out.println(userReqeustedMapPageEvent);
 			inspectionHandlerContext.getInspectionSeanceCache().getDataProviderHolders().get(id)
 					.handleEvent(userReqeustedMapPageEvent);
-
 		}
 //		debugEventCollector.collectDebugEvent(new DebugEvent<>(
 //				SimpleDebuggerEventTypes.SimpleDebuggerEventType.DISPLAY_PAGE_OF_INSPECTABLE_MAP, page));
 		return false;
 	}
 }
-
 //		Map<Long, UniversalElementRepresentation> map = TargetApplicationRepresentation.getInstance().getAllElements()
 //				.stream().filter(UniversalElementRepresentation.class::isInstance)
 //				.map(UniversalElementRepresentation.class::cast).filter(e -> e.getObjectReference() != null)
@@ -151,7 +134,6 @@ public class UserRequestedMapPageHandler implements UIEventHandler {
 //			// valueElement);
 //			collectionElements.put(keyElement, valueElement);
 //		}
-
 //		List<PairDTO<InnerElementRepresentationDTO, InnerElementRepresentationDTO>> list = new ArrayList<PairDTO<InnerElementRepresentationDTO, InnerElementRepresentationDTO>>();
 //		for (Entry<UniversalElementRepresentation, UniversalElementRepresentation> entry : collectionElements
 //				.entrySet()) {
@@ -170,10 +152,8 @@ public class UserRequestedMapPageHandler implements UIEventHandler {
 //				.toIndex(toIndex).entries(list).anchorTag(mapRepresentation.getTag()).build();
 //		debugEventCollector.collectDebugEvent(new DebugEvent<>(
 //				SimpleDebuggerEventTypes.SimpleDebuggerEventType.DISPLAY_PAGE_OF_INSPECTABLE_MAP, page));
-
 //		return false;
 //	}
-
 //	private UniversalElementRepresentation createUniversalElementRepresentationFromValue(Value value,
 //			Map<Long, UniversalElementRepresentation> map) {
 //		UniversalElementRepresentation element = null;

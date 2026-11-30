@@ -65,7 +65,6 @@ import com.sun.jdi.event.VMDisconnectEvent;
  * </p>
  */
 public class DebugSessionImpl implements DebugSession {
-
 	public static final AtomicReference<String> methodInvocationResult = new AtomicReference<>("");
 	private final Event event;
 	private final CurrentLineHighlighterImpl currentLineHighlighter;
@@ -97,27 +96,25 @@ public class DebugSessionImpl implements DebugSession {
 	/** Processes all events in the EventSet */
 	private void processEvents() {
 		TargetApplicationBreakpointRepresentation.getInstance().refreshBreakpoints();
-	//	for (Event event : event) {
-			if (!DebuggerContext.context().isRunning())
+		// for (Event event : event) {
+		if (!DebuggerContext.context().isRunning())
+			return;
+		if (event instanceof BreakpointEvent breakpointEvent) {
+			if (event instanceof VMDeathEvent || event instanceof VMDisconnectEvent) {
+				handleVmDisconnected();
 				return;
-
-			if (event instanceof BreakpointEvent breakpointEvent) {
-				if (event instanceof VMDeathEvent || event instanceof VMDisconnectEvent) {
-					handleVmDisconnected();
-					return;
-				}
-
-				doWorkAtBreakpoint(breakpointEvent);
-				simpleDebugEventCollector.collectDebugEvent(
-						new DebugEvent<Boolean>(SimpleDebuggerEventType.SET_RESUME_BUTTON_STATE, true));
 			}
-		//}
+			doWorkAtBreakpoint(breakpointEvent);
+			simpleDebugEventCollector
+					.collectDebugEvent(new DebugEvent<Boolean>(SimpleDebuggerEventType.SET_RESUME_BUTTON_STATE, true));
+		}
+		// }
 	}
 
 	private void handleVmDisconnected() {
 		try {
 			TargetApplicationRepresentation.getInstance().detachDebugger();
-		//	event.resume();
+			// event.resume();
 		} catch (Exception ignored) {
 		}
 	}
@@ -142,7 +139,8 @@ public class DebugSessionImpl implements DebugSession {
 				System.out.println("EVENT IN DEGUG SESSION: " + uiEvent);
 				if (Objects.isNull(uiEvent))
 					continue;
-				if (uiEvent.getType() == SimpleDebuggerEventType.USER_PRESSED_RESUME_BUTTON) break;
+				if (uiEvent.getType() == SimpleDebuggerEventType.USER_PRESSED_RESUME_BUTTON)
+					break;
 				try {
 					shouldRefreshSnapsotAndUi.set(true);
 					handleSingleUiEvent(uiEvent, breakpointEvent);
@@ -154,59 +152,31 @@ public class DebugSessionImpl implements DebugSession {
 				} catch (Throwable exception) {
 					logError("Breakpoint handler error", exception);
 				}
-
 			}
 		}
 		// event.resume();
 	}
 
-	private void handleSingleUiEvent(
-	        AbstractUIEvent abstractSimpleDebuggerUIEvent,
-	        BreakpointEvent breakpointEvent) {
-
-	    StackFrame currentFrame = getTopFrame(breakpointEvent.thread());
-
-	    if (currentFrame == null)
-	        return;
-
-	    try {
-
-	        if (SimpleDebuggerEventTypes.isInspectionEvent(
-	                abstractSimpleDebuggerUIEvent.getType())) {
-
-	            DebuggerContext.context().setStatus(
-	                    SimpleDebuggerStatus.INSPECTION_SEANCE_RUNNING
-	            );
-
-	            InspectionSeance.startInspectionSeanceForAnchorElement(
-	                    abstractSimpleDebuggerUIEvent,
-	                    currentFrame,
-	                    breakpointEvent
-	            );
-
-	            DebuggerContext.context().setStatus(
-	                    SimpleDebuggerStatus.DEBUG_SESSION_RUNNING
-	            );
-
-	            return;
-	        }
-
-	        UIEventHandler handler =
-	                abstractSimpleDebuggerUIEvent.getType().getUiEventHandler();
-
-	        if (Objects.isNull(handler))
-	            return;
-
-	        shouldRefreshSnapsotAndUi.set(
-	                handler.handle(
-	                        new DebugHandlerContext(currentFrame, breakpointEvent),
-	                        abstractSimpleDebuggerUIEvent
-	                )
-	        );
-
-	    } catch (Exception exception) {
-	        SimpleDebuggerLogger.error(exception.getMessage(), exception);
-	    }
+	private void handleSingleUiEvent(AbstractUIEvent abstractSimpleDebuggerUIEvent, BreakpointEvent breakpointEvent) {
+		StackFrame currentFrame = getTopFrame(breakpointEvent.thread());
+		if (currentFrame == null)
+			return;
+		try {
+			if (SimpleDebuggerEventTypes.isInspectionEvent(abstractSimpleDebuggerUIEvent.getType())) {
+				DebuggerContext.context().setStatus(SimpleDebuggerStatus.INSPECTION_SEANCE_RUNNING);
+				InspectionSeance.startInspectionSeanceForAnchorElement(abstractSimpleDebuggerUIEvent, currentFrame,
+						breakpointEvent);
+				DebuggerContext.context().setStatus(SimpleDebuggerStatus.DEBUG_SESSION_RUNNING);
+				return;
+			}
+			UIEventHandler handler = abstractSimpleDebuggerUIEvent.getType().getUiEventHandler();
+			if (Objects.isNull(handler))
+				return;
+			shouldRefreshSnapsotAndUi.set(handler.handle(new DebugHandlerContext(currentFrame, breakpointEvent),
+					abstractSimpleDebuggerUIEvent));
+		} catch (Exception exception) {
+			SimpleDebuggerLogger.error(exception.getMessage(), exception);
+		}
 	}
 
 	private StackFrame getTopFrame(ThreadReference thread) {
@@ -218,85 +188,72 @@ public class DebugSessionImpl implements DebugSession {
 	}
 
 	private boolean updateUI(BreakpointEvent breakpointEvent) {
-	    PairDTO<Map<Tag, UniversalElementRepresentation>, Map<Tag, AbstractElementRepresentation>> snapShot =
-	            TargetApplicationRepresentation.getInstance().getTargetApplicationSnapshot();
-
-	    Map<Tag, InnerElementRepresentationDTO> dtoMap = snapShot.getFirst().entrySet().stream()
-	            .collect(Collectors.toMap(
-	                    Map.Entry::getKey,
-	                    e -> InnerElementRepresentationDTO.InnerElementRepresentationDTOFactory.fromElement(e.getValue())
-	            ));
-
-	    Collection<AbstractElementRepresentation> subordinates = snapShot.getSecond().values();
-
-	    Map<InnerElementRepresentationDTO, List<InnerElementRepresentationDTO>> result = new LinkedHashMap();
-
-	    // Для каждого топ-элемента создаём отдельный список потомков
-	    Collection<InnerElementRepresentationDTO> topElementsCopy = new ArrayList<>(dtoMap.values());
-	    
-	    ThreadReference thread = breakpointEvent.thread();
-	    StackFrame frame = null;
-	    Optional<UniversalElementRepresentation> breakpointInstance = Optional.empty();
+		PairDTO<Map<Tag, UniversalElementRepresentation>, Map<Tag, AbstractElementRepresentation>> snapShot = TargetApplicationRepresentation
+				.getInstance().getTargetApplicationSnapshot();
+		Map<Tag, InnerElementRepresentationDTO> dtoMap = snapShot.getFirst().entrySet().stream()
+				.collect(Collectors.toMap(Map.Entry::getKey,
+						e -> InnerElementRepresentationDTO.InnerElementRepresentationDTOFactory
+								.fromElement(e.getValue())));
+		Collection<AbstractElementRepresentation> subordinates = snapShot.getSecond().values();
+		Map<InnerElementRepresentationDTO, List<InnerElementRepresentationDTO>> result = new LinkedHashMap();
+		// Для каждого топ-элемента создаём отдельный список потомков
+		Collection<InnerElementRepresentationDTO> topElementsCopy = new ArrayList<>(dtoMap.values());
+		ThreadReference thread = breakpointEvent.thread();
+		StackFrame frame = null;
+		Optional<UniversalElementRepresentation> breakpointInstance = Optional.empty();
 		try {
 			frame = thread.frame(0);
 			ObjectReference thisObject = frame.thisObject();
-		//	List<UniversalElementRepresentation> allEntities = new ArrayList<UniversalElementRepresentation>();
+			// List<UniversalElementRepresentation> allEntities = new
+			// ArrayList<UniversalElementRepresentation>();
 			List<UniversalElementRepresentation> allEntities = new ArrayList<>(snapShot.getFirst().values());
 //			allEntities.addAll(snapShot.getFirst().values().stream().toList());
 //			allEntities.addAll(snapShot.getFirst().values().stream()
 //					.filter(e -> (e instanceof UniversalElementRepresentation))
 //					.toList());
 			if (thisObject != null) {
-			   System.out.println("Instance: " + thisObject);
-			   breakpointInstance = allEntities.stream()
-			    		.filter(e -> Objects.nonNull(e.getObjectReference()))
-			    		.filter(e -> Objects.equals(e.getObjectReference().uniqueID(), thisObject.uniqueID())).findAny();
+				System.out.println("Instance: " + thisObject);
+				breakpointInstance = allEntities.stream().filter(e -> Objects.nonNull(e.getObjectReference()))
+						.filter(e -> Objects.equals(e.getObjectReference().uniqueID(), thisObject.uniqueID()))
+						.findAny();
 			} else {
-			    System.out.println("Static context (no instance)");
-			    ReferenceType refType = frame.location().declaringType();
-			    System.out.println(refType.name());
-			    breakpointInstance = allEntities.stream()
-			    		.filter(e -> Objects.nonNull(e.getReferenceType()))
-			    		.filter(e -> Objects.equals(e.getReferenceType(), refType)).findAny();
+				System.out.println("Static context (no instance)");
+				ReferenceType refType = frame.location().declaringType();
+				System.out.println(refType.name());
+				breakpointInstance = allEntities.stream().filter(e -> Objects.nonNull(e.getReferenceType()))
+						.filter(e -> Objects.equals(e.getReferenceType(), refType)).findAny();
 			}
 		} catch (IncompatibleThreadStateException e1) {
 			// TODO Auto-generated catch block
 			e1.printStackTrace();
 		}
 		List<InnerElementRepresentationDTO> orderedTopElements = new LinkedList<InnerElementRepresentationDTO>();
-		//System.out.println("========> " + breakpointInstance.get());
+		// System.out.println("========> " + breakpointInstance.get());
 		if (breakpointInstance.isPresent()) {
-			 InnerElementRepresentationDTO breakepointElementDTO = InnerElementRepresentationDTO.InnerElementRepresentationDTOFactory
-			.fromElement(breakpointInstance.get());
+			InnerElementRepresentationDTO breakepointElementDTO = InnerElementRepresentationDTO.InnerElementRepresentationDTOFactory
+					.fromElement(breakpointInstance.get());
 			orderedTopElements.add(breakepointElementDTO);
 			topElementsCopy.remove(breakepointElementDTO);
 			orderedTopElements.addAll(topElementsCopy);
 		} else {
 			orderedTopElements.addAll(topElementsCopy);
 		}
-		
-	    for (InnerElementRepresentationDTO topDTO : orderedTopElements) {
-	        List<InnerElementRepresentationDTO> children = DebugUtils.collectAllChildrenDTO(topDTO, subordinates, dtoMap);
-	        result.put(topDTO, children);
-	    }
-
-	 //   System.out.println(result);
-
-	    currentLineHighlighter.highlight(breakpointEvent.location());
-
-	    Location location = breakpointEvent.location();
-	    String methodName = location.declaringType().name() + "." + location.method().name() + "()";
-	    DebugWindowDataDTO debugWindowDataDTO = new DebugWindowDataDTO(
-	            location.lineNumber(), methodName,
-	            DebugUtils.compileStackInfo(breakpointEvent.thread()), result
-	    );
-
-	    simpleDebugEventCollector.collectDebugEvent(new DebugEvent<>(
-	            SimpleDebuggerEventTypes.SimpleDebuggerEventType.STOPPED_AT_BREAKPOINT, debugWindowDataDTO));
-	    simpleDebugEventCollector.collectDebugEvent(new DebugEvent<>(
-	            SimpleDebuggerEventType.SET_RESUME_BUTTON_STATE, true));
-
-	    return true;
+		for (InnerElementRepresentationDTO topDTO : orderedTopElements) {
+			List<InnerElementRepresentationDTO> children = DebugUtils.collectAllChildrenDTO(topDTO, subordinates,
+					dtoMap);
+			result.put(topDTO, children);
+		}
+		// System.out.println(result);
+		currentLineHighlighter.highlight(breakpointEvent.location());
+		Location location = breakpointEvent.location();
+		String methodName = location.declaringType().name() + "." + location.method().name() + "()";
+		DebugWindowDataDTO debugWindowDataDTO = new DebugWindowDataDTO(location.lineNumber(), methodName,
+				DebugUtils.compileStackInfo(breakpointEvent.thread()), result);
+		simpleDebugEventCollector.collectDebugEvent(new DebugEvent<>(
+				SimpleDebuggerEventTypes.SimpleDebuggerEventType.STOPPED_AT_BREAKPOINT, debugWindowDataDTO));
+		simpleDebugEventCollector
+				.collectDebugEvent(new DebugEvent<>(SimpleDebuggerEventType.SET_RESUME_BUTTON_STATE, true));
+		return true;
 	}
 
 //	private List<InnerElementRepresentationDTO> collectAllChildrenDTO(

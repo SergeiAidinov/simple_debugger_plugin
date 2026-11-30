@@ -37,21 +37,19 @@ import com.sun.jdi.Value;
 import com.sun.jdi.event.BreakpointEvent;
 
 public class UserObjectExamHandler implements UIEventHandler {
-
 	@SuppressWarnings("unchecked")
 	@Override
 	public boolean handle(HandlerContext abstractUIEventContext, AbstractUIEvent abstractSimpleDebuggerUIEvent) {
-
 		UIEvent<InnerElementRepresentationDTO> uiEvent = null;
 		try {
 			uiEvent = (UIEvent<InnerElementRepresentationDTO>) abstractSimpleDebuggerUIEvent;
 		} catch (ClassCastException castException) {
-
 		}
 		if (Objects.isNull(uiEvent))
 			return false;
 		final long id = uiEvent.getPayload().getObjectId();
-		if (!(abstractUIEventContext instanceof InspectionHandlerContext)) return false;
+		if (!(abstractUIEventContext instanceof InspectionHandlerContext))
+			return false;
 		final InspectionHandlerContext inspectionHandlerContext = (InspectionHandlerContext) abstractUIEventContext;
 		inspectionHandlerContext.getInspectionSeanceCache().addOrModifyBreadCrumb(id, uiEvent,
 				uiEvent.getPayload().getElementName(), 0);
@@ -59,10 +57,9 @@ public class UserObjectExamHandler implements UIEventHandler {
 				.getDataProviderHolders().get(id);
 		if (Objects.nonNull(dataProviderHolder)) {
 			dataProviderHolder.handleEvent(uiEvent);
-
 		} else {
-			UserObjectAtBreakpointDataProvider userObjectDataProvider = new UserObjectAtBreakpointDataProvider(uiEvent.getPayload(),
-					inspectionHandlerContext);
+			UserObjectAtBreakpointDataProvider userObjectDataProvider = new UserObjectAtBreakpointDataProvider(
+					uiEvent.getPayload(), inspectionHandlerContext);
 			dataProviderHolder = new SimpleDataProviderHolderImpl(userObjectDataProvider,
 					DebuggerContext.context().getInspectionSeanceId());
 			inspectionHandlerContext.getInspectionSeanceCache().getDataProviderHolders().put(id, dataProviderHolder);
@@ -144,31 +141,24 @@ public class UserObjectExamHandler implements UIEventHandler {
 				.filter(e -> Objects.equals(e.getObjectReference().uniqueID(), anchor.getObjectId())).toList());
 		if (!userObjects.isEmpty())
 			return userObjects;
-
 		userObjects.addAll(TargetApplicationRepresentation.getInstance().getAllElements().stream()
 				.filter(e -> e instanceof UniversalElementRepresentation).map(e -> (UniversalElementRepresentation) e)
 				.filter(e -> Objects.nonNull(e.getObjectReference()))
 				.filter(e -> Objects.equals(anchor.getTag(), e.getTag())).toList());
-
 		return userObjects;
 	}
 
 	private UserObjectPageDTO build(ObjectReference obj) {
-
 		ReferenceType type = obj.referenceType();
-
 		// ===== ROOT OBJECT =====
-
 		UUID rootId = UUID.randomUUID();
 		List<UniversalElementRepresentation> entries = new ArrayList<UniversalElementRepresentation>();
-
 		// =========================================================
 		// FIELDS (instance data)
 		// =========================================================
 		for (Field field : type.allFields()) {
 			try {
 				Value value = obj.getValue(field);
-
 				UniversalElementRepresentation fieldElement = UniversalElementRepresentation.builder()
 						.objectReference(obj).elementName(field.name()).additionalInfo(field.typeName())
 						.elementType(UniversalElementType.FIELD).value(String.valueOf(value)).isStatic(field.isStatic())
@@ -178,7 +168,6 @@ public class UserObjectExamHandler implements UIEventHandler {
 			} catch (Exception ignored) {
 			}
 		}
-
 		// =========================================================
 		// METHODS (class behavior)
 		// =========================================================
@@ -204,7 +193,6 @@ public class UserObjectExamHandler implements UIEventHandler {
 		UserObjectPageDTO userObjectPageDTO = UserObjectPageDTO.builder().elementName(obj.type().name())
 				.elementType(obj.type().name()).classType(type.name()).entries(qq).anchorTag(new Tag(rootId, null))
 				.objectId(obj.uniqueID()).build();
-
 		return userObjectPageDTO;
 	}
 }

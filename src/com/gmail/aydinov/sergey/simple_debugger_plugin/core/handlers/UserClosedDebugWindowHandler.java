@@ -14,16 +14,14 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.logging.SimpleDebuggerLog
 import com.sun.jdi.StackFrame;
 import com.sun.jdi.event.BreakpointEvent;
 
-public class UserClosedDebugWindowHandler implements UIEventHandler{
-	
-
+public class UserClosedDebugWindowHandler implements UIEventHandler {
 	@Override
 	public boolean handle(HandlerContext abstractUIEventContext, AbstractUIEvent abstractSimpleDebuggerUIEvent) {
 		SimpleDebuggerLogger.info("User closed debug window → stopping debug session");
 		DebuggerContext.context().setStatus(SimpleDebuggerStatus.DEBUGGER_STOPPED);
-		//uiEventCollector.collectUiEvent(new UIEvent<Boolean>(SimpleDebuggerEventType.SET_DEBUGGER_CONTEXT, ));
+		// uiEventCollector.collectUiEvent(new
+		// UIEvent<Boolean>(SimpleDebuggerEventType.SET_DEBUGGER_CONTEXT, ));
 		TargetVirtualMachineRepresentation.getInstance().getVirtualMachine().dispose();
 		return false;
 	}
-
 }

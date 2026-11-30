@@ -4,7 +4,7 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.event.AbstractSimpleDebug
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.SimpleDebuggerEventTypes;
 
 public abstract class AbstractUIEvent extends AbstractSimpleDebuggerEvent {
-    protected AbstractUIEvent(SimpleDebuggerEventTypes.SimpleDebuggerEventType type) {
-        super(type);
-    }
+	protected AbstractUIEvent(SimpleDebuggerEventTypes.SimpleDebuggerEventType type) {
+		super(type);
+	}
 }

@@ -23,13 +23,12 @@ import com.sun.jdi.Value;
 import com.sun.jdi.event.BreakpointEvent;
 
 public class UserInvokedMethodHandler implements UIEventHandler {
-
 	@Override
 	public boolean handle(HandlerContext abstractUIEventContext, AbstractUIEvent abstractSimpleDebuggerUIEvent) {
 		UIEvent<UserInvokedMethodEventDTO> userInvokedMethodEventDTO = (UIEvent<UserInvokedMethodEventDTO>) abstractSimpleDebuggerUIEvent;
 		return false;
 	}
-	
+
 	private void invokeMethod(UserInvokedMethodEventDTO invokeEvent, BreakpointEvent breakpointEvent,
 			StackFrame currentFrame) {
 //		try {
@@ -52,5 +51,4 @@ public class UserInvokedMethodHandler implements UIEventHandler {
 //			exception.printStackTrace();
 //		}
 	}
-
 }

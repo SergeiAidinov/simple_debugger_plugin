@@ -10,53 +10,43 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.PairDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.BreadCrumbDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.InnerElementRepresentationDTO;
 
-
 public abstract class AbstractInspectionCollectionPage<T> extends AbstractInspectionDTO {
+	private final String totalElements;
+	private final int currentPage;
+	private final String totalPages;
+	private final String collectionType;
 
-    private final String totalElements;
-    private final int currentPage;
-    private final String totalPages;
-    private final String collectionType;
+	protected AbstractInspectionCollectionPage(Tag tag, String elementName, String elementType, String collectionType,
+			String totalElements, int currentPage, String totalPages, List<PairDTO<Integer, BreadCrumbDTO>> breadcrumbs,
+			Long objectId) {
+		super(tag, elementName, elementType, breadcrumbs, objectId);
+		this.collectionType = collectionType;
+		this.totalElements = totalElements;
+		this.currentPage = currentPage;
+		this.totalPages = totalPages;
+	}
 
-    protected AbstractInspectionCollectionPage(
-            Tag tag,
-            String elementName,
-            String elementType,
-            String collectionType,
-            String totalElements,
-            int currentPage,
-            String totalPages,
-            List<PairDTO<Integer, BreadCrumbDTO>> breadcrumbs,
-            Long objectId) {
+	public String getTotalElements() {
+		return totalElements;
+	}
 
-        super(tag, elementName, elementType, breadcrumbs, objectId);
-        this.collectionType = collectionType;
-        this.totalElements = totalElements;
-        this.currentPage = currentPage;
-        this.totalPages = totalPages;
-    }
+	public int getCurrentPage() {
+		return currentPage;
+	}
 
-    public String getTotalElements() {
-        return totalElements;
-    }
+	public String getTotalPages() {
+		return totalPages;
+	}
 
-    public int getCurrentPage() {
-        return currentPage;
-    }
+	public String getCollectionType() {
+		return collectionType;
+	}
 
-    public String getTotalPages() {
-        return totalPages;
-    }
+	public boolean hasNextPage() {
+		return currentPage < Integer.valueOf(totalPages) - 1;
+	}
 
-    public String getCollectionType() {
-        return collectionType;
-    }
-
-    public boolean hasNextPage() {
-        return currentPage < Integer.valueOf(totalPages) - 1;
-    }
-
-    public boolean hasPreviousPage() {
-        return currentPage > 0;
-    }
+	public boolean hasPreviousPage() {
+		return currentPage > 0;
+	}
 }

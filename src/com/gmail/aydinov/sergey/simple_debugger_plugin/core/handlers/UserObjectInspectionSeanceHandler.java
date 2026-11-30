@@ -15,8 +15,7 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.InnerElementRe
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.ui_event.AbstractUIEvent;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.ui_event.UIEvent;
 
-public class UserObjectInspectionSeanceHandler implements UIEventHandler  {
-
+public class UserObjectInspectionSeanceHandler implements UIEventHandler {
 	@SuppressWarnings("unchecked")
 	@Override
 	public boolean handle(HandlerContext abstractUIEventContext, AbstractUIEvent abstractSimpleDebuggerUIEvent) {
@@ -24,7 +23,6 @@ public class UserObjectInspectionSeanceHandler implements UIEventHandler  {
 		try {
 			uiEvent = (UIEvent<InnerElementRepresentationDTO>) abstractSimpleDebuggerUIEvent;
 		} catch (ClassCastException castException) {
-
 		}
 		if (Objects.isNull(uiEvent))
 			return false;
@@ -36,9 +34,7 @@ public class UserObjectInspectionSeanceHandler implements UIEventHandler  {
 				.getDataProviderHolders().get(id);
 		System.out.println("=================================");
 		System.out.println("REQUEST OBJECT ID = " + id);
-
 		System.out.println("PROVIDERS:");
-
 //		inspectionHandlerContext
 //		        .getInspectionSeanceCache()
 //		        .getDataProviderHolders()
@@ -48,19 +44,18 @@ public class UserObjectInspectionSeanceHandler implements UIEventHandler  {
 //		                    + " holder=" + holder
 //		                    + " provider=" + holder.getDataProvider());
 //		        });
-		for (Entry<Long, DataProviderHolder> entry : inspectionHandlerContext.getInspectionSeanceCache().getDataProviderHolders().entrySet()) {
+		for (Entry<Long, DataProviderHolder> entry : inspectionHandlerContext.getInspectionSeanceCache()
+				.getDataProviderHolders().entrySet()) {
 			System.out.println(entry.getKey() + " : " + entry.getValue());
 		}
-
 		System.out.println("=================================");
 		if (Objects.nonNull(dataProviderHolder)) {
 			SimpleDataProvider simpleDataProvider = (SimpleDataProvider) dataProviderHolder.getDataProvider();
 			System.out.println(dataProviderHolder.getDataProvider());
 			simpleDataProvider.handleElementRequest(uiEvent.getPayload());
 		} else {
-			UserObjectInspectionDataProvider userObjectInspectionDataProvider = new UserObjectInspectionDataProvider(uiEvent.getPayload(),
-					inspectionHandlerContext);
-			
+			UserObjectInspectionDataProvider userObjectInspectionDataProvider = new UserObjectInspectionDataProvider(
+					uiEvent.getPayload(), inspectionHandlerContext);
 			dataProviderHolder = new SimpleDataProviderHolderImpl(userObjectInspectionDataProvider,
 					DebuggerContext.context().getInspectionSeanceId());
 			System.out.println(dataProviderHolder.getClass());
@@ -69,7 +64,5 @@ public class UserObjectInspectionSeanceHandler implements UIEventHandler  {
 			inspectionHandlerContext.getInspectionSeanceCache().getDataProviderHolders().get(id).handleEvent(uiEvent);
 		}
 		return false;
-	
 	}
-
 }

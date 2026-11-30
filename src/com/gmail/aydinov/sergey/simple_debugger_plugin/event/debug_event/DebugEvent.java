@@ -5,7 +5,6 @@ import java.util.Objects;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.SimpleDebuggerEventTypes;
 
 public final class DebugEvent<T> extends AbstractDebugEvent {
-
 	private final T payload;
 
 	public DebugEvent(SimpleDebuggerEventTypes.SimpleDebuggerEventType type, T payload) {

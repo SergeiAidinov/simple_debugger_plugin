@@ -7,11 +7,10 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.BreakpointSub
  */
 @FunctionalInterface
 public interface BreakpointSubscriberRegistrar {
-
-    /**
-     * Registers the given breakpoint subscriber.
-     *
-     * @param subscriber the subscriber to register
-     */
-    void register(BreakpointSubscriber subscriber);
+	/**
+	 * Registers the given breakpoint subscriber.
+	 *
+	 * @param subscriber the subscriber to register
+	 */
+	void register(BreakpointSubscriber subscriber);
 }
