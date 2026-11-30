@@ -29,7 +29,6 @@ public class PageableDataProviderHolderImpl implements PageableDataProviderHolde
 		this.dataProvider = dataProvider;
 		this.inspectionSeanceId = inspectionSeanceId;
 		this.thread = new Thread(this::starter);
-		// this.thread.start();
 	}
 
 	@Override
@@ -49,17 +48,11 @@ public class PageableDataProviderHolderImpl implements PageableDataProviderHolde
 		stopped.set(true);
 		thread.interrupt();
 	}
-//	public Thread getThread() {
-//		return thread;
-//	}
 
 	@Override
 	public PageableDataProvider getDataProvider() {
 		return dataProvider;
 	}
-//	public BlockingQueue<AbstractSimpleDebuggerEvent> getEventsForProvider() {
-//		return eventsForProvider;
-//	}
 
 	@SuppressWarnings({ "unchecked", "unused" })
 	private void starter() {

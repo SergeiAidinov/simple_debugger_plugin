@@ -51,14 +51,12 @@ public class DebugConfigurationEditDialog extends TitleAreaDialog {
 		// Output folder (read-only)
 		createLabel(container, "Output folder:");
 		createReadOnlyText(container, debugConfiguration.getOutputFolder().toString());
-		// Classpath (read-only)
 		createLabel(container, "Classpath:");
 		createReadOnlyText(container, debugConfiguration.getAdditionalClasspath().stream().map(Path::toString)
 				.collect(Collectors.joining(System.getProperty("path.separator"))));
 		// VM Options (editable)
 		createLabel(container, "VM Options:");
 		vmOptionsText = createEditableText(container, debugConfiguration.asVmOptionsString(), 60);
-		// Port (editable)
 		createLabel(container, "Port:");
 		portText = createEditableText(container, String.valueOf(debugConfiguration.getPort()), 10);
 		return area;

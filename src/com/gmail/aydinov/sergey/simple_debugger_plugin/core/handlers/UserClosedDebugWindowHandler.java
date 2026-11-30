@@ -19,8 +19,6 @@ public class UserClosedDebugWindowHandler implements UIEventHandler {
 	public boolean handle(HandlerContext abstractUIEventContext, AbstractUIEvent abstractSimpleDebuggerUIEvent) {
 		SimpleDebuggerLogger.info("User closed debug window → stopping debug session");
 		DebuggerContext.context().setStatus(SimpleDebuggerStatus.DEBUGGER_STOPPED);
-		// uiEventCollector.collectUiEvent(new
-		// UIEvent<Boolean>(SimpleDebuggerEventType.SET_DEBUGGER_CONTEXT, ));
 		TargetVirtualMachineRepresentation.getInstance().getVirtualMachine().dispose();
 		return false;
 	}

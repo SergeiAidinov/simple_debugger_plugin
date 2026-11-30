@@ -59,7 +59,6 @@ public class ClassMembersAtBreakpointTab {
 	private static final String LAST = "└── ";
 	private UUID currentElementId;
 	private TooltipManager tooltipManager;
-//	private InstanceInspectionPopupManager popupManager;
 
 	public ClassMembersAtBreakpointTab(Composite parent) {
 		root = new Composite(parent, SWT.NONE);
@@ -74,7 +73,6 @@ public class ClassMembersAtBreakpointTab {
 		setupTooltips(table);
 		setupColumnClickListeners();
 		setupHoverInspectionListener();
-		// popupManager = new InstanceInspectionPopupManager(root);
 	}
 
 	private boolean isLast(List<InnerElementRepresentationDTO> list, int index) {
@@ -292,7 +290,6 @@ public class ClassMembersAtBreakpointTab {
 	}
 
 	private boolean isEditable(InnerElementRepresentationDTO dto) {
-		// System.out.println(dto);
 		return dto != null && dto.getTypeOrReturnType() != null
 				&& UiUtils.isStandartJavaType(dto.getTypeOrReturnType());
 	}
@@ -389,7 +386,6 @@ public class ClassMembersAtBreakpointTab {
 				tooltipManager.closePopup();
 				if (dto != null) {
 					if (getIcon(dto) == SimpleDebugerWindowsManager.instance().icons.get("inspectIcon").getFirst()) {
-						// DebuggerContext.context().setStatus(SimpleDebuggerStatus.DEBUG_SESSION_RUNNING);
 						uiEventCollector.collectUiEvent(new UIEvent<>(
 								SimpleDebuggerEventType.USER_REQUESTED_ADDITIONAL_INFO_ABOUT_OBJECT_IN_DEBUG_SESSION,
 								dto));

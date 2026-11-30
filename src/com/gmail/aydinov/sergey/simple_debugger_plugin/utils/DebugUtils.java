@@ -213,44 +213,20 @@ public class DebugUtils {
 		}
 		throw new RuntimeException("No suitable constructor found for boxed type: " + classType.name());
 	}
-//	private static VariableDTO mapField(Map.Entry<Field, Value> entry) {
-//		Field field = entry.getKey();
-//		Value value = entry.getValue();
-//		return new VariableDTO(field.name(), field.typeName(), valueToString(value));
-//	}
-//	private static VariableDTO mapLocal(Map.Entry<LocalVariable, Value> entry) {
-//		LocalVariable localVariable = entry.getKey();
-//		Value value = entry.getValue();
-//		return new VariableDTO(localVariable.name(), localVariable.typeName(), valueToString(value));
-//	}
 	/**
 	 * Converts {@code Map<Field, Value>} to {@code List<VariableDTO>}.
 	 *
 	 * @param fields the map of fields and their values
 	 * @return list of VariableDTO representing fields
 	 */
-//	public static List<InnerElementDTO> mapFields(Map<Field, Value> fields) {
-//		if (Objects.isNull(fields))
-//			return List.of();
-//		return fields.entrySet().stream()
-//				.map(entry -> new InnerElementDTO(entry.getKey().name(), entry.getKey().typeName(),
-//						valueToString(entry.getValue()), FieldOrVariableType.NON_STATIC_FIELD))
-//				.collect(Collectors.toList());
-//	}
 	/**
 	 * Converts {@code Map<LocalVariable, Value>} to {@code List<VariableDTO>}.
 	 *
 	 * @param locals the map of local variables and their values
 	 * @return list of VariableDTO representing local variables
 	 */
-//	public static List<InnerElementDTO> mapLocals(Map<LocalVariable, Value> locals) {
-//		if (Objects.isNull(locals))
-//			return List.of();
 //
-//		return locals.entrySet().stream().map(entry -> new InnerElementDTO(entry.getKey().name(),
 //				entry.getKey().typeName(), valueToString(entry.getValue()), FieldOrVariableType.VARIABLE))
-//				.collect(Collectors.toList());
-//	}
 
 	/**
 	 * Converts Value to string safely handling null
@@ -403,19 +379,9 @@ public class DebugUtils {
 	/**
 	 * Determines if the DTO can be inspected (non-primitive, non-String, non-null)
 	 */
-//	public static boolean isInspectable(DebugWindowDataDTO dto) {
-//		if (dto == null || dto.getElementType() == null /* || dto.getValue() == null */)
-//			return false;
 //
-//		switch (dto.getElementType().toString()) {
 //		case "int", "long", "double", "float", "boolean", "byte", "short", "char":
-//			return false;
-//		}
-//		if ("java.lang.String".equals(dto.getElementType()))
-//			return false;
 //
-//		return true;
-//	}
 	public static boolean isStandardJavaCollection(Object object) {
 		if (Objects.isNull(object))
 			return false;
@@ -509,15 +475,9 @@ public class DebugUtils {
 		// ---------- User object ----------
 		return ValueCategory.USER_OBJECT;
 	}
-//	private static boolean implementsInterface(ReferenceType referenceType, String interfaceName) {
-//	    return ((ClassType) referenceType).allInterfaces()
-//	            .stream()
-//	            .anyMatch(i -> i.name().equals(interfaceName));
-//	}
 
 	public static String getLocalVariableValueAsString(Value value) {
 		try {
-			// Value value = frame.getValue(variable); // получаем Value из фрейма
 			if (value == null)
 				return "null";
 			// ---------- Примитивы ----------
@@ -723,7 +683,6 @@ public class DebugUtils {
 					collectionSecondParameter = N_A;
 					ThreadReference thread = breakpointEvent.thread();
 					ClassType mapType = (ClassType) instance.referenceType();
-					// entrySet()
 					Method entrySetMethod = mapType.concreteMethodByName("entrySet", "()Ljava/util/Set;");
 					ObjectReference entrySet;
 					try {
@@ -733,7 +692,6 @@ public class DebugUtils {
 						Method iteratorMethod = setType.concreteMethodByName("iterator", "()Ljava/util/Iterator;");
 						ObjectReference iterator = (ObjectReference) entrySet.invokeMethod(thread, iteratorMethod,
 								Collections.emptyList(), ObjectReference.INVOKE_SINGLE_THREADED);
-						// next()
 						ClassType iteratorType = (ClassType) iterator.referenceType();
 						Method hasNextMethod = iteratorType.concreteMethodByName("hasNext", "()Z");
 						BooleanValue hasNext = (BooleanValue) iterator.invokeMethod(thread, hasNextMethod,
@@ -1069,7 +1027,6 @@ public class DebugUtils {
 					ObjectReference.INVOKE_SINGLE_THREADED);
 			if (!(keySetValue instanceof ObjectReference keySetRef))
 				return result;
-			// iterator() для ключей
 			ReferenceType keySetType = keySetRef.referenceType();
 			if (!(keySetType instanceof ClassType keySetClass))
 				return result;
@@ -1093,7 +1050,6 @@ public class DebugUtils {
 					break;
 				Value key = iterator.invokeMethod(thread, nextMethod, Collections.emptyList(),
 						ObjectReference.INVOKE_SINGLE_THREADED);
-				// get(key)
 				Method getMethod = classType.concreteMethodByName("get", "(Ljava/lang/Object;)Ljava/lang/Object;");
 				if (getMethod == null)
 					continue;

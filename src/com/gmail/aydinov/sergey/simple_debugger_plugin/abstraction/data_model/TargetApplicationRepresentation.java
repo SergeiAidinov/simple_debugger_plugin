@@ -45,7 +45,6 @@ public class TargetApplicationRepresentation {
 	public static final int DEAFAULT_LEVEL_RECURSION = 3;
 	private final Map<AbstractElementRepresentation.Tag, UniversalElementRepresentation> topLevelElements = new ConcurrentHashMap<>();
 	private final Map<AbstractElementRepresentation.Tag, AbstractElementRepresentation> subordinates = new ConcurrentHashMap<>();
-//	private final Map<Long, AbstractElementRepresentation.Tag> visitedElements = new ConcurrentHashMap<>();
 	private final DebugConfiguration debugConfiguration;
 	private final TargetAplicantionElementsLoader elementsLoader = new TargetAplicantionElementsLoader(0);
 	private static TargetApplicationRepresentation INSTANCE;
@@ -77,21 +76,15 @@ public class TargetApplicationRepresentation {
 	}
 
 	public PairDTO<Map<Tag, UniversalElementRepresentation>, Map<Tag, AbstractElementRepresentation>> getTargetApplicationSnapshot() {
-//		System.out.println("SNAPSOT BEGINNING: ");
-//		topLevelElements.values().stream().forEach(System.out::println);
-//		subordinates.values().stream().forEach(System.out::println);
-//		System.out.println("END OF SNAPSOT");
 		return PairDTO.of(topLevelElements, subordinates);
 	}
 
 	public void takeSnapshotOfTargetApplication(VirtualMachine virtualMachine, BreakpointEvent breakpointEvent) {
 		subordinates.clear();
 		topLevelElements.clear();
-		// visitedElements.clear();
 		SimpleDebuggerLogger.info("Waiting for target classes to load...");
 		// 1. Ждем загрузки всех классов
 		List<ReferenceType> loadedReferenceTypes = filterTargetClasses(waitUntilClassesAreLoaded(virtualMachine));
-		// System.out.println(loadedReferenceTypes);
 		loadTopLevelElements(loadedReferenceTypes, breakpointEvent);
 		Map<String, LocalVariableShortDTO> localsSnapshot = compileShortInfoAboutVariables(virtualMachine,
 				breakpointEvent);
@@ -103,10 +96,6 @@ public class TargetApplicationRepresentation {
 		subordinates.putAll(iterationSubordinates);
 		if (!localsSnapshot.isEmpty())
 			addLocalVariables(virtualMachine, breakpointEvent, localsSnapshot);
-//		System.out.println("SNAPSOT BEGINNING: ");
-//		topLevelElements.values().stream().forEach(System.out::println);
-//		subordinates.values().stream().forEach(System.out::println);
-//		System.out.println("END OF SNAPSOT");
 	}
 
 	private Map<String, LocalVariableShortDTO> compileShortInfoAboutVariables(VirtualMachine virtualMachine,

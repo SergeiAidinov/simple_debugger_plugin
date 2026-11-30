@@ -331,11 +331,7 @@ public final class MapDataProvider implements TerminableDataProvider {
 	public void terminateCurrentRequest() {
 		currentRequestActive.set(false);
 	}
-//	@Override
-//	public void setDataProviderHolderId(long id) {
-//		dataProviderHolderId = id;
 //
-//	}
 
 	@Override
 	public long getDataProviderHolderId() {

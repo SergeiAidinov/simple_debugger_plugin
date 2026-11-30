@@ -60,7 +60,6 @@ public class IterableInspectorTab implements InspectorTab {
 	private InnerElementRepresentationDTO lastInspected;
 	private ArrayPageDTO inspectableCollection;
 	private int currentPage = 0;
-	// private long inspectableCollectionId;
 
 	public IterableInspectorTab(Composite parent) {
 		root = new Composite(parent, SWT.NONE);

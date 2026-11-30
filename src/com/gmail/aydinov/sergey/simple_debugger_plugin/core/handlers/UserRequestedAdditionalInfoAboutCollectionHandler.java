@@ -23,8 +23,5 @@ public class UserRequestedAdditionalInfoAboutCollectionHandler implements UIEven
 	}
 
 	private void collectBriefInfoAboutCollection(UIEvent<InnerElementRepresentationDTO> userRequestedAdditionalInfo) {
-//		InnerElementRepresentationDTO anchorElement = userRequestedAdditionalInfo.getPayload();
-//		UniversalElementRepresentation qq = TargetApplicationRepresentation.getInstance().getTargetApplicationSnapshot().get(anchorElement.getTag());
-//		System.out.println(qq);
 	}
 }

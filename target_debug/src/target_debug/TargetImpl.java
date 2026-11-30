@@ -11,9 +11,6 @@ import java.util.stream.Collectors;
 public class TargetImpl implements Target {
 	
 	private String world = " world";
-	//private static String  staticString = "I am a static field!";
-//	private List<Integer> integers = List.of(1,2,3);
-//	private Set<String> strings = Set.of("One", "Two", "Three");
 	private Person person1 = new Person("Sergei", "Aidinov");
 	private Person person2 = new Person("Ethan", "Caldwell");
 	
@@ -47,8 +44,6 @@ public class TargetImpl implements Target {
 		List<Person> personList = List.of(person1, person2);
 		Set<Person> personSet = Set.of(person1, person2);
 		System.out.println("CouCou!");
-//		strings.stream().forEach(e -> System.out.println(e));
-//		integers.stream().forEach(e -> System.out.println(e));
 		persons.entrySet().stream().forEach(e -> System.out.println(e));
 		
 		for (int i = 0; i < 50_000_000; i++) {

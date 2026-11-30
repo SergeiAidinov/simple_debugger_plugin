@@ -42,10 +42,6 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.ui.utils.UiUtils;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.ui.window.SimpleDebugerWindowsManager;
 
 public class TooltipManager {
-//	private static final int OFFSET_X = -100;
-//	private static final int OFFSET_Y = OFFSET_X;
-//	private static String GAP = "  ";
-//	private static String SEPARATOR = "---------------------------------------------- \n";
 	private final Table table;
 	private final Composite root;
 	private Function<TableItem, String> tooltipProvider;
@@ -140,8 +136,6 @@ public class TooltipManager {
 				&& dto.getInnerElementsByGroups().get(3).isEmpty())
 			return;
 		showPopup(dto, location, d -> buildUserObjectText((UserInstanceDetailsDTO) d),
-//				() -> uiEventCollector.collectUiEvent(new UIEvent<>(
-//						SimpleDebuggerEventType.USER_STARTED_INSPECTION_SEANCE, UiUtils.convertUserInstanceToInnerDTO(dto)))
 				() -> uiEventCollector
 						.collectUiEvent(new UIEvent<>(SimpleDebuggerEventType.USER_EXAMINES_USER_OBJECT_AT_BREAKPOINT,
 								convertUserInstanceToInnerDTO(dto))));
@@ -182,11 +176,7 @@ public class TooltipManager {
 				dto.getTag(), dto.getElementName(), dto.getAdditionalInfo(), dto.getElementType(), dto.getValue(),
 				dto.isStatic(), dto.getValueCategory(), dto.getTypeOrReturnType(), dto.getLevel(), dto.getObjectId(), 0,
 				20);
-//		  ValueCategory category = dto.getValueCategory();
-//		if (category.equals(ValueCategory.COLLECTION) || category.equals(ValueCategory.MAP)) {
 //			uiEventCollector
-//			.collectUiEvent(new UIEvent<>(SimpleDebuggerEventType.USER_STARTED_INSPECTION_SEANCE, dto));
-//		} 
 		showPopup(dto, location, d -> buildCollectionText((InnerElementRepresentationDTO) d), () -> {
 			switch (dto.getValueCategory()) {
 			case COLLECTION -> uiEventCollector.collectUiEvent(

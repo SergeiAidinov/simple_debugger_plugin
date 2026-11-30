@@ -39,13 +39,6 @@ public class InspectionSeance {
 		DebuggerContext.context().defineInspectionSeanceId();
 		startInspectionProcedure();
 	}
-//	public List<PairDTO<Integer, String>> getBreadCrumbs() {
-//		List<PairDTO<Integer, String>> result = new ArrayList<PairDTO<Integer, String>>();
-//		for (BreadCrumb breadCrumb : inspectionSeanceCache.getBreadcrumbs().values()) {
-//			result.add(PairDTO.of(breadCrumb.getBreadCrumbOrder(), breadCrumb.getDescription()));
-//		}
-//		return result;
-//	}
 
 	public static boolean startInspectionSeanceForAnchorElement(AbstractUIEvent abstractSimpleDebuggerUIEvent,
 			StackFrame currentFrame, BreakpointEvent breakpointEvent) {

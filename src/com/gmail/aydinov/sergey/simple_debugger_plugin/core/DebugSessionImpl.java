@@ -96,7 +96,6 @@ public class DebugSessionImpl implements DebugSession {
 	/** Processes all events in the EventSet */
 	private void processEvents() {
 		TargetApplicationBreakpointRepresentation.getInstance().refreshBreakpoints();
-		// for (Event event : event) {
 		if (!DebuggerContext.context().isRunning())
 			return;
 		if (event instanceof BreakpointEvent breakpointEvent) {
@@ -108,13 +107,11 @@ public class DebugSessionImpl implements DebugSession {
 			simpleDebugEventCollector
 					.collectDebugEvent(new DebugEvent<Boolean>(SimpleDebuggerEventType.SET_RESUME_BUTTON_STATE, true));
 		}
-		// }
 	}
 
 	private void handleVmDisconnected() {
 		try {
 			TargetApplicationRepresentation.getInstance().detachDebugger();
-			// event.resume();
 		} catch (Exception ignored) {
 		}
 	}
@@ -130,7 +127,6 @@ public class DebugSessionImpl implements DebugSession {
 			while (DebuggerContext.context().isDebugSessionActive()) {
 				AbstractUIEvent uiEvent = null;
 				try {
-					// if (DebuggerContext.context().isDebugSessionActive())
 					uiEvent = uiEventCollector.takeUiEvent();
 				} catch (InterruptedException e) {
 					// TODO Auto-generated catch block
@@ -154,7 +150,6 @@ public class DebugSessionImpl implements DebugSession {
 				}
 			}
 		}
-		// event.resume();
 	}
 
 	private void handleSingleUiEvent(AbstractUIEvent abstractSimpleDebuggerUIEvent, BreakpointEvent breakpointEvent) {
@@ -204,13 +199,8 @@ public class DebugSessionImpl implements DebugSession {
 		try {
 			frame = thread.frame(0);
 			ObjectReference thisObject = frame.thisObject();
-			// List<UniversalElementRepresentation> allEntities = new
-			// ArrayList<UniversalElementRepresentation>();
 			List<UniversalElementRepresentation> allEntities = new ArrayList<>(snapShot.getFirst().values());
-//			allEntities.addAll(snapShot.getFirst().values().stream().toList());
 //			allEntities.addAll(snapShot.getFirst().values().stream()
-//					.filter(e -> (e instanceof UniversalElementRepresentation))
-//					.toList());
 			if (thisObject != null) {
 				System.out.println("Instance: " + thisObject);
 				breakpointInstance = allEntities.stream().filter(e -> Objects.nonNull(e.getObjectReference()))
@@ -228,7 +218,6 @@ public class DebugSessionImpl implements DebugSession {
 			e1.printStackTrace();
 		}
 		List<InnerElementRepresentationDTO> orderedTopElements = new LinkedList<InnerElementRepresentationDTO>();
-		// System.out.println("========> " + breakpointInstance.get());
 		if (breakpointInstance.isPresent()) {
 			InnerElementRepresentationDTO breakepointElementDTO = InnerElementRepresentationDTO.InnerElementRepresentationDTOFactory
 					.fromElement(breakpointInstance.get());
@@ -243,7 +232,6 @@ public class DebugSessionImpl implements DebugSession {
 					dtoMap);
 			result.put(topDTO, children);
 		}
-		// System.out.println(result);
 		currentLineHighlighter.highlight(breakpointEvent.location());
 		Location location = breakpointEvent.location();
 		String methodName = location.declaringType().name() + "." + location.method().name() + "()";
@@ -256,47 +244,22 @@ public class DebugSessionImpl implements DebugSession {
 		return true;
 	}
 
-//	private List<InnerElementRepresentationDTO> collectAllChildrenDTO(
 //	        InnerElementRepresentationDTO rootDTO,
 //	        Collection<AbstractElementRepresentation> allElements,
 //	        Map<Tag, InnerElementRepresentationDTO> dtoMap
-//	) {
-//	    List<InnerElementRepresentationDTO> result = new ArrayList<>();
-//	    Set<UUID> visited = new HashSet<>();
-//	    collectRecursiveDTO(rootDTO, allElements, dtoMap, visited, result);
-//	    return result;
-//	}
 //
-//	private void collectRecursiveDTO(
 //	        InnerElementRepresentationDTO parentDTO,
 //	        Collection<AbstractElementRepresentation> allElements,
 //	        Map<Tag, InnerElementRepresentationDTO> dtoMap,
 //	        Set<UUID> visited,
 //	        List<InnerElementRepresentationDTO> result
-//	) {
-//	    UUID parentId = parentDTO.getTag().getUniqueId();
 //
-//	    for (AbstractElementRepresentation element : allElements) {
-//	        if (Objects.equals(element.getTag().getParentId(), parentId)) {
 //
-//	            UUID childId = element.getTag().getUniqueId();
-//	            if (visited.contains(childId)) continue; // защита от зацикливания
-//	            visited.add(childId);
 //
 //	            // Получаем DTO из мапы или создаём новый
-//	            InnerElementRepresentationDTO childDTO = dtoMap.get(element.getTag());
-//	            if (childDTO == null) {
-//	                childDTO = InnerElementRepresentationDTO.InnerElementRepresentationDTOFactory.fromElement(element);
-//	                dtoMap.put(element.getTag(), childDTO);
-//	            }
 //
-//	            result.add(childDTO);
 //
 //	            // Рекурсивно собираем потомков
-//	            collectRecursiveDTO(childDTO, allElements, dtoMap, visited, result);
-//	        }
-//	    }
-//	}
 //	
 	private void logError(String message, Throwable exception) {
 		StatusManager.getManager().handle(new Status(IStatus.ERROR, "simple_debugger_plugin", message, exception),

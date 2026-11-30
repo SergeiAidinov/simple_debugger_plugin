@@ -16,13 +16,11 @@ public class LoadingWindow {
 	private final Label messageLabel;
 	private final Button cancelButton;
 	private final UiEventCollector uiEventCollector = SimpleDebuggerEventCollector.instance();
-//	private final CurrentlyInspectedObjectIdHolder currentlyInspectedObjectIdHolder;
 	private final long dataProviderHolderId;
 
 	public LoadingWindow(long dataProviderHolderId) {
 		this.display = Display.getDefault();
 		this.dataProviderHolderId = dataProviderHolderId;
-		// this.currentlyInspectedObjectIdHolder = currentlyInspectedObjectIdHolder;
 		// ✅ полноценное окно с рамкой как в Eclipse
 		shell = new Shell(display.getActiveShell(), SWT.SHELL_TRIM);
 		shell.setText("Loading");

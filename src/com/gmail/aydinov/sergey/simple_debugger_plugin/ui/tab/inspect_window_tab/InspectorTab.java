@@ -11,5 +11,4 @@ public interface InspectorTab {
 	void showPage(AbstractInspectionDTO page);
 
 	void showFieldInfoPopupFromBackend(UserInstanceDetailsDTO userInstanceDetailsDTO);
-//	public void setDtoToDisplay(UserInstanceDetailsDTO dtoToDisplay);
 }

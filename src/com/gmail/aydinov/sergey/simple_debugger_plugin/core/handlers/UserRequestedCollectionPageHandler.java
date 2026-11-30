@@ -38,7 +38,6 @@ public class UserRequestedCollectionPageHandler implements UIEventHandler {
 		if (!(abstractUIEventContext instanceof InspectionHandlerContext))
 			return false;
 		InspectionHandlerContext inspectionHandlerContext = (InspectionHandlerContext) abstractUIEventContext;
-		// UIEvent<T> uiEvent = (UIEvent<T>) abstractSimpleDebuggerUIEvent;
 		UIEvent<PairDTO<InnerElementRepresentationDTO, Integer>> userReqeustedMapPageEvent = null;
 		try {
 			userReqeustedMapPageEvent = (UIEvent<PairDTO<InnerElementRepresentationDTO, Integer>>) abstractSimpleDebuggerUIEvent;
@@ -55,7 +54,6 @@ public class UserRequestedCollectionPageHandler implements UIEventHandler {
 		DataProviderHolder dataProviderHolder = inspectionHandlerContext.getInspectionSeanceCache()
 				.getDataProviderHolders().get(id);
 		// MapPageDTO<InnerElementRepresentationDTO, InnerElementRepresentationDTO> page
-		// = null;
 		if (Objects.nonNull(dataProviderHolder)) {
 			dataProviderHolder.handleEvent(userReqeustedMapPageEvent);
 			System.out.println();

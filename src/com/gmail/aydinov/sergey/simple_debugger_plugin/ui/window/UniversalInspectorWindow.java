@@ -95,15 +95,6 @@ public class UniversalInspectorWindow implements CurrentlyInspectedObjectIdHolde
 			close();
 		});
 		shell.open();
-//		display.asyncExec(() -> {
-//			// iterableInspectorTab = new IterableInspectorTab(rightPanel);
-//			if (iterableInspectorTab == null || collectionTabItem == null) {
-//				iterableInspectorTab = new IterableInspectorTab(tabFolder);
-//				collectionTabItem = new CTabItem(tabFolder, SWT.NONE);
-//				collectionTabItem.setText("Iterable");
-//				collectionTabItem.setControl(iterableInspectorTab.getControl());
-//			}
-//		});
 		currentlyInspectedObjectIdHolder = this;
 	}
 
@@ -122,8 +113,6 @@ public class UniversalInspectorWindow implements CurrentlyInspectedObjectIdHolde
 			iterableInspectorTab.getControl().setVisible(false);
 		if (mapInspectorTab != null && !mapInspectorTab.getControl().isDisposed())
 			mapInspectorTab.getControl().setVisible(false);
-//		if (userObjectTab != null && !userObjectTab.getControl().isDisposed())
-//			userObjectTab.getControl().setVisible(false);
 	}
 
 	private void disposeAllTabs() {
@@ -166,14 +155,6 @@ public class UniversalInspectorWindow implements CurrentlyInspectedObjectIdHolde
 			mapTabItem.setControl(mapInspectorTab.getControl());
 		}
 	}
-//	private void createUserObjectTabIfNeeded(String title) {
-//		if (userObjectTab == null || userObjectTabItem == null) {
-//			userObjectTab = new UserObjectStructureTab(tabFolder);
-//			userObjectTabItem = new CTabItem(tabFolder, SWT.NONE);
-//			userObjectTabItem.setText(title);
-//			userObjectTabItem.setControl(userObjectTab.getControl());
-//		}
-//	}
 
 	public void showIterableTab(ArrayPageDTO payload) {
 		if (tabFolder.isDisposed())
@@ -196,7 +177,6 @@ public class UniversalInspectorWindow implements CurrentlyInspectedObjectIdHolde
 			disposeAllTabs();
 			createMapTabIfNeeded();
 			mapInspectorTab.showPage(page);
-			// showBreadcrumbs(page.getBreadcrumbs());
 			showTab(mapTabItem, mapInspectorTab.getControl());
 			currentTab = InspectionTabs.MAP;
 		});
@@ -241,7 +221,6 @@ public class UniversalInspectorWindow implements CurrentlyInspectedObjectIdHolde
 			DebugEvent<UserObjectPageDTO> e = (DebugEvent<UserObjectPageDTO>) event;
 			showBreadcrumbs(e.getPayload().getBreadcrumbs());
 			showUserObjectTab(e.getPayload());
-			// newAnchorTag = e.getPayload().getTag();
 		}
 		case DISPLAY_ADDITIONAL_INFO -> {
 			DebugEvent<UserInstanceDetailsDTO> e = (DebugEvent<UserInstanceDetailsDTO>) event;
@@ -288,7 +267,6 @@ public class UniversalInspectorWindow implements CurrentlyInspectedObjectIdHolde
 			if (!shell.isDisposed())
 				shell.dispose();
 			INSTANCE = null;
-			// DebuggerContext.context().setStatus(SimpleDebuggerStatus.DEBUG_SESSION_RUNNING);
 			uiEventCollector.collectUiEvent(new UIEvent<>(SimpleDebuggerEventType.USER_CLOSED_INSPECTION_SEANCE, null));
 		});
 	}
@@ -298,17 +276,11 @@ public class UniversalInspectorWindow implements CurrentlyInspectedObjectIdHolde
 	}
 
 	public void populateNavigationListFromManagerQueue() {
-		// Queue<Tag> tagQueue = SimpleDebugerWindowsManager.instance().tagQueue();
 		if (navigationList.isDisposed())
 			return;
 		Display.getDefault().asyncExec(() -> {
 			navigationList.removeAll(); // очищаем предыдущие элементы
 			int index = 0;
-//            for (Tag tag : tagQueue) {
-//                String itemText = "element[" + index + "]: " + tag.toString();
-//                navigationList.add(itemText);
-//                index++;
-//            }
 		});
 	}
 

@@ -69,62 +69,15 @@ public class UserObjectExamHandler implements UIEventHandler {
 		return false;
 	}
 	//
-//			final UserObjectDataProvider userObjectDataProvider = new UserObjectDataProvider(null, inspectionHandlerContext);
 ////			inspectionHandlerContext.getInspectionSeanceCache()
 ////			.getDataProviderHolders().put(uiEvent.getPayload().getObjectId(), 
-////					new DataProviderHolderImpl(userObjectDataProvider, 0);
-////					);
 //		
 //		
-//		if (Objects.nonNull(uiEvent)) {
-//			InnerElementRepresentationDTO userObject = uiEvent.getPayload();
-//			List<UniversalElementRepresentation> uObjs = findAllUserObjects(userObject);
-//			if (uObjs.isEmpty()) {
-//			}
-//			List<InnerElementRepresentationDTO> fields = new ArrayList<InnerElementRepresentationDTO>();
-//			List<InnerElementRepresentationDTO> methods = new ArrayList<InnerElementRepresentationDTO>();
-//			List<UniversalElementRepresentation> classElementList = new ArrayList<UniversalElementRepresentation>();
-//			for (UniversalElementRepresentation universalElementRepresentation : uObjs) {
 //				fields.addAll(TargetApplicationRepresentation.getInstance().getAllElements().stream()
-//						.filter(e -> e instanceof UniversalElementRepresentation)
-//						.map(e -> (UniversalElementRepresentation) e)
-//						.filter(e -> Objects.equals(e.getTag().getParentId(),
 //								universalElementRepresentation.getTag().getUniqueId()))
-//						.toList().stream()
-//						.map(e -> InnerElementRepresentationDTO.InnerElementRepresentationDTOFactory.fromElement(e))
-//						.toList());
-//				classElementList.addAll(TargetApplicationRepresentation.getInstance().getAllElements().stream()
-//						.filter(e -> e instanceof UniversalElementRepresentation)
-//						.map(e -> (UniversalElementRepresentation) e)
-//						.filter(e -> Objects.equals(e.getAdditionalInfo(),
 //								universalElementRepresentation.getAdditionalInfo()))
-//						.filter(e -> Objects.isNull(e.getTag().getParentId())).toList());
-//			}
-//			for (UniversalElementRepresentation classRepresentation : classElementList) {
 //				methods.addAll(TargetApplicationRepresentation.getInstance().getAllElements().stream()
-//						.filter(e -> e instanceof UniversalElementRepresentation)
-//						.map(e -> (UniversalElementRepresentation) e)
-//						.filter(e -> e.getElementType() == UniversalElementType.METHOD)
-//						.filter(e -> Objects.equals(e.getTag().getParentId(),
-//								classRepresentation.getTag().getUniqueId()))
-//						.toList().stream()
-//						.map(e -> InnerElementRepresentationDTO.InnerElementRepresentationDTOFactory.fromElement(e))
-//						.toList());
-//			}
-//			List<InnerElementRepresentationDTO> subordinates = new ArrayList<InnerElementRepresentationDTO>(fields);
-//			subordinates.addAll(methods);
-//			subordinates = subordinates.stream().distinct().toList();
-//			UserObjectPageDTO userObjectPageDTO = UserObjectPageDTO.builder().elementName(userObject.getElementName())
-//					.elementType(userObject.getTypeOrReturnType()).objectId(userObject.getObjectId())
-//					.entries(subordinates).classType(userObject.getTypeOrReturnType()).anchorTag(userObject.getTag())
-//					.build();
-//		//	InspectionSeance.inspectionSeanceCache.put(userObjectPageDTO.getObjectId(), new ObjectDataProvider(userObjectPageDTO));
-//			debugEventCollector.collectDebugEvent(new DebugEvent<>(
-//					SimpleDebuggerEventType.DISPLAY_PAGE_OF_INSPECTABLE_USER_OBJECT, userObjectPageDTO));
-//		}
-//		return true;
 //
-//	}
 
 	private List<UniversalElementRepresentation> findAllUserObjects(InnerElementRepresentationDTO anchor) {
 		TargetApplicationRepresentation.getInstance().getAllElements().stream()

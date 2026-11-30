@@ -33,7 +33,6 @@ public class SimpleDebugerWindowsManager implements Runnable {
 	private static SimpleDebugerWindowsManager INSTANCE;
 	private MainWindow mainWindow;
 	private UniversalInspectorWindow universalInspectorWindow;
-//	private final Queue<Tag> tagQueue = new LinkedList();
 	/** Минимальный ресурсный источник: карта с изображениями */
 	public final Map<String, PairDTO<Image, String>> icons;
 
@@ -121,13 +120,10 @@ public class SimpleDebugerWindowsManager implements Runnable {
 					// создаём новое окно только если его нет
 					if (universalInspectorWindow == null || universalInspectorWindow.getShell().isDisposed()) {
 						universalInspectorWindow = UniversalInspectorWindow.getInstance();
-						// tagQueue.offer(finalNewAnchorTag);
 						universalInspectorWindow.open();
 					}
 					universalInspectorWindow.handleDebugEvent(eventReference.get());
 				});
-//			} else {
-//				System.out.println("Ignored!!!");
 			}
 		}
 		if (Objects.nonNull(universalInspectorWindow))

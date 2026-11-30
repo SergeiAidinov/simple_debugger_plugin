@@ -45,8 +45,6 @@ import com.sun.jdi.ReferenceType;
  */
 public class CurrentLineHighlighterImpl implements CurrentLineHighlighter {
 	private static final String ANNOTATION_TYPE = "com.gmail.aydinov.sergey.simple_debugger_plugin.currentLine";
-	// private final TargetApplicationRepresentation
-	// targetApplicationRepresentation;
 
 	public CurrentLineHighlighterImpl() {
 	}

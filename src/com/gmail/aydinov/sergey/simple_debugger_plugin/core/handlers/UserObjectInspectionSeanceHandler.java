@@ -36,14 +36,8 @@ public class UserObjectInspectionSeanceHandler implements UIEventHandler {
 		System.out.println("REQUEST OBJECT ID = " + id);
 		System.out.println("PROVIDERS:");
 //		inspectionHandlerContext
-//		        .getInspectionSeanceCache()
-//		        .getDataProviderHolders()
-//		        .forEach((objectId, holder) -> {
-//		            System.out.println(
 //		                    "  objectId=" + objectId
 //		                    + " holder=" + holder
-//		                    + " provider=" + holder.getDataProvider());
-//		        });
 		for (Entry<Long, DataProviderHolder> entry : inspectionHandlerContext.getInspectionSeanceCache()
 				.getDataProviderHolders().entrySet()) {
 			System.out.println(entry.getKey() + " : " + entry.getValue());

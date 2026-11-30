@@ -6,7 +6,6 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.core.DebuggerContext;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers.EmptyHandler;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers.IgnoreEverntHandler;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers.IterableInspectionSeanceHandler;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers.MapInspectionSeanceHandler;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers.UserCancelledLoading;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers.UserChangedFieldHandler;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers.UserChangedVariableHandler;
@@ -56,7 +55,6 @@ public final class SimpleDebuggerEventTypes {
 		STOPPED_AT_BREAKPOINT(DebugWindowDataDTO.class, null),
 		/** Event triggered to refresh the debugger console */
 		REFRESH_CONSOLE(String.class, null), SET_RESUME_BUTTON_STATE(Boolean.class, new IgnoreEverntHandler()),
-		// SET_DEBUGGER_CONTEXT(DebuggerContext.class, null),
 		/** Event triggered when a method is invoked in the target application */
 		METHOD_INVOKE(String.class, null), DISPLAY_ADDITIONAL_INFO(UserInstanceDetailsDTO.class, null),
 		DISPLAY_INSPECTION_WINDOW(Boolean.class, null),
@@ -74,31 +72,21 @@ public final class SimpleDebuggerEventTypes {
 				new UserRequestedAdditionalInfoAboutCollectionHandler()),
 		// ============= USER INTERFACE INSPECTION WINDOW EVENTS =============
 		SHOW_ANCHOR_ELEMENT(TopLevelElementRepresentationDTO.class, null),
-		// USER_STARTED_INSPECTION_SESSION_FOR_ELEMENT(InnerElementRepresentationDTO.class,
 		// null),
-		// USER_ENDED_INSPECTION_SESSION_FOR_ELEMENT(Void.class, null),
-//		USER_STARTED_INSPECTION_SEANCE(InnerElementRepresentationDTO.class,
-//				new IterableInspectionSeanceHandler()),
 		USER_CLOSED_INSPECTION_SEANCE(null, new IgnoreEverntHandler()),
 		SET_COLLECTION_INSPECT_WINDOW_STATE(Boolean.class, null),
 		USER_REQUESTED_COLLECTION_PAGE(PairDTO.class, new UserRequestedCollectionPageHandler()),
 		DISPLAY_PAGE_OF_INSPECTABLE_ITERABLE(ArrayPageDTO.class, null), SHOW_LOADING_POPUP(PairDTO.class, null),
 		// === MAP ===
 //
-//		USER_CLOSED_INSPECTION_SEANCE_FOR_MAP(Void.class, new IgnoreEverntHandler()),
 		USER_REQUESTED_MAP_PAGE(PairDTO.class, new UserRequestedMapPageHandler()),
 		DISPLAY_PAGE_OF_INSPECTABLE_MAP(MapPageDTO.class, null),
-		// USER_STARTED_INSPECTION_SEANCE_FOR_USER_OBJECT(UserInstanceInspectionDTO.class,
-		// new UserObjectInspectionHandler()),
 		DISPLAY_PAGE_OF_INSPECTABLE_USER_OBJECT(UserObjectPageDTO.class, null),
 		USER_EXAMINES_USER_OBJECT_AT_BREAKPOINT(InnerElementRepresentationDTO.class, new UserObjectExamHandler()),
 		USER_INSPECTS_USER_OBJECT_IN_DEBUG_SESSION(InnerElementRepresentationDTO.class,
 				new UserObjectInspectionSeanceHandler()),
 		USER_INSPECTS_USER_OBJECT_IN_INSPECTION_SEANCE(InnerElementRepresentationDTO.class,
 				new UserObjectInspectionSeanceHandler()),
-//		USER_INSPECTS_MAP(InnerElementRepresentationDTO.class,
-//		        new MapInspectionSeanceHandler()), 
-//		USER_INSPECTS_ITERABLE(InnerElementRepresentationDTO.class, null), 
 		USER_CLICKED_BREADCRUMB(PairDTO.class, new UserClickedBreadcrumbHandler()),
 		USER_CANCELLED_LOADING(Long.class, new UserCancelledLoading()), CLOSE_LOADING_POPUP(null, null),;
 
@@ -122,18 +110,13 @@ public final class SimpleDebuggerEventTypes {
 
 	private static final EnumSet<SimpleDebuggerEventType> INSPECTION_EVENTS = EnumSet.of(
 			// Workaround
-			// SimpleDebuggerEventType.USER_INSPECTS_USER_OBJECT_IN_DEBUG_SESSION,
 			SimpleDebuggerEventType.SET_COLLECTION_INSPECT_WINDOW_STATE,
-			// SimpleDebuggerEventType.USER_STARTED_INSPECTION_SEANCE,
 			SimpleDebuggerEventType.USER_REQUESTED_COLLECTION_PAGE, SimpleDebuggerEventType.USER_REQUESTED_MAP_PAGE,
 			SimpleDebuggerEventType.USER_CLOSED_INSPECTION_SEANCE,
 			SimpleDebuggerEventType.DISPLAY_PAGE_OF_INSPECTABLE_ITERABLE,
 			SimpleDebuggerEventType.DISPLAY_PAGE_OF_INSPECTABLE_MAP,
 			SimpleDebuggerEventType.USER_REQUESTED_ADDITIONAL_INFO_ABOUT_OBJECT_IN_INSPECTION_SEANCE,
-			// SimpleDebuggerEventType.USER_REQUESTED_ADDITIONAL_INFO_ABOUT_COLLECTION,
 			SimpleDebuggerEventType.USER_INSPECTS_USER_OBJECT_IN_INSPECTION_SEANCE,
-			// SimpleDebuggerEventType.USER_INSPECTS_MAP,
-			// SimpleDebuggerEventType.USER_INSPECTS_ITERABLE,
 			SimpleDebuggerEventType.USER_CLICKED_BREADCRUMB, SimpleDebuggerEventType.SHOW_LOADING_POPUP,
 			SimpleDebuggerEventType.CLOSE_LOADING_POPUP, SimpleDebuggerEventType.USER_CANCELLED_LOADING,
 			SimpleDebuggerEventType.USER_EXAMINES_USER_OBJECT_AT_BREAKPOINT);
