@@ -94,9 +94,9 @@ public class UserRequestedAdditionalInfoAboutObjectInInspectionSeanceHandler
         // FIELDS
         for (Field field : referenceType.allFields()) {
             try {
-                Value value = field.isStatic()
-                        ? null
-                        : objectReference.getValue(field);
+            	Value value = field.isStatic()
+            	        ? referenceType.getValue(field)
+            	        : objectReference.getValue(field);
 
                 groups.get(1).add(
                         new UserElementDetailDTO(
