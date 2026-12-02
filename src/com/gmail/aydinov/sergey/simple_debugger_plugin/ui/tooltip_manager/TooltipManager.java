@@ -136,9 +136,9 @@ public class TooltipManager {
 				&& dto.getInnerElementsByGroups().get(3).isEmpty())
 			return;
 		showPopup(dto, location, d -> buildUserObjectText((UserInstanceDetailsDTO) d),
-				() -> uiEventCollector
-						.collectUiEvent(new UIEvent<>(SimpleDebuggerEventType.USER_EXAMINES_USER_OBJECT_AT_BREAKPOINT,
-								convertUserInstanceToInnerDTO(dto))));
+				() -> fireUserObjectInspectionEvent(
+				        convertUserInstanceToInnerDTO(dto)
+				));
 	}
 
 	public void closePopup() {
@@ -287,10 +287,10 @@ public class TooltipManager {
 		InnerElementRepresentationDTO anchor = InnerElementRepresentationDTO.InnerElementRepresentationDTOFactory
 				.fromMapEntry(dto);
 		showPopup(dto, location, d -> buildMapUserObjectText((MapEntryDTO) d),
-				() -> fireMapUserObjectInspectionEvent(anchor));
+				() -> fireMapInspectionEvent(anchor));
 	}
 
-	private void fireMapUserObjectInspectionEvent(InnerElementRepresentationDTO anchor) {
+	private void fireMapInspectionEvent(InnerElementRepresentationDTO anchor) {
 		DebuggerContext context = DebuggerContext.context();
 		SimpleDebuggerEventType eventType = null;
 		if (context.isInspectionSeanceActive()) {
@@ -301,6 +301,21 @@ public class TooltipManager {
 		if (eventType != null) {
 			uiEventCollector.collectUiEvent(new UIEvent<>(eventType, anchor));
 		}
+	}
+	
+	private void fireUserObjectInspectionEvent(InnerElementRepresentationDTO anchor) {
+	    DebuggerContext context = DebuggerContext.context();
+	    SimpleDebuggerEventType eventType = null;
+
+	    if (context.isInspectionSeanceActive()) {
+	        eventType = SimpleDebuggerEventType.USER_INSPECTS_USER_OBJECT_IN_INSPECTION_SEANCE;
+	    } else if (context.isDebugSessionActive()) {
+	        eventType = SimpleDebuggerEventType.USER_EXAMINES_USER_OBJECT_AT_BREAKPOINT;
+	    }
+
+	    if (eventType != null) {
+	        uiEventCollector.collectUiEvent(new UIEvent<>(eventType, anchor));
+	    }
 	}
 
 	private String buildMapUserObjectText(MapEntryDTO dto) {
