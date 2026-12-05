@@ -15,6 +15,7 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers.UserInvoked
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers.UserObjectExamHandler;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers.UserPressedResumeButtonHandler;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers.UserRequestedAdditionalInfoAboutCollectionHandler;
+import com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers.UserRequestedAdditionalInfoAboutObjectInInspectionSeanceHandler;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers.UserRequestedCollectionPageHandler;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers.UserRequestedMapPageHandler;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers.UserRerquestedAdditionalInfoAboutObjectHandler;
@@ -67,7 +68,7 @@ public final class SimpleDebuggerEventTypes {
 		USER_REQUESTED_ADDITIONAL_INFO_ABOUT_OBJECT_IN_DEBUG_SESSION(InnerElementRepresentationDTO.class,
 				new UserRerquestedAdditionalInfoAboutObjectHandler()),
 		USER_REQUESTED_ADDITIONAL_INFO_ABOUT_OBJECT_IN_INSPECTION_SEANCE(InnerElementRepresentationDTO.class,
-				new UserRerquestedAdditionalInfoAboutObjectHandler()),
+				new UserRequestedAdditionalInfoAboutObjectInInspectionSeanceHandler()),
 		USER_REQUESTED_ADDITIONAL_INFO_ABOUT_COLLECTION(InnerElementRepresentationDTO.class,
 				new UserRequestedAdditionalInfoAboutCollectionHandler()),
 		// ============= USER INTERFACE INSPECTION WINDOW EVENTS =============
@@ -113,6 +114,7 @@ public final class SimpleDebuggerEventTypes {
 			SimpleDebuggerEventType.SET_COLLECTION_INSPECT_WINDOW_STATE,
 			SimpleDebuggerEventType.USER_REQUESTED_COLLECTION_PAGE, SimpleDebuggerEventType.USER_REQUESTED_MAP_PAGE,
 			SimpleDebuggerEventType.USER_CLOSED_INSPECTION_SEANCE,
+			SimpleDebuggerEventType.DISPLAY_ADDITIONAL_INFO,
 			SimpleDebuggerEventType.DISPLAY_PAGE_OF_INSPECTABLE_ITERABLE,
 			SimpleDebuggerEventType.DISPLAY_PAGE_OF_INSPECTABLE_MAP,
 			SimpleDebuggerEventType.USER_REQUESTED_ADDITIONAL_INFO_ABOUT_OBJECT_IN_INSPECTION_SEANCE,

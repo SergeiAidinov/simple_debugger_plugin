@@ -226,18 +226,6 @@ public class UserObjectStructureTab implements InspectorTab {
 	private void setupTooltips(Table table) {
 		tooltipManager = new TooltipManager(table, root);
 	}
-//        	
-//
-//
-//                    "DTO       = " + System.identityHashCode(dto)
-//                    + " name=" + dto.getElementName()
-//                    + " value=" + dto.getValue()
-//                    + " tag=" + dto.getTag()
-//                    + "objectId     = " + dto.getObjectId()
-//
-//
-//                                PairDTO.of(dto, 0)
-//            // Для обычных полей и методов клик по иконке ничего не делает (как в главной вкладке)
 
 	private void setupHoverInspectionListener() {
 		Table table = viewer.getTable();
@@ -265,7 +253,7 @@ public class UserObjectStructureTab implements InspectorTab {
 					Image lensIcon = SimpleDebugerWindowsManager.instance().icons.get("lens").getFirst();
 					if (icon == inspectIcon) {
 						uiEventCollector.collectUiEvent(new UIEvent<>(
-								SimpleDebuggerEventType.USER_REQUESTED_ADDITIONAL_INFO_ABOUT_OBJECT_IN_DEBUG_SESSION,
+								SimpleDebuggerEventType.USER_REQUESTED_ADDITIONAL_INFO_ABOUT_OBJECT_IN_INSPECTION_SEANCE,
 								dto));
 					} else if (icon == lensIcon) {
 						Point location = root.getDisplay().getCursorLocation();

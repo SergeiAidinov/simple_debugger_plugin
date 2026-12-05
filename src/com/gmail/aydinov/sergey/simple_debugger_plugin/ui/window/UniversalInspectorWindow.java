@@ -225,8 +225,10 @@ public class UniversalInspectorWindow implements CurrentlyInspectedObjectIdHolde
 		case DISPLAY_ADDITIONAL_INFO -> {
 			DebugEvent<UserInstanceDetailsDTO> e = (DebugEvent<UserInstanceDetailsDTO>) event;
 			if (currentTab == InspectionTabs.COLLECTION) {
-				iterableInspectorTab.showFieldInfoPopupFromBackend(e.getPayload());
-			}
+		        iterableInspectorTab.showFieldInfoPopupFromBackend(e.getPayload());
+		    } else if (currentTab == InspectionTabs.USER_OBJECT) {
+		        userObjectTab.showFieldInfoPopupFromBackend(e.getPayload());
+		    }
 		}
 		case SHOW_LOADING_POPUP -> {
 			DebugEvent<PairDTO<String, Long>> e = (DebugEvent<PairDTO<String, Long>>) event;

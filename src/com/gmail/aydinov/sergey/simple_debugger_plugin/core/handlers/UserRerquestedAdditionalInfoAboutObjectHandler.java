@@ -36,6 +36,12 @@ public class UserRerquestedAdditionalInfoAboutObjectHandler implements UIEventHa
 			UniversalElementType.CLASS, UniversalElementType.ENUM, UniversalElementType.FIELD);
 	private static final EnumSet<UniversalElementType> secondGroup = EnumSet.of(UniversalElementType.METHOD);
 
+	
+	
+	public UserRerquestedAdditionalInfoAboutObjectHandler() {
+		super();
+	}
+
 	@Override
 	public boolean handle(HandlerContext abstractUIEventContext, AbstractUIEvent abstractSimpleDebuggerUIEvent) {
 		UIEvent<InnerElementRepresentationDTO> userRequestedAdditionalInfo = (UIEvent<InnerElementRepresentationDTO>) abstractSimpleDebuggerUIEvent;
