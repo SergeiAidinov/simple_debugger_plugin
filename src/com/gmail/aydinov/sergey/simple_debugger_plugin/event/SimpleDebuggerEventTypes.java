@@ -113,8 +113,7 @@ public final class SimpleDebuggerEventTypes {
 			// Workaround
 			SimpleDebuggerEventType.SET_COLLECTION_INSPECT_WINDOW_STATE,
 			SimpleDebuggerEventType.USER_REQUESTED_COLLECTION_PAGE, SimpleDebuggerEventType.USER_REQUESTED_MAP_PAGE,
-			SimpleDebuggerEventType.USER_CLOSED_INSPECTION_SEANCE,
-			SimpleDebuggerEventType.DISPLAY_ADDITIONAL_INFO,
+			SimpleDebuggerEventType.USER_CLOSED_INSPECTION_SEANCE, SimpleDebuggerEventType.DISPLAY_ADDITIONAL_INFO,
 			SimpleDebuggerEventType.DISPLAY_PAGE_OF_INSPECTABLE_ITERABLE,
 			SimpleDebuggerEventType.DISPLAY_PAGE_OF_INSPECTABLE_MAP,
 			SimpleDebuggerEventType.USER_REQUESTED_ADDITIONAL_INFO_ABOUT_OBJECT_IN_INSPECTION_SEANCE,
