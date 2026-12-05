@@ -238,14 +238,6 @@ public class UserObjectStructureTab implements InspectorTab {
 					Image icon = getIcon(dataDto);
 					Image inspectIcon = SimpleDebugerWindowsManager.instance().icons.get("inspectIcon").getFirst();
 					Image lensIcon = SimpleDebugerWindowsManager.instance().icons.get("lens").getFirst();
-					System.out.println(
-					        "name=" + dataDto.getElementName()
-					        + ", category=" + dataDto.getValueCategory()
-					        + ", type=" + dataDto.getTypeOrReturnType()
-					        + ", value=" + dataDto.getValue()
-					        + ", objectId=" + dataDto.getObjectId()
-					        + ", icon=" + (icon == inspectIcon ? "inspect"
-					                : icon == lensIcon ? "lens" : "none"));
 					if (icon == inspectIcon || icon == lensIcon) {
 						dto = dataDto;
 					}
