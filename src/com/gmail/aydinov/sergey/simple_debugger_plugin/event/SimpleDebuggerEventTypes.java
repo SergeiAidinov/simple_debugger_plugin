@@ -87,7 +87,7 @@ public final class SimpleDebuggerEventTypes {
 		USER_INSPECTS_USER_OBJECT_IN_DEBUG_SESSION(InnerElementRepresentationDTO.class,
 				new UserObjectInspectionSeanceHandler()),
 		USER_INSPECTS_USER_OBJECT_IN_INSPECTION_SEANCE(InnerElementRepresentationDTO.class,
-				new UserRequestedAdditionalInfoAboutObjectInInspectionSeanceHandler()),
+				new UserObjectInspectionSeanceHandler()),
 		USER_CLICKED_BREADCRUMB(PairDTO.class, new UserClickedBreadcrumbHandler()),
 		USER_CANCELLED_LOADING(Long.class, new UserCancelledLoading()), CLOSE_LOADING_POPUP(null, null),;
 
