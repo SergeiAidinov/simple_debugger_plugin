@@ -68,7 +68,7 @@ public class IterableInspectorTab implements InspectorTab {
 		Composite headerComposite = new Composite(root, SWT.NONE);
 		headerComposite.setLayoutData(new GridData(SWT.FILL, SWT.TOP, true, false));
 		headerComposite.setLayout(new GridLayout(2, false));
-		// Левая часть — информация
+		// Left section — information
 		Composite infoComposite = new Composite(headerComposite, SWT.NONE);
 		infoComposite.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
 		infoComposite.setLayout(new GridLayout(1, false));
@@ -77,7 +77,7 @@ public class IterableInspectorTab implements InspectorTab {
 		elementTypeLabel = new Label(infoComposite, SWT.NONE);
 		sizeLabel = new Label(infoComposite, SWT.NONE);
 		pageInfoLabel = new Label(infoComposite, SWT.NONE);
-		// Правая часть — пагинация
+		// Right section — pagination
 		Composite paginationComposite = new Composite(headerComposite, SWT.NONE);
 		paginationComposite.setLayoutData(new GridData(SWT.END, SWT.CENTER, false, false));
 		paginationComposite.setLayout(new GridLayout(4, false));

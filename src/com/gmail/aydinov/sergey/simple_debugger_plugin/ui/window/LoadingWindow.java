@@ -21,7 +21,7 @@ public class LoadingWindow {
 	public LoadingWindow(long dataProviderHolderId) {
 		this.display = Display.getDefault();
 		this.dataProviderHolderId = dataProviderHolderId;
-		// ✅ полноценное окно с рамкой как в Eclipse
+		// A full-fledged window with a frame, just like in Eclipse
 		shell = new Shell(display.getActiveShell(), SWT.SHELL_TRIM);
 		shell.setText("Loading");
 		shell.setLayout(new GridLayout(1, false));
@@ -59,7 +59,7 @@ public class LoadingWindow {
 			if (!shell.isDisposed()) {
 				shell.open();
 				shell.layout();
-				shell.setActive(); // 👈 важно для Eclipse-like поведения
+				shell.setActive(); // Important for Eclipse-like behavior
 			}
 		});
 	}

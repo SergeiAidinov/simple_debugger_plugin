@@ -33,7 +33,7 @@ public class SimpleDebugerWindowsManager implements Runnable {
 	private static SimpleDebugerWindowsManager INSTANCE;
 	private MainWindow mainWindow;
 	private UniversalInspectorWindow universalInspectorWindow;
-	/** Минимальный ресурсный источник: карта с изображениями */
+	/** Minimal resource source: a map of images */
 	public final Map<String, PairDTO<Image, String>> icons;
 
 	private SimpleDebugerWindowsManager() {
@@ -71,7 +71,7 @@ public class SimpleDebugerWindowsManager implements Runnable {
 	}
 
 	/**
-	 * Загружает изображение один раз и кладёт его в карту
+	 * Loads an image once and stores it in the map.
 	 */
 	public Image loadIcon(String path) {
 		Image image = null;
@@ -117,7 +117,7 @@ public class SimpleDebugerWindowsManager implements Runnable {
 				mainWindow.handleDebugEvent(eventReference.get());
 			} else if (DebuggerContext.context().getStatus().equals(SimpleDebuggerStatus.INSPECTION_SEANCE_RUNNING)) {
 				display.asyncExec(() -> {
-					// создаём новое окно только если его нет
+					// Create a new window only if one does not already exist.
 					if (universalInspectorWindow == null || universalInspectorWindow.getShell().isDisposed()) {
 						universalInspectorWindow = UniversalInspectorWindow.getInstance();
 						universalInspectorWindow.open();
@@ -133,7 +133,7 @@ public class SimpleDebugerWindowsManager implements Runnable {
 	}
 
 	/**
-	 * Возвращает или создаёт главное окно
+	 * Returns the main window or creates it if necessary.
 	 */
 	public synchronized MainWindow getOrCreateMainWindow() {
 		if (DebuggerContext.context().isInTerminalState())

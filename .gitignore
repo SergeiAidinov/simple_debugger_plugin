@@ -45,6 +45,6 @@ Thumbs.db
 *.log
 logs/
 
-# Virtual environments (если используешь)
+# Virtual environments
 venv/
 env/
