@@ -14,7 +14,6 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.core.DebuggerContext;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.DebuggerContext.SimpleDebuggerStatus;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.PairDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.TripletDTO;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.InnerElementRepresentationDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.SimpleDebuggerEventTypes.SimpleDebuggerEventType;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.collectors.SimpleDebuggerEventCollector;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.debug_event.AbstractDebugEvent;
@@ -130,21 +129,5 @@ public class SimpleDebugerWindowsManager implements Runnable {
 			return null;
 		this.mainWindow = MainWindow.getOrCreateMainWindow();
 		return this.mainWindow;
-	}
-
-	public UniversalInspectorWindow getUniversalInspectorWindowFor(
-			InnerElementRepresentationDTO innerElementRepresentationDTO) {
-		if (DebuggerContext.context().isInTerminalState())
-			return null;
-		this.universalInspectorWindow = UniversalInspectorWindow.getInstance();
-		return this.universalInspectorWindow;
-	}
-
-	public UniversalInspectorWindow getUniversalInspectorWindow() {
-		return universalInspectorWindow;
-	}
-
-	public void setManageableCollectionInspectorWindow(UniversalInspectorWindow universalInspectorWindow) {
-		this.universalInspectorWindow = universalInspectorWindow;
 	}
 }

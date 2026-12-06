@@ -155,10 +155,6 @@ public class MainWindow {
 		shell.open();
 	}
 
-	public boolean isOpen() {
-		return Objects.nonNull(shell) && !shell.isDisposed();
-	}
-
 	// ----------------- Debug events -----------------
 	@SuppressWarnings("unchecked")
 	public void handleDebugEvent(AbstractDebugEvent event) {
@@ -196,10 +192,6 @@ public class MainWindow {
 		classMembersAtBreakpoint.showInnerElementsInTable(debugWindowDataDTO);
 		contextTab.showElementsFromDebugWindowData(debugWindowDataDTO);
 		stackTabContent.updateStack(debugWindowDataDTO.getCompileStackInfo());
-	}
-
-	protected void appendConsoleLine(String line) {
-		consoleTabContent.appendLine(line);
 	}
 
 	@Override

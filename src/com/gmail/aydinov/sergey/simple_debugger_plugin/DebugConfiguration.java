@@ -48,10 +48,6 @@ public class DebugConfiguration {
 		return mainClassName;
 	}
 
-	public List<String> getVmOptions() {
-		return virtualMachineOptions;
-	}
-
 	public int getPort() {
 		return port;
 	}
@@ -93,17 +89,6 @@ public class DebugConfiguration {
 			paths.add(path.toString());
 		}
 		return String.join(System.getProperty("path.separator"), paths);
-	}
-
-	/**
-	 * Builds the full options string for VM launch, including -cp and VM options.
-	 *
-	 * @return options string for launching VM
-	 */
-	public String buildOptionsString() {
-		String classpath = buildClasspathString();
-		String vmOpts = asVmOptionsString();
-		return "-cp \"" + classpath + "\" " + vmOpts;
 	}
 
 	/**
