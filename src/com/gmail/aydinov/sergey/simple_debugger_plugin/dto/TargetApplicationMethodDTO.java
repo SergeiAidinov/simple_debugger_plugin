@@ -12,6 +12,7 @@ import java.util.stream.Collectors;
  * Email: <a href="mailto:sergey.aydinov@gmail.com">sergey.aydinov@gmail.com</a>
  * </p>
  */
+//TODO: Restore method invocation feature in version 3.
 public class TargetApplicationMethodDTO implements Comparable<TargetApplicationMethodDTO> {
 	private final String methodName;
 	private final String returnType;

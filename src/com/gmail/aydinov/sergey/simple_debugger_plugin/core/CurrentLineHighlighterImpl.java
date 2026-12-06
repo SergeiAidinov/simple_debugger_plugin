@@ -53,6 +53,7 @@ public class CurrentLineHighlighterImpl implements CurrentLineHighlighter {
 	 *
 	 * @param location the JDI location to highlight
 	 */
+	@Override
 	public void highlight(Location location) {
 		Display display = Display.getDefault();
 		if (Objects.isNull(display) || display.isDisposed() || location == null)

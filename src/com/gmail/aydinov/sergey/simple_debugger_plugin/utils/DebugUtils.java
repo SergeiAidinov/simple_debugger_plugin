@@ -65,7 +65,6 @@ import com.sun.jdi.event.BreakpointEvent;
  * </p>
  */
 public class DebugUtils {
-	
 	public static final String N_A = "[N/A]";
 	public static final int PAGE_SIZE = 20;
 	public static final String GAP = "  ";
@@ -233,6 +232,7 @@ public class DebugUtils {
 	/**
 	 * Converts argumentsText to a list of JDI values for method invocation
 	 */
+	// Reserved for method invocation feature planned for version 3.
 	public static List<Value> parseArguments(VirtualMachine virtualMachine,
 			UserInvokedMethodEventDTO userInvokedMethodEventDTO) {
 		List<Value> values = new ArrayList<>();

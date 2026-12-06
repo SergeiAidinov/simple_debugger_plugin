@@ -169,6 +169,7 @@ public class MainWindow {
 					SimpleDebuggerEventTypes.SimpleDebuggerEventType.REFRESH_CONSOLE)) {
 				DebugEvent<String> simpleDebugEvent = (DebugEvent<String>) event;
 				consoleTabContent.appendLine(simpleDebugEvent.getPayload());
+				// Reserved for method invocation feature planned for version 3.
 			} else if (Objects.equals(event.getType(),
 					SimpleDebuggerEventTypes.SimpleDebuggerEventType.METHOD_INVOKE)) {
 			} else if (Objects.equals(event.getType(),

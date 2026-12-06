@@ -69,7 +69,7 @@ public class TargetApplicationBreakpointRepresentation implements BreakpointSubs
 		if (Objects.isNull(iBreakpoint))
 			return;
 		if (DebuggerContext.context().isInTerminalState())
-	        return;
+			return;
 		if (breakpoints.stream().anyMatch(b -> b.getBreakpoint().equals(iBreakpoint)))
 			return;
 		Optional<Location> locationOptional = findLocation(iBreakpoint);
@@ -87,7 +87,7 @@ public class TargetApplicationBreakpointRepresentation implements BreakpointSubs
 	@Override
 	public synchronized void deleteBreakepoint(IBreakpoint iBreakpoint) {
 		if (DebuggerContext.context().isInTerminalState())
-	        return;
+			return;
 		BreakpointWrapper toDelete = null;
 		for (BreakpointWrapper wrapper : breakpoints) {
 			if (wrapper.getBreakpoint().equals(iBreakpoint)) {
@@ -113,7 +113,7 @@ public class TargetApplicationBreakpointRepresentation implements BreakpointSubs
 	@Override
 	public synchronized void changeBreakpoint(IBreakpoint iBreakpoint) {
 		if (DebuggerContext.context().isInTerminalState())
-	        return;
+			return;
 		deleteBreakepoint(iBreakpoint);
 		addBreakepoint(iBreakpoint);
 	}
@@ -141,7 +141,7 @@ public class TargetApplicationBreakpointRepresentation implements BreakpointSubs
 
 	public synchronized void refreshBreakpoints() {
 		if (DebuggerContext.context().isInTerminalState())
-	        return;
+			return;
 		SimpleDebuggerLogger.info("=== REFRESH BREAKPOINTS STARTED ===");
 		for (BreakpointWrapper wrapper : breakpoints) {
 			deleteJdiRequest(wrapper);
@@ -169,7 +169,7 @@ public class TargetApplicationBreakpointRepresentation implements BreakpointSubs
 
 	public synchronized void refreshPendingBreakpoints() {
 		if (DebuggerContext.context().isInTerminalState())
-	        return;
+			return;
 		try {
 			for (BreakpointWrapper wrapper : breakpoints) {
 				// Do not touch already registered JDI requests.
