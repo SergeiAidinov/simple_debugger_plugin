@@ -4,8 +4,8 @@ import com.sun.jdi.VirtualMachine;
 import java.util.Objects;
 
 /**
- * Singleton representation of a target virtual machine.
- * The instance is created only once and cannot be recreated.
+ * Singleton representation of a target virtual machine. The instance is created
+ * only once and cannot be recreated.
  */
 public class TargetVirtualMachineRepresentation {
 	private static TargetVirtualMachineRepresentation instance;
@@ -13,8 +13,8 @@ public class TargetVirtualMachineRepresentation {
 	private final Integer port;
 	private final VirtualMachine virtualMachine;
 
-	/** 
-	 * Private constructor — use getInstanceFor(...) to create the instance. 
+	/**
+	 * Private constructor — use getInstanceFor(...) to create the instance.
 	 */
 	private TargetVirtualMachineRepresentation(String host, Integer port, VirtualMachine virtualMachine) {
 		Objects.requireNonNull(virtualMachine, "VirtualMachine must not be null");
@@ -24,8 +24,8 @@ public class TargetVirtualMachineRepresentation {
 	}
 
 	/**
-	 * Creates and returns an instance with the specified parameters.
-	 * Throws an exception if an instance already exists.
+	 * Creates and returns an instance with the specified parameters. Throws an
+	 * exception if an instance already exists.
 	 */
 	public static synchronized TargetVirtualMachineRepresentation getInstanceFor(String host, Integer port,
 			VirtualMachine virtualMachine) {
@@ -37,8 +37,8 @@ public class TargetVirtualMachineRepresentation {
 	}
 
 	/**
-	 * Returns the previously created instance.
-	 * Throws an exception if the instance has not yet been created.
+	 * Returns the previously created instance. Throws an exception if the instance
+	 * has not yet been created.
 	 */
 	public static TargetVirtualMachineRepresentation getInstance() {
 		if (instance == null) {

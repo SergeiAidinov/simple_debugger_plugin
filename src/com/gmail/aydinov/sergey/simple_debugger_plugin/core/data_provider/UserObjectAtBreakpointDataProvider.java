@@ -120,7 +120,8 @@ public class UserObjectAtBreakpointDataProvider implements SimpleDataProvider {
 	/**
 	 * Finds the methods of a class.
 	 *
-	 * Unlike fields, methods belong to the class representation, not to an instance.
+	 * Unlike fields, methods belong to the class representation, not to an
+	 * instance.
 	 */
 	private List<InnerElementRepresentationDTO> findClassMethods(UniversalElementRepresentation object) {
 		String classAdditionalInfo = object.getAdditionalInfo();

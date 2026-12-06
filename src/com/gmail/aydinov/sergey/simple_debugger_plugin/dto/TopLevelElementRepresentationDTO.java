@@ -3,12 +3,11 @@ package com.gmail.aydinov.sergey.simple_debugger_plugin.dto;
 import java.util.Set;
 import java.util.UUID;
 
-import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.UniversalElementRepresentation;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.UniversalElementRepresentation.UniversalElementType;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.InnerElementRepresentationDTO;
 
 /**
- * Представление top-level элемента (класс, интерфейс, enum) для UI.
+ * Representation of a top-level element (class, interface, enum) for the UI.
  */
 public class TopLevelElementRepresentationDTO {
 	private final UUID uniqueId;

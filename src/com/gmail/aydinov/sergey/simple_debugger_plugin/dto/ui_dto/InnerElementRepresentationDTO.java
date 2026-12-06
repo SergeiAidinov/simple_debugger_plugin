@@ -14,7 +14,7 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.utils.DebugUtils;
 import com.sun.jdi.ObjectReference;
 
 /**
- * Представление внутреннего элемента (поле, метод, локальная переменная) для
+ * Representation of an inner element (field, method, local variable) for the
  * UI.
  */
 public class InnerElementRepresentationDTO implements Comparable<InnerElementRepresentationDTO> {
@@ -27,7 +27,6 @@ public class InnerElementRepresentationDTO implements Comparable<InnerElementRep
 	private final ValueCategory valueCategory;
 	private final String typeOrReturnType;
 	private final int level;
-	// ✅ НОВОЕ ПОЛЕ
 	private final Long objectId;
 
 	protected InnerElementRepresentationDTO(Tag tag, String elementName, String additionalInfo,
@@ -45,7 +44,6 @@ public class InnerElementRepresentationDTO implements Comparable<InnerElementRep
 		this.objectId = objectId;
 	}
 
-	// =================== Геттеры ===================
 	public Tag getTag() {
 		return tag;
 	}
@@ -101,8 +99,7 @@ public class InnerElementRepresentationDTO implements Comparable<InnerElementRep
 	@Override
 	public int hashCode() {
 		return Objects.hash(additionalInfo, elementName, elementType, typeOrReturnType, isStatic, value, valueCategory,
-				objectId // ✅ добавили
-		);
+				objectId);
 	}
 
 	@Override
@@ -115,7 +112,7 @@ public class InnerElementRepresentationDTO implements Comparable<InnerElementRep
 		return Objects.equals(additionalInfo, other.additionalInfo) && Objects.equals(elementName, other.elementName)
 				&& elementType == other.elementType && Objects.equals(typeOrReturnType, other.typeOrReturnType)
 				&& isStatic == other.isStatic && Objects.equals(value, other.value)
-				&& valueCategory == other.valueCategory && Objects.equals(objectId, other.objectId); // ✅ добавили
+				&& valueCategory == other.valueCategory && Objects.equals(objectId, other.objectId);
 	}
 
 	@Override
@@ -157,9 +154,10 @@ public class InnerElementRepresentationDTO implements Comparable<InnerElementRep
 			Long objectId = dto.getObjectId();
 			String additionalInfo = objectId == null ? "<null>" : String.valueOf(objectId);
 			return new InnerElementRepresentationDTO(dto.getTag(), dto.getFieldName(), additionalInfo,
-					UniversalElementType.FIELD, // это поле-инстанс
-					"instance of " + dto.getTypeName() + "(id=" + objectId + ")", false, // обычно не static
-					ValueCategory.USER_OBJECT, dto.getTypeName(), 0, // уровень — можно потом передавать
+					UniversalElementType.FIELD, "instance of " + dto.getTypeName() + "(id=" + objectId + ")", false, // Usually
+																														// not
+																														// static
+					ValueCategory.USER_OBJECT, dto.getTypeName(), 0, // Level can be passed later
 					objectId);
 		}
 

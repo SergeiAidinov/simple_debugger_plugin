@@ -58,7 +58,7 @@ public class UserObjectInspectionDTO extends AbstractInspectionDTO {
 		private Tag tag;
 		private String elementName;
 		private String elementType;
-		private List<PairDTO<Integer, BreadCrumbDTO>> breadcrumbs = List.of(); // по умолчанию пустой
+		private List<PairDTO<Integer, BreadCrumbDTO>> breadcrumbs = List.of();
 		private String className;
 		private String stringValue;
 		private List<InnerElementRepresentationDTO> instanceFields = List.of();

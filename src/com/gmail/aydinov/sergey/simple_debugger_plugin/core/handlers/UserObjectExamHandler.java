@@ -102,7 +102,7 @@ public class UserObjectExamHandler implements UIEventHandler {
 			if (DebugUtils.shouldSkipMethod(method))
 				continue;
 			String params = String.join(", ", method.argumentTypeNames());
-			UniversalElementRepresentation methodElement = UniversalElementRepresentation.builder().objectReference(obj) 
+			UniversalElementRepresentation methodElement = UniversalElementRepresentation.builder().objectReference(obj)
 					.elementName(method.name() + "()").additionalInfo((method.name() + "(" + params + ")"))
 					.elementType(UniversalElementType.METHOD).value(method.toString())
 					.typeOrReturnType(method.returnTypeName()).isStatic(method.isStatic()).parentUniqueId(rootId)

@@ -38,8 +38,8 @@ public class TargetApplicationBreakpointRepresentation implements BreakpointSubs
 		this.breakpointManager = Objects.requireNonNull(breakpointManager, "IBreakpointManager must not be null");
 	}
 
-	/** 
-	 * Creates the singleton with the specified IBreakpointManager. 
+	/**
+	 * Creates the singleton with the specified IBreakpointManager.
 	 */
 	public static synchronized TargetApplicationBreakpointRepresentation getInstanceFor(
 			IBreakpointManager breakpointManager) {
@@ -50,8 +50,8 @@ public class TargetApplicationBreakpointRepresentation implements BreakpointSubs
 		return INSTANCE;
 	}
 
-	/** 
-	 * Returns the previously created singleton. 
+	/**
+	 * Returns the previously created singleton.
 	 */
 	public static TargetApplicationBreakpointRepresentation getInstance() {
 		if (INSTANCE == null) {

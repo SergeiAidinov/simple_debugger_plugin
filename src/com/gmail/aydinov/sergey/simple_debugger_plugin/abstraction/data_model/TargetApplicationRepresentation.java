@@ -69,8 +69,8 @@ public class TargetApplicationRepresentation {
 		return INSTANCE;
 	}
 
-	/** 
-	 * Returns the previously created singleton. 
+	/**
+	 * Returns the previously created singleton.
 	 */
 	public static TargetApplicationRepresentation getInstance() {
 		if (INSTANCE == null) {
@@ -208,7 +208,8 @@ public class TargetApplicationRepresentation {
 			UniversalElementType elementType = DebugUtils.determineUniversalElementType(refType);
 			if (elementType == null)
 				continue;
-			// If the current refType matches the object on the stack, use its ObjectReference.
+			// If the current refType matches the object on the stack, use its
+			// ObjectReference.
 			ObjectReference refObject = thisObject;
 			if (refObject != null && !Objects.equals(refObject.referenceType(), refType)) {
 				refObject = null; // If the object has a different type, leave it null.

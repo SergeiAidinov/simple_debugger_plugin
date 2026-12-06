@@ -2,13 +2,12 @@ package com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.MethodCallInStackDTO;
 
 /**
- * DTO для передачи данных в UI без прямой передачи JDI-объектов. Создаётся на
- * основе UniversalElementRepresentation.
+ * DTO for passing data to the UI without directly passing JDI objects. Created
+ * based on UniversalElementRepresentation.
  */
 public class DebugWindowDataDTO {
 	private final int lineNumber;
@@ -75,7 +74,7 @@ public class DebugWindowDataDTO {
 		return sb.toString();
 	}
 
-	// Форматирование одного элемента с отступом по level
+	// Formats a single element with indentation based on its level.
 	private String formatElement(InnerElementRepresentationDTO elem) {
 		String indent = "    ".repeat(Math.max(1, elem.getLevel()));
 		return String.format(
