@@ -1,38 +1,27 @@
 package com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers;
 
-import java.sql.Ref;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.TreeMap;
 
-import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.TargetVirtualMachineRepresentation;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.UniversalElementRepresentation;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.data_model.TargetApplicationRepresentation;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.DebuggerContext;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.data_provider.IterableDataProvider;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.core.data_provider.TargetObjectResolver;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.core.inspection.PageableDataProviderHolderImpl;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.inspection.HandlerContext;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.inspection.InspectionHandlerContext;
+import com.gmail.aydinov.sergey.simple_debugger_plugin.core.inspection.PageableDataProviderHolderImpl;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.UIEventHandler;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.holder.DataProviderHolder;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.provider.PageableDataProvider;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.PairDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.InnerElementRepresentationDTO;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.event.collectors.DebugEventCollector;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.event.collectors.SimpleDebuggerEventCollector;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.ui_event.AbstractUIEvent;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.ui_event.UIEvent;
 import com.sun.jdi.ObjectReference;
-import com.sun.jdi.ReferenceType;
-import com.sun.jdi.event.BreakpointEvent;
 
 public class UserRequestedCollectionPageHandler implements UIEventHandler {
-	private final TreeMap<Integer, InnerElementRepresentationDTO> collectionElements = new TreeMap<>();
-	private final DebugEventCollector debugEventCollector = SimpleDebuggerEventCollector.instance();
-	private BreakpointEvent breakpointEvent;
-	private String collectionType;
 
+	@SuppressWarnings("unchecked")
 	@Override
 	public boolean handle(HandlerContext abstractUIEventContext, AbstractUIEvent abstractSimpleDebuggerUIEvent) {
 		if (!(abstractUIEventContext instanceof InspectionHandlerContext))
@@ -51,7 +40,6 @@ public class UserRequestedCollectionPageHandler implements UIEventHandler {
 				userReqeustedMapPageEvent.getPayload().getSecond());
 		DataProviderHolder dataProviderHolder = inspectionHandlerContext.getInspectionSeanceCache()
 				.getDataProviderHolders().get(id);
-		// MapPageDTO<InnerElementRepresentationDTO, InnerElementRepresentationDTO> page
 		if (Objects.nonNull(dataProviderHolder)) {
 			dataProviderHolder.handleEvent(userReqeustedMapPageEvent);
 		} else {

@@ -3,12 +3,11 @@ package com.gmail.aydinov.sergey.simple_debugger_plugin.core.data_provider;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
-import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.UniversalElementRepresentation;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.AbstractElementRepresentation.Tag;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.UniversalElementRepresentation.UniversalElementType;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.TargetVirtualMachineRepresentation;
+import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.UniversalElementRepresentation;
+import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.UniversalElementRepresentation.UniversalElementType;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.inspection.InspectionHandlerContext;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.provider.SimpleDataProvider;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.InnerElementRepresentationDTO;
@@ -18,7 +17,6 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.event.collectors.DebugEve
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.collectors.SimpleDebuggerEventCollector;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.debug_event.DebugEvent;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.utils.DebugUtils;
-
 import com.sun.jdi.ClassType;
 import com.sun.jdi.Field;
 import com.sun.jdi.Method;
@@ -113,10 +111,6 @@ public class UserObjectInspectionDataProvider implements SimpleDataProvider {
 				System.err.println("Unable to inspect field " + field.name() + ": " + exception);
 			}
 		}
-		// =========================================================
-		// METHODS (class behavior)
-		// =========================================================
-		long methodsStart = System.currentTimeMillis();
 		for (Method method : type.methods()) {
 			if (DebugUtils.shouldSkipMethod(method)) {
 				continue;

@@ -37,7 +37,6 @@ public class TargetAplicantionElementsLoader {
 		UniversalElementRepresentation parentElement = pairDTO.getSecond();
 		ObjectReference objRef = parentElement.getObjectReference();
 		if (objRef != null) {
-			long uniqueId = objRef.uniqueID();
 		}
 		for (Method method : parentElement.getReferenceType().allMethods()) {
 			if (DebugUtils.shouldSkipMethod(method))
@@ -134,7 +133,6 @@ public class TargetAplicantionElementsLoader {
 					.build();
 			subordinates.put(fieldElement.getTag(), fieldElement);
 			if (Objects.nonNull(valueObj)) {
-				long objId = valueObj.uniqueID();
 				for (Field innerField : valueObj.referenceType().allFields()) {
 					if (shouldExpand(valueObj, shouldExpandCollections)) {
 						addField(fieldElement, innerField, subordinates, breakpointEvent, (level + 1),
