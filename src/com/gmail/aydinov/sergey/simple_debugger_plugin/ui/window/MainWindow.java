@@ -155,10 +155,6 @@ public class MainWindow {
 		shell.open();
 	}
 
-	public boolean isOpen() {
-		return Objects.nonNull(shell) && !shell.isDisposed();
-	}
-
 	// ----------------- Debug events -----------------
 	@SuppressWarnings("unchecked")
 	public void handleDebugEvent(AbstractDebugEvent event) {
@@ -173,6 +169,7 @@ public class MainWindow {
 					SimpleDebuggerEventTypes.SimpleDebuggerEventType.REFRESH_CONSOLE)) {
 				DebugEvent<String> simpleDebugEvent = (DebugEvent<String>) event;
 				consoleTabContent.appendLine(simpleDebugEvent.getPayload());
+				// Reserved for method invocation feature planned for version 3.
 			} else if (Objects.equals(event.getType(),
 					SimpleDebuggerEventTypes.SimpleDebuggerEventType.METHOD_INVOKE)) {
 			} else if (Objects.equals(event.getType(),
@@ -196,10 +193,6 @@ public class MainWindow {
 		classMembersAtBreakpoint.showInnerElementsInTable(debugWindowDataDTO);
 		contextTab.showElementsFromDebugWindowData(debugWindowDataDTO);
 		stackTabContent.updateStack(debugWindowDataDTO.getCompileStackInfo());
-	}
-
-	protected void appendConsoleLine(String line) {
-		consoleTabContent.appendLine(line);
 	}
 
 	@Override

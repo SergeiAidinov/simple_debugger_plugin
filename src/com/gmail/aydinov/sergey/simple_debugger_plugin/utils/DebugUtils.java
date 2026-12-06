@@ -68,8 +68,6 @@ public class DebugUtils {
 	public static final String N_A = "[N/A]";
 	public static final int PAGE_SIZE = 20;
 	public static final String GAP = "  ";
-	public static final Map<UniversalElementType, Integer> SORT_ORDER = Map.of(UniversalElementType.FIELD, 0,
-			UniversalElementType.METHOD, 1);
 
 	public static Value createJdiValueFromString(VirtualMachine virtualMachine, LocalVariable localVariable,
 			String sourceString) {
@@ -234,6 +232,7 @@ public class DebugUtils {
 	/**
 	 * Converts argumentsText to a list of JDI values for method invocation
 	 */
+	// Reserved for method invocation feature planned for version 3.
 	public static List<Value> parseArguments(VirtualMachine virtualMachine,
 			UserInvokedMethodEventDTO userInvokedMethodEventDTO) {
 		List<Value> values = new ArrayList<>();

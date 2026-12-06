@@ -10,6 +10,7 @@ import java.util.Objects;
  * Email: <a href="mailto:sergey.aydinov@gmail.com">sergey.aydinov@gmail.com</a>
  * </p>
  */
+//TODO: Restore method invocation feature in version 3.
 public final class TargetApplicationMethodParameterDTO {
 	private final String name;
 	private final String typeName;

@@ -1,14 +1,13 @@
 /**
  * Dialog components for the Simple Debugger Plugin UI.
+ *
  * <p>
  * This package contains dialog windows that provide interactive user input
- * within the debugger interface. Currently, it includes the
- * {@link PortSelectionDialog} class, which allows users to select or manually
- * enter a port for debugging connections.
+ * within the debugger interface.
  * </p>
  *
  * <p>
- * Author: Sergei Aidinov &lt;sergey.aydinov@gmail.com&gt;<br>
+ * Author: Sergei Aidinov <sergey.aydinov@gmail.com><br>
  * LinkedIn: <a href=
  * "https://www.linkedin.com/in/sergei-aidinov/">https://www.linkedin.com/in/sergei-aidinov/</a>
  * </p>

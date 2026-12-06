@@ -11,6 +11,7 @@ import org.eclipse.core.runtime.CoreException;
 import org.eclipse.debug.core.IBreakpointManager;
 import org.eclipse.debug.core.model.IBreakpoint;
 
+import com.gmail.aydinov.sergey.simple_debugger_plugin.core.DebuggerContext;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.logging.SimpleDebuggerLogger;
 import com.sun.jdi.AbsentInformationException;
 import com.sun.jdi.Location;
@@ -67,6 +68,8 @@ public class TargetApplicationBreakpointRepresentation implements BreakpointSubs
 	public synchronized void addBreakepoint(IBreakpoint iBreakpoint) {
 		if (Objects.isNull(iBreakpoint))
 			return;
+		if (DebuggerContext.context().isInTerminalState())
+			return;
 		if (breakpoints.stream().anyMatch(b -> b.getBreakpoint().equals(iBreakpoint)))
 			return;
 		Optional<Location> locationOptional = findLocation(iBreakpoint);
@@ -83,6 +86,8 @@ public class TargetApplicationBreakpointRepresentation implements BreakpointSubs
 
 	@Override
 	public synchronized void deleteBreakepoint(IBreakpoint iBreakpoint) {
+		if (DebuggerContext.context().isInTerminalState())
+			return;
 		BreakpointWrapper toDelete = null;
 		for (BreakpointWrapper wrapper : breakpoints) {
 			if (wrapper.getBreakpoint().equals(iBreakpoint)) {
@@ -107,6 +112,8 @@ public class TargetApplicationBreakpointRepresentation implements BreakpointSubs
 
 	@Override
 	public synchronized void changeBreakpoint(IBreakpoint iBreakpoint) {
+		if (DebuggerContext.context().isInTerminalState())
+			return;
 		deleteBreakepoint(iBreakpoint);
 		addBreakepoint(iBreakpoint);
 	}
@@ -133,6 +140,8 @@ public class TargetApplicationBreakpointRepresentation implements BreakpointSubs
 	}
 
 	public synchronized void refreshBreakpoints() {
+		if (DebuggerContext.context().isInTerminalState())
+			return;
 		SimpleDebuggerLogger.info("=== REFRESH BREAKPOINTS STARTED ===");
 		for (BreakpointWrapper wrapper : breakpoints) {
 			deleteJdiRequest(wrapper);
@@ -159,6 +168,8 @@ public class TargetApplicationBreakpointRepresentation implements BreakpointSubs
 	}
 
 	public synchronized void refreshPendingBreakpoints() {
+		if (DebuggerContext.context().isInTerminalState())
+			return;
 		try {
 			for (BreakpointWrapper wrapper : breakpoints) {
 				// Do not touch already registered JDI requests.

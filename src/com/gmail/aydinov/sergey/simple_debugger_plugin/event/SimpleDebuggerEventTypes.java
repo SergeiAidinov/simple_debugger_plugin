@@ -11,14 +11,12 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers.UserClicked
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers.UserClosedDebugWindowHandler;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers.UserObjectExamHandler;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers.UserObjectInspectionSeanceHandler;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers.UserRequestedAdditionalInfoAboutCollectionHandler;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers.UserRequestedAdditionalInfoAboutObjectInInspectionSeanceHandler;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers.UserRequestedCollectionPageHandler;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers.UserRequestedMapPageHandler;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers.UserRerquestedAdditionalInfoAboutObjectHandler;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.UIEventHandler;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.PairDTO;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.TopLevelElementRepresentationDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.UserChangedFieldEventDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.UserChangedVariableEventDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.DebugWindowDataDTO;
@@ -53,8 +51,6 @@ public final class SimpleDebuggerEventTypes {
 		REFRESH_CONSOLE(String.class, null),
 		/** Updates the state of the resume button. */
 		SET_RESUME_BUTTON_STATE(Boolean.class, new IgnoreEverntHandler()),
-		/** Opens or closes the inspection window. */
-		DISPLAY_INSPECTION_WINDOW(Boolean.class, null),
 		/** The user requested resuming the target application. */
 		USER_PRESSED_RESUME_BUTTON(Void.class, new EmptyHandler()),
 		/** The user changed a field value. */
@@ -69,14 +65,9 @@ public final class SimpleDebuggerEventTypes {
 		 */
 		USER_REQUESTED_ADDITIONAL_INFO_ABOUT_OBJECT_IN_DEBUG_SESSION(InnerElementRepresentationDTO.class,
 				new UserRerquestedAdditionalInfoAboutObjectHandler()),
-		/** The user requested additional information about a collection. */
-		USER_REQUESTED_ADDITIONAL_INFO_ABOUT_COLLECTION(InnerElementRepresentationDTO.class,
-				new UserRequestedAdditionalInfoAboutCollectionHandler()),
 		// ============= INSPECTION WINDOW USER EVENTS =============
 		/** The user closed the current inspection session. */
 		USER_CLOSED_INSPECTION_SEANCE(null, new IgnoreEverntHandler()),
-		/** Updates the state of the collection inspection window. */
-		SET_COLLECTION_INSPECT_WINDOW_STATE(Boolean.class, null),
 		/** The user requested a page of an inspected collection. */
 		USER_REQUESTED_COLLECTION_PAGE(PairDTO.class, new UserRequestedCollectionPageHandler()),
 		/** The user requested a page of an inspected map. */
@@ -100,8 +91,6 @@ public final class SimpleDebuggerEventTypes {
 		/** The user cancelled a loading operation. */
 		USER_CANCELLED_LOADING(Long.class, new UserCancelledLoading()),
 		// ============= INSPECTION WINDOW DISPLAY EVENTS =============
-		/** Displays the anchor element in the inspection window. */
-		SHOW_ANCHOR_ELEMENT(TopLevelElementRepresentationDTO.class, null),
 		/** Displays additional information about an object in an inspection session. */
 		DISPLAY_ADDITIONAL_INFO_ABOUT_OBJECT_IN_INSPECTION_SEANCE(UserInstanceDetailsDTO.class, null),
 		/** Displays a page of an inspected iterable. */
@@ -134,7 +123,6 @@ public final class SimpleDebuggerEventTypes {
 	// --- Event groups used for event routing ---
 
 	private static final EnumSet<SimpleDebuggerEventType> INSPECTION_EVENTS = EnumSet.of(
-			SimpleDebuggerEventType.SET_COLLECTION_INSPECT_WINDOW_STATE,
 			SimpleDebuggerEventType.USER_REQUESTED_COLLECTION_PAGE, SimpleDebuggerEventType.USER_REQUESTED_MAP_PAGE,
 			SimpleDebuggerEventType.USER_CLOSED_INSPECTION_SEANCE,
 			SimpleDebuggerEventType.DISPLAY_ADDITIONAL_INFO_ABOUT_OBJECT_IN_INSPECTION_SEANCE,

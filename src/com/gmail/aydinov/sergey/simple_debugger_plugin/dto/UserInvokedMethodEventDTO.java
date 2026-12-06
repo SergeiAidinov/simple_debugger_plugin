@@ -2,6 +2,7 @@ package com.gmail.aydinov.sergey.simple_debugger_plugin.dto;
 
 import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.UniversalElementRepresentation;
 
+//Reserved for method invocation feature planned for version 3.
 public class UserInvokedMethodEventDTO {
 	/** Target class or interface where the method will be invoked */
 	private final UniversalElementRepresentation targetClass;

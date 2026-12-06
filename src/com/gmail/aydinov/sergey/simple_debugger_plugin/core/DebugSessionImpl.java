@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 import org.eclipse.core.runtime.IStatus;
@@ -26,6 +25,7 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.data_model.Ta
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.DebuggerContext.SimpleDebuggerStatus;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.inspection.DebugHandlerContext;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.inspection.InspectionSeance;
+import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.CurrentLineHighlighter;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.DebugSession;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.UIEventHandler;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.PairDTO;
@@ -48,8 +48,6 @@ import com.sun.jdi.StackFrame;
 import com.sun.jdi.ThreadReference;
 import com.sun.jdi.event.BreakpointEvent;
 import com.sun.jdi.event.Event;
-import com.sun.jdi.event.VMDeathEvent;
-import com.sun.jdi.event.VMDisconnectEvent;
 
 /**
  * Implementation of a debug session that processes JDI events, handles
@@ -61,9 +59,8 @@ import com.sun.jdi.event.VMDisconnectEvent;
  * </p>
  */
 public class DebugSessionImpl implements DebugSession {
-	public static final AtomicReference<String> methodInvocationResult = new AtomicReference<>("");
 	private final Event event;
-	private final CurrentLineHighlighterImpl currentLineHighlighter;
+	private final CurrentLineHighlighter currentLineHighlighter;
 	private final UiEventCollector uiEventCollector = SimpleDebuggerEventCollector.instance();
 	private final DebugEventCollector simpleDebugEventCollector = SimpleDebuggerEventCollector.instance();
 	public AtomicBoolean shouldRefreshSnapsotAndUi = new AtomicBoolean(true);
@@ -95,20 +92,9 @@ public class DebugSessionImpl implements DebugSession {
 		if (!DebuggerContext.context().isRunning())
 			return;
 		if (event instanceof BreakpointEvent breakpointEvent) {
-			if (event instanceof VMDeathEvent || event instanceof VMDisconnectEvent) {
-				handleVmDisconnected();
-				return;
-			}
 			doWorkAtBreakpoint(breakpointEvent);
 			simpleDebugEventCollector
 					.collectDebugEvent(new DebugEvent<Boolean>(SimpleDebuggerEventType.SET_RESUME_BUTTON_STATE, true));
-		}
-	}
-
-	private void handleVmDisconnected() {
-		try {
-			TargetApplicationRepresentation.getInstance().detachDebugger();
-		} catch (Exception ignored) {
 		}
 	}
 
