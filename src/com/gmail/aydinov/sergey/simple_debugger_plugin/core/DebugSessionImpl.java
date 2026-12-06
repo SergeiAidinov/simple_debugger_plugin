@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 import org.eclipse.core.runtime.IStatus;
@@ -61,7 +60,6 @@ import com.sun.jdi.event.VMDisconnectEvent;
  * </p>
  */
 public class DebugSessionImpl implements DebugSession {
-	public static final AtomicReference<String> methodInvocationResult = new AtomicReference<>("");
 	private final Event event;
 	private final CurrentLineHighlighterImpl currentLineHighlighter;
 	private final UiEventCollector uiEventCollector = SimpleDebuggerEventCollector.instance();

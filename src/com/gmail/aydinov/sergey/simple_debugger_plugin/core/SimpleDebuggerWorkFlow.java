@@ -145,6 +145,7 @@ public class SimpleDebuggerWorkFlow {
 		} catch (com.sun.jdi.VMDisconnectedException e) {
 			SimpleDebuggerLogger.info("Target application terminated. Debugger disconnected.");
 		} finally {
+			TargetApplicationRepresentation.getInstance().detachDebugger();
 			SimpleDebuggerEventCollector.instance().collectDebugEvent(new DebugEvent<SimpleDebuggerEventType>(
 					SimpleDebuggerEventType.USER_CLOSED_INSPECTION_SEANCE, null));
 			SimpleDebuggerEventCollector.instance().collectDebugEvent(

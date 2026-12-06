@@ -2,6 +2,7 @@ package target_debug;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -26,7 +27,14 @@ public class TargetImpl implements Target {
 	private Map<Integer, Integer> emptyMap = Map.of();
 	private Set<String> emptySet = Collections.EMPTY_SET;
 	private List<String> emptyList = Collections.EMPTY_LIST;
+	private final Map<Object, Object> nullMap = new HashMap<Object, Object>();
 	
+	public TargetImpl() {
+		nullMap.put(null, Integer.valueOf(42));
+		nullMap.put(Integer.valueOf(42), null);
+		nullMap.put(Integer.valueOf(43), "Forty two");
+	}
+
 	@Override
 	public void work() {
 		System.out.println(this.getClass() + " started");

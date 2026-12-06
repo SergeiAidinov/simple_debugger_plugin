@@ -263,14 +263,6 @@ public class UniversalInspectorWindow implements CurrentlyInspectedObjectIdHolde
 		return shell;
 	}
 
-	public void populateNavigationListFromManagerQueue() {
-		if (navigationList.isDisposed())
-			return;
-		Display.getDefault().asyncExec(() -> {
-			navigationList.removeAll(); // Clear previous items
-		});
-	}
-
 	private void showBreadcrumbs(java.util.List<PairDTO<Integer, BreadCrumbDTO>> list) {
 		if (navigationList.isDisposed())
 			return;
