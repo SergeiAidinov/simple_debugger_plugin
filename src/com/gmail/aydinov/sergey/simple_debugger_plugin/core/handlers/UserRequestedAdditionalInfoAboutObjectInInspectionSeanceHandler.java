@@ -45,8 +45,8 @@ public class UserRequestedAdditionalInfoAboutObjectInInspectionSeanceHandler imp
 				return false;
 			}
 			UserInstanceDetailsDTO details = compileAdditionalInfo(anchorElement, objectReference);
-			debugEventCollector
-					.collectDebugEvent(new DebugEvent<>(SimpleDebuggerEventType.DISPLAY_ADDITIONAL_INFO, details));
+			debugEventCollector.collectDebugEvent(new DebugEvent<>(
+					SimpleDebuggerEventType.DISPLAY_ADDITIONAL_INFO_ABOUT_OBJECT_IN_INSPECTION_SEANCE, details));
 		} finally {
 			DataProvider.jdiAccessLock.unlock();
 		}

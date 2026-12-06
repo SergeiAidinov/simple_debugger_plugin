@@ -180,7 +180,7 @@ public class MainWindow {
 				DebugEvent<Boolean> simpleDebugEvent = (DebugEvent<Boolean>) event;
 				resumeButton.setEnabled(simpleDebugEvent.getPayload());
 			} else if (Objects.equals(event.getType(),
-					SimpleDebuggerEventTypes.SimpleDebuggerEventType.DISPLAY_ADDITIONAL_INFO)) {
+					SimpleDebuggerEventTypes.SimpleDebuggerEventType.DISPLAY_ADDITIONAL_INFO_ABOUT_OBJECT_IN_INSPECTION_SEANCE)) {
 				DebugEvent<UserInstanceDetailsDTO> simpleDebugEvent = (DebugEvent<UserInstanceDetailsDTO>) event;
 				classMembersAtBreakpoint.showFieldInfoPopupFromBackend(simpleDebugEvent.getPayload());
 			}

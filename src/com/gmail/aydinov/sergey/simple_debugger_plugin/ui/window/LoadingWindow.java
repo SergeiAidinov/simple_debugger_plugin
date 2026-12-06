@@ -16,6 +16,7 @@ public class LoadingWindow {
 	private final Label messageLabel;
 	private final Button cancelButton;
 	private final UiEventCollector uiEventCollector = SimpleDebuggerEventCollector.instance();
+
 	public LoadingWindow(long dataProviderHolderId) {
 		this.display = Display.getDefault();
 		// A full-fledged window with a frame, just like in Eclipse

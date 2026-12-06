@@ -39,6 +39,7 @@ public class TooltipManager {
 	private Function<TableItem, String> tooltipProvider;
 	private Shell currentPopup;
 	private final UiEventCollector uiEventCollector = SimpleDebuggerEventCollector.instance();
+
 	public TooltipManager(Table table, Composite root) {
 		this.table = table;
 		this.root = root;

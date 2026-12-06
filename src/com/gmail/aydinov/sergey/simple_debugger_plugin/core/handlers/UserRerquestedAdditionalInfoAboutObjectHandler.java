@@ -94,7 +94,8 @@ public class UserRerquestedAdditionalInfoAboutObjectHandler implements UIEventHa
 				topLevelElement.getElementName(), anchorElement.getTypeOrReturnType(), separatedIntoGroups,
 				anchorElement.getObjectId());
 		simpleDebugEventCollector.collectDebugEvent(new DebugEvent<UserInstanceDetailsDTO>(
-				SimpleDebuggerEventType.DISPLAY_ADDITIONAL_INFO, userInstanceInspectionDTO));
+				SimpleDebuggerEventType.DISPLAY_ADDITIONAL_INFO_ABOUT_OBJECT_IN_INSPECTION_SEANCE,
+				userInstanceInspectionDTO));
 	}
 
 	private Set<UniversalElementRepresentation> compileAdditionalInfo(UniversalElementRepresentation topLevelElement) {

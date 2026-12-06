@@ -58,6 +58,7 @@ public class UniversalInspectorWindow implements CurrentlyInspectedObjectIdHolde
 
 	private static InspectionTabs currentTab = InspectionTabs.NONE;
 	private AtomicLong currentlyInspectedObjectId = new AtomicLong();
+
 	private UniversalInspectorWindow() {
 		Display display = Display.getDefault();
 		shell = new Shell(display);
@@ -217,7 +218,7 @@ public class UniversalInspectorWindow implements CurrentlyInspectedObjectIdHolde
 			showBreadcrumbs(e.getPayload().getBreadcrumbs());
 			showUserObjectTab(e.getPayload());
 		}
-		case DISPLAY_ADDITIONAL_INFO -> {
+		case DISPLAY_ADDITIONAL_INFO_ABOUT_OBJECT_IN_INSPECTION_SEANCE -> {
 			DebugEvent<UserInstanceDetailsDTO> e = (DebugEvent<UserInstanceDetailsDTO>) event;
 			if (currentTab == InspectionTabs.COLLECTION) {
 				iterableInspectorTab.showFieldInfoPopupFromBackend(e.getPayload());
@@ -240,7 +241,6 @@ public class UniversalInspectorWindow implements CurrentlyInspectedObjectIdHolde
 		}
 		}
 	}
-
 	// =========================================================
 	// Window management
 	// =========================================================
