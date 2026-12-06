@@ -34,7 +34,6 @@ public abstract class AbstractElementRepresentation {
 
 	public abstract String getElementName();
 
-	// =================== Вложенный статический класс Tag ===================
 	public static final class Tag {
 		private final UUID uniqueId;
 		private final UUID parentId;

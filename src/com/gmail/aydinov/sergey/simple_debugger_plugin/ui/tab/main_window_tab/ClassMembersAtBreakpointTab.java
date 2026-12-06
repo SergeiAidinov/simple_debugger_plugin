@@ -45,8 +45,8 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.ui.utils.UiUtils;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.ui.window.SimpleDebugerWindowsManager;
 
 /**
- * Displays fields, methods, and variables at a breakpoint,
- * with primitive value editing and UI event generation.
+ * Displays fields, methods, and variables at a breakpoint, with primitive value
+ * editing and UI event generation.
  */
 public class ClassMembersAtBreakpointTab {
 	private final Composite root;

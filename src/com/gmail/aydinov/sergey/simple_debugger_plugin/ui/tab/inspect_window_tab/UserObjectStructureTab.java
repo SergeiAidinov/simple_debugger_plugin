@@ -37,7 +37,8 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.ui.utils.UiUtils;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.ui.window.SimpleDebugerWindowsManager;
 
 /**
- * Displays the object inspector tab with the full set of icons in the Value column.
+ * Displays the object inspector tab with the full set of icons in the Value
+ * column.
  */
 public class UserObjectStructureTab implements InspectorTab {
 	private final Composite root;

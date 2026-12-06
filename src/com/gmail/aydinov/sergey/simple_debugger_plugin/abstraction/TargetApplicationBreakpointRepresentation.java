@@ -1,6 +1,5 @@
 package com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -17,7 +16,6 @@ import com.sun.jdi.AbsentInformationException;
 import com.sun.jdi.Location;
 import com.sun.jdi.ReferenceType;
 import com.sun.jdi.VMDisconnectedException;
-import com.sun.jdi.VirtualMachine;
 import com.sun.jdi.request.BreakpointRequest;
 import com.sun.jdi.request.EventRequestManager;
 
@@ -37,23 +35,27 @@ public class TargetApplicationBreakpointRepresentation implements BreakpointSubs
 	private final Set<BreakpointWrapper> breakpoints = ConcurrentHashMap.newKeySet();
 
 	private TargetApplicationBreakpointRepresentation(IBreakpointManager breakpointManager) {
-		this.breakpointManager = Objects.requireNonNull(breakpointManager, "IBreakpointManager не может быть null");
+		this.breakpointManager = Objects.requireNonNull(breakpointManager, "IBreakpointManager must not be null");
 	}
 
-	/** Создаём синглтон с IBreakpointManager */
+	/** 
+	 * Creates the singleton with the specified IBreakpointManager. 
+	 */
 	public static synchronized TargetApplicationBreakpointRepresentation getInstanceFor(
 			IBreakpointManager breakpointManager) {
 		if (INSTANCE != null) {
-			throw new IllegalStateException("TargetApplicationBreakpointRepresentation уже создан");
+			throw new IllegalStateException("TargetApplicationBreakpointRepresentation has already been created");
 		}
 		INSTANCE = new TargetApplicationBreakpointRepresentation(breakpointManager);
 		return INSTANCE;
 	}
 
-	/** Получаем уже созданный синглтон */
+	/** 
+	 * Returns the previously created singleton. 
+	 */
 	public static TargetApplicationBreakpointRepresentation getInstance() {
 		if (INSTANCE == null) {
-			throw new IllegalStateException("TargetApplicationBreakpointRepresentation ещё не создан");
+			throw new IllegalStateException("TargetApplicationBreakpointRepresentation has not been created yet");
 		}
 		return INSTANCE;
 	}
@@ -159,7 +161,7 @@ public class TargetApplicationBreakpointRepresentation implements BreakpointSubs
 	public synchronized void refreshPendingBreakpoints() {
 		try {
 			for (BreakpointWrapper wrapper : breakpoints) {
-				// Уже зарегистрированные JDI-запросы не трогаем
+				// Do not touch already registered JDI requests.
 				if (wrapper.getBreakpointRequest() != null)
 					continue;
 				Optional<Location> locationOptional = findLocation(wrapper.getBreakpoint());

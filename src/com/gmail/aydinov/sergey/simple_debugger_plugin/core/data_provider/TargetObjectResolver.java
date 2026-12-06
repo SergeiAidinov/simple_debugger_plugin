@@ -16,7 +16,7 @@ public final class TargetObjectResolver {
 			return Optional.empty();
 		}
 		for (Field field : inspectedObject.referenceType().allFields()) {
-			// Статические поля не относятся к конкретному экземпляру.
+			// Static fields do not belong to a specific instance.
 			if (field.isStatic()) {
 				continue;
 			}

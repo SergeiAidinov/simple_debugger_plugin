@@ -78,8 +78,8 @@ public class TooltipManager {
 	}
 
 	/**
-	 * Gets the column index at the specified X coordinate
-	 * (similar to getColumnIndexAtPoint in the calling class).
+	 * Gets the column index at the specified X coordinate (similar to
+	 * getColumnIndexAtPoint in the calling class).
 	 */
 	public static int getColumnIndexAtPoint(Table table, int x) {
 		int offset = 0;

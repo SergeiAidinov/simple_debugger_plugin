@@ -124,7 +124,7 @@ public class TargetAplicantionElementsLoader {
 					.parentUniqueId(parentElement.getTag().getUniqueId()).level(level).build();
 			subordinates.put(arrayElement.getTag(), arrayElement);
 		} else {
-			// ---------------- Создаем элемент поля
+			// ---------------- Create the field element
 			UniversalElementRepresentation fieldElement = UniversalElementRepresentation.builder()
 					.referenceType(valueObj != null ? valueObj.referenceType() : parentElement.getReferenceType())
 					.objectReference(valueObj).elementName(field.name()).additionalInfo(field.typeName())
@@ -144,19 +144,15 @@ public class TargetAplicantionElementsLoader {
 			}
 		}
 	}
-//		// конструкторы и статика
-//		// lambda методы
-//		// synthetic / bridge
-//
 
 	private boolean shouldExpand(ObjectReference objRef, boolean shoulExpandCollections) {
 		if (objRef == null)
 			return false;
 		String typeName = objRef.referenceType().name();
-		// ❌ Не лезем в String
+		// Skip String values
 		if ("java.lang.String".equals(typeName))
 			return false;
-		// ❌ Не лезем в примитивные обёртки
+		// Skip primitive wrapper types
 		if (typeName.startsWith("java.lang.")) {
 			switch (typeName) {
 			case "java.lang.Integer":
@@ -170,7 +166,7 @@ public class TargetAplicantionElementsLoader {
 				return false;
 			}
 		}
-		// ✅ Расширяем коллекции, если включено
+		// Expand collections if enabled
 		if (shoulExpandCollections) {
 			try {
 				if (DebugUtils.isInstanceOf(objRef, "java.lang.Iterable")
@@ -178,15 +174,15 @@ public class TargetAplicantionElementsLoader {
 					return true;
 				}
 			} catch (Exception e) {
-				// на всякий случай, не ломаем процесс
+				// As a precaution, do not interrupt the process.
 			}
 		}
-		// ❌ Не лезем в стандартные классы JDK
+		// Skip standard JDK classes
 		if (typeName.startsWith("java.") || typeName.startsWith("javax.") || typeName.startsWith("jdk.")
 				|| typeName.startsWith("sun.")) {
 			return false;
 		}
-		// Всё остальное — пользовательские классы, можно раскрывать
+		// Everything else consists of user-defined classes and can be expanded.
 		return true;
 	}
 }

@@ -3,11 +3,8 @@ package com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction;
 import java.util.UUID;
 
 import com.gmail.aydinov.sergey.simple_debugger_plugin.utils.DebugUtils;
-import com.sun.jdi.Field;
-import com.sun.jdi.Method;
 import com.sun.jdi.ObjectReference;
 import com.sun.jdi.ReferenceType;
-import com.sun.jdi.Value;
 
 public class UniversalElementRepresentation extends AbstractElementRepresentation
 		implements Comparable<UniversalElementRepresentation> {
@@ -34,7 +31,7 @@ public class UniversalElementRepresentation extends AbstractElementRepresentatio
 	private final ValueCategory valueCategory;
 	private final String typeOrReturnType;
 	private final Long objectId;
-	// 🔥 новое поле
+	// New field
 	private final Long objectReferenceId;
 
 	private UniversalElementRepresentation(Tag tag, ReferenceType referenceType, ObjectReference objectReference,
@@ -52,11 +49,11 @@ public class UniversalElementRepresentation extends AbstractElementRepresentatio
 		this.valueCategory = valueCategory;
 		this.typeOrReturnType = typeOrReturnType;
 		this.objectId = objectId;
-		// 🔥 вычисляем ID один раз
+		// Compute the ID only once
 		this.objectReferenceId = objectReference != null ? objectReference.uniqueID() : null;
 	}
 
-	// ===================== Геттеры =====================
+	// ===================== Getters =====================
 	public ReferenceType getReferenceType() {
 		return referenceType;
 	}
@@ -105,12 +102,10 @@ public class UniversalElementRepresentation extends AbstractElementRepresentatio
 		return objectId;
 	}
 
-	// 🔥 новый геттер
 	public Long getObjectReferenceId() {
 		return objectReferenceId;
 	}
 
-	// ===================== compareTo =====================
 	@Override
 	public int compareTo(UniversalElementRepresentation other) {
 		if (other == null)
@@ -121,7 +116,6 @@ public class UniversalElementRepresentation extends AbstractElementRepresentatio
 		return this.elementName.compareToIgnoreCase(other.elementName);
 	}
 
-	// ===================== toString =====================
 	@Override
 	public String toString() {
 		String indent = "  ".repeat(Math.max(0, getLevel()));
@@ -138,7 +132,6 @@ public class UniversalElementRepresentation extends AbstractElementRepresentatio
 				.append(getLevel()).append("\n").append(indent).append("}").toString();
 	}
 
-	// ===================== Builder =====================
 	public static class Builder {
 		private ReferenceType referenceType = null;
 		private ObjectReference objectReference = null;
@@ -263,7 +256,4 @@ public class UniversalElementRepresentation extends AbstractElementRepresentatio
 				.typeOrReturnType(typeOrReturnType).objectId(objectId != null ? objectId : reference.uniqueID())
 				.build();
 	}
-	// ===================== Utility Builders =====================
-//                        ? (ObjectReference) value
-//                                : null)
 }

@@ -552,8 +552,8 @@ public class DebugUtils {
 	}
 
 	/**
-	 * Checks whether the type implements the specified interface,
-	 * including interfaces inherited from superclasses.
+	 * Checks whether the type implements the specified interface, including
+	 * interfaces inherited from superclasses.
 	 */
 	private static boolean implementsInterface(ReferenceType refType, String interfaceName) {
 		try {
@@ -649,7 +649,8 @@ public class DebugUtils {
 			} catch (Exception e) {
 			}
 		}
-		// ===== Check known immutable collections (Java 9+) through internal fields =====
+		// ===== Check known immutable collections (Java 9+) through internal fields
+		// =====
 		List<String> knownFields = Arrays.asList("a", "table", "elements"); // Possible internal array fields.
 		for (String fieldName : knownFields) {
 			Field field = refType.fieldByName(fieldName);
@@ -855,9 +856,9 @@ public class DebugUtils {
 	}
 
 	/**
-	 * Converts an ObjectReference into a readable string value.
-	 * Returns the value for primitives, wrappers, and strings.
-	 * Returns a brief description for collections and arrays.
+	 * Converts an ObjectReference into a readable string value. Returns the value
+	 * for primitives, wrappers, and strings. Returns a brief description for
+	 * collections and arrays.
 	 */
 	public static String getObjectReferenceValueAsString(ObjectReference objRef) {
 		if (objRef == null)
@@ -951,7 +952,8 @@ public class DebugUtils {
 		if (typeName.equals("java.lang.Short")) {
 			return ((ShortValue) ref.getValue(refType.fieldByName("value"))).value();
 		}
-		// ---------- Primitive fields (if ObjectReference refers to an object with a single
+		// ---------- Primitive fields (if ObjectReference refers to an object with a
+		// single
 		// value field) ----------
 		// Can be extended if necessary.
 		// ---------- Unknown object ----------
@@ -975,7 +977,8 @@ public class DebugUtils {
 	}
 
 	/**
-	 * Checks whether objRef is an instance of a class or interface with the specified name.
+	 * Checks whether objRef is an instance of a class or interface with the
+	 * specified name.
 	 */
 	public static boolean isInstanceOf(ObjectReference objRef, String typeName) {
 		if (objRef == null || typeName == null)

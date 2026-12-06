@@ -2,7 +2,6 @@ package com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers;
 
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -12,8 +11,8 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.AbstractEleme
 import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.TargetVirtualMachineRepresentation;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.UniversalElementRepresentation;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.data_model.TargetApplicationRepresentation;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.core.inspection.HandlerContext;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.inspection.DebugHandlerContext;
+import com.gmail.aydinov.sergey.simple_debugger_plugin.core.inspection.HandlerContext;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.UIEventHandler;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.UserChangedFieldEventDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.ui_event.AbstractUIEvent;
@@ -39,7 +38,7 @@ public class UserChangedFieldHandler implements UIEventHandler {
 		UIEvent<UserChangedFieldEventDTO> event = (UIEvent<UserChangedFieldEventDTO>) abstractUIEvent;
 		UserChangedFieldEventDTO payload = event.getPayload();
 		boolean shouldUpdateUi = false;
-		// Сначала пытаемся изменить примитив / строку
+		// First, try to modify a primitive value or a string.
 		shouldUpdateUi = updatePrimitiveField(payload, debugSessionUIEventContext.getFrame(),
 				debugSessionUIEventContext.getBreakpointEvent());
 		if (shouldUpdateUi)
@@ -49,7 +48,7 @@ public class UserChangedFieldHandler implements UIEventHandler {
 					debugSessionUIEventContext.getBreakpointEvent());
 	}
 
-	// ------------------- Примитивы -------------------
+	// ------------------- Primitive values -------------------
 	private boolean updatePrimitiveField(UserChangedFieldEventDTO fieldEvent, StackFrame currentFrame,
 			BreakpointEvent breakpointEvent) {
 		Optional<UniversalElementRepresentation> elementOptional = TargetApplicationRepresentation.getInstance()
@@ -60,7 +59,7 @@ public class UserChangedFieldHandler implements UIEventHandler {
 			return false;
 		UniversalElementRepresentation element = elementOptional.get();
 		ObjectReference targetObject = element.getObjectReference();
-		// Если объекта нет, пробуем родителя
+		// If the object is unavailable, try its parent.
 		if (targetObject == null) {
 			targetObject = findParentObject(fieldEvent.getTag().getParentId());
 			if (targetObject == null)
@@ -71,7 +70,7 @@ public class UserChangedFieldHandler implements UIEventHandler {
 		if (field == null)
 			return false;
 		try {
-			// Пробуем создать JDI Value через DebugUtils
+			// Try to create a JDI Value using DebugUtils.
 			Value newValue = DebugUtils.createJdiObjectFromString(
 					TargetVirtualMachineRepresentation.getInstance().getVirtualMachine(), field.type(),
 					fieldEvent.getNewValue(), breakpointEvent.thread());
@@ -85,7 +84,7 @@ public class UserChangedFieldHandler implements UIEventHandler {
 		}
 	}
 
-	// ------------------- Поля классов -------------------
+	// ------------------- Class fields -------------------
 	private boolean updateObjectField(UserChangedFieldEventDTO fieldEvent, StackFrame currentFrame,
 			BreakpointEvent breakpointEvent) {
 		List<AbstractElementRepresentation> allElements = new ArrayList<AbstractElementRepresentation>(
@@ -135,7 +134,7 @@ public class UserChangedFieldHandler implements UIEventHandler {
 		return true;
 	}
 
-	// ------------------- Вспомогательные методы -------------------
+	// ------------------- Helper methods -------------------
 	private ObjectReference findParentObject(UUID uuid) {
 		return TargetApplicationRepresentation.getInstance().getTargetApplicationSnapshot().getSecond().values()
 				.stream().filter(e -> e instanceof UniversalElementRepresentation)

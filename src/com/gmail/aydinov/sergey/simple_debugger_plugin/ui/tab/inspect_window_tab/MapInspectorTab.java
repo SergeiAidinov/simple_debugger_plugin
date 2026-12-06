@@ -227,7 +227,8 @@ public class MapInspectorTab implements InspectorTab {
 	}
 
 	/**
-	 * Called after detailed information about an object is received from the backend.
+	 * Called after detailed information about an object is received from the
+	 * backend.
 	 */
 	@Override
 	public void showFieldInfoPopupFromBackend(UserInstanceDetailsDTO userInstanceDetailsDTO) {

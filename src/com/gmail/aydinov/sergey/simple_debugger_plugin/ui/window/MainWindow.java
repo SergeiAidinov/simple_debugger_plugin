@@ -61,21 +61,21 @@ public class MainWindow {
 		shell.setLayout(new GridLayout(1, false));
 		// ----------------- Top panel -----------------
 		Composite topPanel = new Composite(shell, SWT.NONE);
-		GridLayout topLayout = new GridLayout(2, false); // 2 колонки: label + кнопка
+		GridLayout topLayout = new GridLayout(2, false); // 2 columns: label + button
 		topLayout.marginWidth = 0;
 		topLayout.marginHeight = 0;
 		topPanel.setLayout(topLayout);
 		topPanel.setLayoutData(new GridData(SWT.FILL, SWT.TOP, true, false));
-		// Label слева — занимает всё доступное пространство
+		// Label on the left — takes up all available space
 		locationLabel = new Label(topPanel, SWT.NONE);
 		locationLabel.setText(STOP_INFO);
 		locationLabel.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
-		// Кнопка Resume справа — не растягивается
+		// Resume button on the right — does not stretch
 		resumeButton = new Button(topPanel, SWT.PUSH);
 		resumeButton.setText("Resume");
 		resumeButton.setEnabled(false);
 		resumeButton.setLayoutData(new GridData(SWT.RIGHT, SWT.CENTER, false, false));
-		// Опционально: зафиксировать высоту панели по высоте кнопки + небольшой отступ
+		// Optional: set the panel height to the button height plus a small margin
 		int buttonHeight = resumeButton.computeSize(SWT.DEFAULT, SWT.DEFAULT).y;
 		GridData topPanelGridData = new GridData(SWT.FILL, SWT.TOP, true, false);
 		topPanelGridData.heightHint = buttonHeight + 10;

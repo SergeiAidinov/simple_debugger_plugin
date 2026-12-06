@@ -42,6 +42,6 @@ public class SimpleDataProviderHolderImpl implements DataProviderHolder {
 
 	@Override
 	public DataProvider getDataProvider() {
-		return simpleDataProvider; // ВОТ ЭТО
+		return simpleDataProvider;
 	}
 }
