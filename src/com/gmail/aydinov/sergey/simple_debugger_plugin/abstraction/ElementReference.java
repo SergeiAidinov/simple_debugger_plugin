@@ -3,7 +3,7 @@ package com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction;
 import com.sun.jdi.ObjectReference;
 
 /**
- * Ссылка на существующий UniversalElementRepresentation
+ * Reference to an existing UniversalElementRepresentation.
  */
 public class ElementReference extends AbstractElementRepresentation {
 	private final AbstractElementRepresentation.Tag referenceTag;

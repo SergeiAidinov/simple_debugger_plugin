@@ -11,20 +11,13 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.UniversalElem
 import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.data_model.TargetApplicationRepresentation;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.DebuggerContext;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.data_provider.UserObjectAtBreakpointDataProvider;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.core.inspection.PageableDataProviderHolderImpl;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.core.inspection.SimpleDataProviderHolderImpl;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.inspection.HandlerContext;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.inspection.InspectionHandlerContext;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.core.inspection.InspectionSeance;
+import com.gmail.aydinov.sergey.simple_debugger_plugin.core.inspection.SimpleDataProviderHolderImpl;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.UIEventHandler;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.holder.DataProviderHolder;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.provider.PageableDataProvider;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.InnerElementRepresentationDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.inspection.UserObjectPageDTO;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.event.SimpleDebuggerEventTypes.SimpleDebuggerEventType;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.event.collectors.DebugEventCollector;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.event.collectors.SimpleDebuggerEventCollector;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.event.debug_event.DebugEvent;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.ui_event.AbstractUIEvent;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.ui_event.UIEvent;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.utils.DebugUtils;
@@ -32,9 +25,7 @@ import com.sun.jdi.Field;
 import com.sun.jdi.Method;
 import com.sun.jdi.ObjectReference;
 import com.sun.jdi.ReferenceType;
-import com.sun.jdi.StackFrame;
 import com.sun.jdi.Value;
-import com.sun.jdi.event.BreakpointEvent;
 
 public class UserObjectExamHandler implements UIEventHandler {
 	@SuppressWarnings("unchecked")
@@ -68,16 +59,6 @@ public class UserObjectExamHandler implements UIEventHandler {
 		}
 		return false;
 	}
-	//
-////			inspectionHandlerContext.getInspectionSeanceCache()
-////			.getDataProviderHolders().put(uiEvent.getPayload().getObjectId(), 
-//		
-//		
-//				fields.addAll(TargetApplicationRepresentation.getInstance().getAllElements().stream()
-//								universalElementRepresentation.getTag().getUniqueId()))
-//								universalElementRepresentation.getAdditionalInfo()))
-//				methods.addAll(TargetApplicationRepresentation.getInstance().getAllElements().stream()
-//
 
 	private List<UniversalElementRepresentation> findAllUserObjects(InnerElementRepresentationDTO anchor) {
 		List<UniversalElementRepresentation> userObjects = new ArrayList<UniversalElementRepresentation>();
@@ -121,13 +102,7 @@ public class UserObjectExamHandler implements UIEventHandler {
 			if (DebugUtils.shouldSkipMethod(method))
 				continue;
 			String params = String.join(", ", method.argumentTypeNames());
-			UniversalElementRepresentation methodElement = UniversalElementRepresentation.builder().objectReference(obj) // можно
-																															// убрать,
-																															// но
-																															// иногда
-																															// полезно
-																															// для
-																															// контекста
+			UniversalElementRepresentation methodElement = UniversalElementRepresentation.builder().objectReference(obj)
 					.elementName(method.name() + "()").additionalInfo((method.name() + "(" + params + ")"))
 					.elementType(UniversalElementType.METHOD).value(method.toString())
 					.typeOrReturnType(method.returnTypeName()).isStatic(method.isStatic()).parentUniqueId(rootId)

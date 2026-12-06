@@ -29,7 +29,7 @@ public class UiUtils {
 			"java.lang.Float", "java.lang.Double", "java.lang.Boolean", "java.lang.Character", "java.lang.String");
 
 	/**
-	 * Преобразование строки в нужный примитив / объект
+	 * Converts a string to the required primitive or object type.
 	 */
 	public static Object convertToType(String value, String type) {
 		try {
@@ -43,10 +43,10 @@ public class UiUtils {
 			case "boolean", "java.lang.Boolean" -> Boolean.parseBoolean(value);
 			case "char", "java.lang.Character" -> value.length() > 0 ? value.charAt(0) : '\0';
 			case "java.lang.String" -> value;
-			default -> value; // fallback для неизвестных типов
+			default -> value; // Fallback for unknown types.
 			};
 		} catch (Exception e) {
-			return value; // если не удалось преобразовать, оставляем как строку
+			return value; // If conversion fails, keep the value as a string.
 		}
 	}
 
@@ -62,24 +62,24 @@ public class UiUtils {
 		if (category == null) {
 			return null;
 		}
-		// 1. Коллекции и Map
+		// 1. Collections and maps
 		if (category == ValueCategory.COLLECTION || category == ValueCategory.MAP) {
 			return SimpleDebugerWindowsManager.instance().icons.get("lens").getFirst();
 		}
-		// 2. Только пользовательские объекты
+		// 2. User-defined objects only
 		if (category != ValueCategory.USER_OBJECT) {
 			return null;
 		}
-		// 3. Только поля (не локальные переменные, не методы)
+		// 3. Fields only (not local variables or methods)
 		UniversalElementType type = dto.getElementType();
 		if (type != UniversalElementType.FIELD) {
 			return null;
 		}
-		// 4. Значение должно быть инициализировано
+		// 4. The value must be initialized
 		if (dto.getValue() == null) {
 			return null;
 		}
-		// 5. Исключаем стандартные типы Java (Integer, String и т.д.)
+		// 5. Exclude standard Java types (Integer, String, etc.)
 		if (UiUtils.isStandartJavaType(dto.getTypeOrReturnType())) {
 			return null;
 		}
@@ -88,7 +88,7 @@ public class UiUtils {
 
 	public static Image getTypeIcon(InnerElementRepresentationDTO dto) {
 		if (dto == null || dto.getElementType() == UniversalElementType.REFERENCE)
-			return null; // REFERENCE не отображаем
+			return null; // REFERENCE elements are not displayed.
 		String key = switch (dto.getElementType()) {
 		case INTERFACE -> "interface";
 		case CLASS -> "class";

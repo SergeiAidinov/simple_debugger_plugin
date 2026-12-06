@@ -51,26 +51,30 @@ public class TargetApplicationRepresentation {
 
 	private TargetApplicationRepresentation(IBreakpointManager iBreakpointManager,
 			BreakpointSubscriberRegistrar breakpointSubscriberRegistrar, DebugConfiguration debugConfiguration) {
-		// Регистрируем синглтон брейкпоинтов
+		// Register the breakpoint singleton.
 		breakpointSubscriberRegistrar.register(TargetApplicationBreakpointRepresentation.getInstance());
 		this.debugConfiguration = debugConfiguration;
 	}
 
-	/** Создаём синглтон с параметрами */
+	/**
+	 * Creates the singleton with the specified parameters.
+	 */
 	public static synchronized TargetApplicationRepresentation getInstanceFor(IBreakpointManager iBreakpointManager,
 			BreakpointSubscriberRegistrar breakpointSubscriberRegistrar, DebugConfiguration debugConfiguration) {
 		if (INSTANCE != null) {
-			throw new IllegalStateException("TargetApplicationRepresentation уже создан");
+			throw new IllegalStateException("TargetApplicationRepresentation has already been created");
 		}
 		INSTANCE = new TargetApplicationRepresentation(iBreakpointManager, breakpointSubscriberRegistrar,
 				debugConfiguration);
 		return INSTANCE;
 	}
 
-	/** Получаем уже созданный синглтон */
+	/**
+	 * Returns the previously created singleton.
+	 */
 	public static TargetApplicationRepresentation getInstance() {
 		if (INSTANCE == null) {
-			throw new IllegalStateException("TargetApplicationRepresentation ещё не создан");
+			throw new IllegalStateException("TargetApplicationRepresentation has already been created");
 		}
 		return INSTANCE;
 	}
@@ -83,7 +87,7 @@ public class TargetApplicationRepresentation {
 		subordinates.clear();
 		topLevelElements.clear();
 		SimpleDebuggerLogger.info("Waiting for target classes to load...");
-		// 1. Ждем загрузки всех классов
+		// 1. Wait for all classes to load.
 		List<ReferenceType> loadedReferenceTypes = filterTargetClasses(waitUntilClassesAreLoaded(virtualMachine));
 		loadTopLevelElements(loadedReferenceTypes, breakpointEvent);
 		Map<String, LocalVariableShortDTO> localsSnapshot = compileShortInfoAboutVariables(virtualMachine,
@@ -120,9 +124,9 @@ public class TargetApplicationRepresentation {
 			TripletDTO<String, String, String> data = null;
 			String typeOrReturnType;
 			ObjectReference objReference = null;
-			// ---------- Для ObjectReference (коллекции, объекты) ----------
+			// ---------- For ObjectReference values (collections, objects) ----------
 			if (value instanceof ObjectReference objRef) {
-				// размер коллекции
+				// Collection size
 				objReference = objRef;
 				int collectionSize = DebugUtils.getCollectionSize(objRef, breakpointEvent);
 				data = DebugUtils.determinCollectionType(objRef, breakpointEvent);
@@ -133,13 +137,13 @@ public class TargetApplicationRepresentation {
 								? DebugUtils.compileCollectionDescription(data)
 								: objRef.referenceType().name();
 			} else {
-				// ---------- Для примитивов или null ----------
+				// ---------- For primitives or null ----------
 				valueText = DebugUtils.getLocalVariableValueAsString(value);
-				// Если null, используем тип локальной переменной
+				// If null, use the local variable type.
 				if (value == null) {
 					typeOrReturnType = local.typeName();
 				} else {
-					// Для примитивов берем type() у Value
+					// For primitives, get the type using Value.type().
 					typeOrReturnType = value.type().name();
 				}
 			}
@@ -172,20 +176,20 @@ public class TargetApplicationRepresentation {
 		}
 		String finalTargetPackage = targetPackage;
 		return referenceTypes.stream()
-				// исключаем стандартные библиотеки
+				// Exclude standard libraries.
 				.filter(rt -> {
 					String name = rt.name();
-					// убираем lambda
+					// Remove lambda classes.
 					if (name.contains("$$Lambda") || name.contains("Lambda/")) {
 						return false;
 					}
-					// убираем анонимные классы (часто $1, $2)
+					// Remove anonymous classes (often $1, $2).
 					if (name.matches(".*\\$\\d+.*")) {
 						return false;
 					}
 					return true;
 				})
-				// оставляем только классы нашего пакета
+				// Keep only classes from our package.
 				.filter(rt -> rt.name().startsWith(finalTargetPackage + ".")).toList();
 	}
 
@@ -195,7 +199,7 @@ public class TargetApplicationRepresentation {
 		if (breakpointEvent != null) {
 			try {
 				frame = breakpointEvent.thread().frame(0);
-				thisObject = frame.thisObject(); // объект текущего экземпляра
+				thisObject = frame.thisObject(); // Current instance object
 			} catch (IncompatibleThreadStateException e) {
 				e.printStackTrace();
 			}
@@ -204,14 +208,14 @@ public class TargetApplicationRepresentation {
 			UniversalElementType elementType = DebugUtils.determineUniversalElementType(refType);
 			if (elementType == null)
 				continue;
-			// Если текущий refType совпадает с объектом на стеке, используем его
-			// ObjectReference
+			// If the current refType matches the object on the stack, use its
+			// ObjectReference.
 			ObjectReference refObject = thisObject;
 			if (refObject != null && !Objects.equals(refObject.referenceType(), refType)) {
-				refObject = null; // если объект не того типа, оставляем null
+				refObject = null; // If the object has a different type, leave it null.
 			}
 			UniversalElementRepresentation topLevelElement = UniversalElementRepresentation.builder()
-					.referenceType(refType).objectReference(refObject) // вот сюда кладем реальный объект
+					.referenceType(refType).objectReference(refObject) // Store the actual object here
 					.elementName(DebugUtils.extractSimpleName(refType.name())).additionalInfo(refType.name())
 					.elementType(elementType).currentRole(CurrentRole.OUTER).value(refType.name())
 					.isStatic(refType.isStatic()).valueCategory(ValueCategory.USER_OBJECT)

@@ -45,7 +45,7 @@ public class UniversalInspectorWindow implements CurrentlyInspectedObjectIdHolde
 	private final Shell shell;
 	private final List navigationList;
 	private final CTabFolder tabFolder;
-	// вкладки
+	// Tabs
 	private InspectorTab iterableInspectorTab;
 	private CTabItem collectionTabItem;
 	private InspectorTab mapInspectorTab;
@@ -69,7 +69,7 @@ public class UniversalInspectorWindow implements CurrentlyInspectedObjectIdHolde
 		shell.setSize(900, 700);
 		shell.setLayout(new FillLayout());
 		SashForm sash = new SashForm(shell, SWT.HORIZONTAL);
-		// левая панель навигации
+		// Left navigation panel
 		Composite leftPanel = new Composite(sash, SWT.BORDER);
 		leftPanel.setLayout(new GridLayout(1, false));
 		leftPanel.setLayoutData(new GridData(150, SWT.FILL, false, true));
@@ -85,7 +85,7 @@ public class UniversalInspectorWindow implements CurrentlyInspectedObjectIdHolde
 					breadcrumbPair.getSecond());
 			uiEventCollector.collectUiEvent(new UIEvent<>(SimpleDebuggerEventType.USER_CLICKED_BREADCRUMB, bp));
 		});
-		// правая панель вкладок
+		// Right tab panel
 		Composite rightPanel = new Composite(sash, SWT.BORDER);
 		rightPanel.setLayout(new FillLayout());
 		tabFolder = new CTabFolder(rightPanel, SWT.BORDER);
@@ -105,7 +105,7 @@ public class UniversalInspectorWindow implements CurrentlyInspectedObjectIdHolde
 		return INSTANCE;
 	}
 	// =========================================================
-	// управление вкладками
+	// Tab management
 	// =========================================================
 
 	private void hideAllTabs() {
@@ -121,7 +121,7 @@ public class UniversalInspectorWindow implements CurrentlyInspectedObjectIdHolde
 				item.dispose();
 			}
 		}
-		// обнуляем ссылки (важно!)
+		// Reset references (important!)
 		iterableInspectorTab = null;
 		collectionTabItem = null;
 		mapInspectorTab = null;
@@ -163,7 +163,6 @@ public class UniversalInspectorWindow implements CurrentlyInspectedObjectIdHolde
 			disposeAllTabs();
 			createIterableTabIfNeeded();
 			iterableInspectorTab.showPage(payload);
-			// ← Добавь эту строку:
 			showBreadcrumbs(payload.getBreadcrumbs());
 			showTab(collectionTabItem, iterableInspectorTab.getControl());
 			currentTab = InspectionTabs.COLLECTION;
@@ -256,7 +255,7 @@ public class UniversalInspectorWindow implements CurrentlyInspectedObjectIdHolde
 		};
 	}
 	// =========================================================
-	// управление окном
+	// Window management
 	// =========================================================
 
 	public void open() {
@@ -281,7 +280,7 @@ public class UniversalInspectorWindow implements CurrentlyInspectedObjectIdHolde
 		if (navigationList.isDisposed())
 			return;
 		Display.getDefault().asyncExec(() -> {
-			navigationList.removeAll(); // очищаем предыдущие элементы
+			navigationList.removeAll(); // Clear previous items
 			int index = 0;
 		});
 	}

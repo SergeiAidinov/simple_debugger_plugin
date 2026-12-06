@@ -10,7 +10,6 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.UniversalElem
 import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.data_model.TargetApplicationRepresentation;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.inspection.HandlerContext;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.inspection.InspectionHandlerContext;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.provider.PageableDataProvider;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.provider.SimpleDataProvider;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.InnerElementRepresentationDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.inspection.UserObjectPageDTO;
@@ -47,13 +46,13 @@ public class UserObjectAtBreakpointDataProvider implements SimpleDataProvider {
 	}
 
 	/**
-	 * Строит страницу объекта, на который указывает anchor.
+	 * Builds the page for the object referenced by anchor.
 	 *
-	 * Основной идентификатор объекта:
+	 * The primary object identifier is:
 	 *
 	 * anchor.objectId
 	 *
-	 * Tag используется только как fallback.
+	 * Tag is used only as a fallback.
 	 */
 	private UserObjectPageDTO buildPage() {
 		UniversalElementRepresentation objectRepresentation = findObjectRepresentation(anchor);
@@ -70,7 +69,7 @@ public class UserObjectAtBreakpointDataProvider implements SimpleDataProvider {
 	}
 
 	/**
-	 * Ищет representation именно того JDI-объекта, на который указывает anchor.
+	 * Finds the representation of the exact JDI object referenced by anchor.
 	 */
 	private UniversalElementRepresentation findObjectRepresentation(InnerElementRepresentationDTO anchor) {
 		List<UniversalElementRepresentation> elements = getUniversalElements();
@@ -96,9 +95,9 @@ public class UserObjectAtBreakpointDataProvider implements SimpleDataProvider {
 	}
 
 	/**
-	 * Возвращает поля конкретного объекта.
+	 * Returns the fields of a specific object.
 	 *
-	 * Связь:
+	 * Relationship:
 	 *
 	 * field.tag.parentId == object.tag.uniqueId
 	 */
@@ -119,9 +118,10 @@ public class UserObjectAtBreakpointDataProvider implements SimpleDataProvider {
 	}
 
 	/**
-	 * Ищет методы класса.
+	 * Finds the methods of a class.
 	 *
-	 * В отличие от полей, методы принадлежат не экземпляру, а class representation.
+	 * Unlike fields, methods belong to the class representation, not to an
+	 * instance.
 	 */
 	private List<InnerElementRepresentationDTO> findClassMethods(UniversalElementRepresentation object) {
 		String classAdditionalInfo = object.getAdditionalInfo();
@@ -129,7 +129,7 @@ public class UserObjectAtBreakpointDataProvider implements SimpleDataProvider {
 			return List.of();
 		}
 		/*
-		 * Сначала находим representation класса.
+		 * First, find the class representation.
 		 */
 		List<UniversalElementRepresentation> classRepresentations = getUniversalElements().stream()
 				.filter(this::isRootClassElement)
@@ -138,7 +138,7 @@ public class UserObjectAtBreakpointDataProvider implements SimpleDataProvider {
 			return List.of();
 		}
 		/*
-		 * Затем собираем методы каждого найденного класса.
+		 * Then, collect the methods of each matching class.
 		 */
 		List<InnerElementRepresentationDTO> result = new ArrayList<>();
 		for (UniversalElementRepresentation classRepresentation : classRepresentations) {
@@ -155,7 +155,7 @@ public class UserObjectAtBreakpointDataProvider implements SimpleDataProvider {
 	}
 
 	/**
-	 * Объединяет поля и методы.
+	 * Merges fields and methods.
 	 */
 	private List<InnerElementRepresentationDTO> mergeEntries(List<InnerElementRepresentationDTO> fields,
 			List<InnerElementRepresentationDTO> methods) {

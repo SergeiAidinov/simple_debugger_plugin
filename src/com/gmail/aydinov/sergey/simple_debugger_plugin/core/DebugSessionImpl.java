@@ -2,15 +2,12 @@ package com.gmail.aydinov.sergey.simple_debugger_plugin.core;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
@@ -51,7 +48,6 @@ import com.sun.jdi.StackFrame;
 import com.sun.jdi.ThreadReference;
 import com.sun.jdi.event.BreakpointEvent;
 import com.sun.jdi.event.Event;
-import com.sun.jdi.event.EventSet;
 import com.sun.jdi.event.VMDeathEvent;
 import com.sun.jdi.event.VMDisconnectEvent;
 
@@ -181,6 +177,7 @@ public class DebugSessionImpl implements DebugSession {
 		}
 	}
 
+	@SuppressWarnings("unchecked")
 	private boolean updateUI(BreakpointEvent breakpointEvent) {
 		PairDTO<Map<Tag, UniversalElementRepresentation>, Map<Tag, AbstractElementRepresentation>> snapShot = TargetApplicationRepresentation
 				.getInstance().getTargetApplicationSnapshot();
@@ -189,8 +186,9 @@ public class DebugSessionImpl implements DebugSession {
 						e -> InnerElementRepresentationDTO.InnerElementRepresentationDTOFactory
 								.fromElement(e.getValue())));
 		Collection<AbstractElementRepresentation> subordinates = snapShot.getSecond().values();
+		@SuppressWarnings("rawtypes")
 		Map<InnerElementRepresentationDTO, List<InnerElementRepresentationDTO>> result = new LinkedHashMap();
-		// Для каждого топ-элемента создаём отдельный список потомков
+		// Create a separate list of descendants for each top-level element.
 		Collection<InnerElementRepresentationDTO> topElementsCopy = new ArrayList<>(dtoMap.values());
 		ThreadReference thread = breakpointEvent.thread();
 		StackFrame frame = null;
@@ -199,7 +197,6 @@ public class DebugSessionImpl implements DebugSession {
 			frame = thread.frame(0);
 			ObjectReference thisObject = frame.thisObject();
 			List<UniversalElementRepresentation> allEntities = new ArrayList<>(snapShot.getFirst().values());
-//			allEntities.addAll(snapShot.getFirst().values().stream()
 			if (thisObject != null) {
 				breakpointInstance = allEntities.stream().filter(e -> Objects.nonNull(e.getObjectReference()))
 						.filter(e -> Objects.equals(e.getObjectReference().uniqueID(), thisObject.uniqueID()))
@@ -240,23 +237,6 @@ public class DebugSessionImpl implements DebugSession {
 		return true;
 	}
 
-//	        InnerElementRepresentationDTO rootDTO,
-//	        Collection<AbstractElementRepresentation> allElements,
-//	        Map<Tag, InnerElementRepresentationDTO> dtoMap
-//
-//	        InnerElementRepresentationDTO parentDTO,
-//	        Collection<AbstractElementRepresentation> allElements,
-//	        Map<Tag, InnerElementRepresentationDTO> dtoMap,
-//	        Set<UUID> visited,
-//	        List<InnerElementRepresentationDTO> result
-//
-//
-//
-//	            // Получаем DTO из мапы или создаём новый
-//
-//
-//	            // Рекурсивно собираем потомков
-//	
 	private void logError(String message, Throwable exception) {
 		StatusManager.getManager().handle(new Status(IStatus.ERROR, "simple_debugger_plugin", message, exception),
 				StatusManager.LOG);

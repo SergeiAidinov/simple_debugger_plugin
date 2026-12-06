@@ -43,7 +43,7 @@ public class ContextTab {
 		viewer = new TableViewer(table);
 		setupColumns();
 		setupLazyContentProvider();
-		setupTooltipManager(); // 🔥 ключевая часть
+		setupTooltipManager(); // Key component
 	}
 	// =========================================================
 	// TooltipManager
@@ -106,7 +106,7 @@ public class ContextTab {
 				TableItem item = findItem(dto);
 				if (item == null)
 					return img;
-				// 👉 tooltip как в первой вкладке
+				// Use the same tooltip approach as in the first tab.
 				if (index == 1) {
 					PairDTO<Image, String> tooltip = UiUtils.getTypeTooltip(dto);
 					if (tooltip != null) {
@@ -170,7 +170,6 @@ public class ContextTab {
 
 	private void addRecursive(List<InnerElementRepresentationDTO> result, InnerElementRepresentationDTO element,
 			int level, Map<InnerElementRepresentationDTO, List<InnerElementRepresentationDTO>> map) {
-		// element.setLevel(level); // 🔥 обязательно
 		result.add(element);
 		List<InnerElementRepresentationDTO> subs = map.get(element);
 		if (subs != null) {

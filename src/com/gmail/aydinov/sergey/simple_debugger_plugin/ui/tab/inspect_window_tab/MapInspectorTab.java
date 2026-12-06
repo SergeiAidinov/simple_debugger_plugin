@@ -201,7 +201,7 @@ public class MapInspectorTab implements InspectorTab {
 						() -> requestMapOrCollectionPage(dto));
 			}
 			default -> {
-				// Для остальных категорий popup не нужен.
+				// No popup is needed for other categories.
 			}
 			}
 		});
@@ -227,7 +227,8 @@ public class MapInspectorTab implements InspectorTab {
 	}
 
 	/**
-	 * Вызывается после получения подробной информации об объекте от backend.
+	 * Called after detailed information about an object is received from the
+	 * backend.
 	 */
 	@Override
 	public void showFieldInfoPopupFromBackend(UserInstanceDetailsDTO userInstanceDetailsDTO) {

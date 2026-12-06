@@ -423,7 +423,7 @@ public class DebugUtils {
 		}
 		int lastDot = fullQualifiedName.lastIndexOf('.');
 		String name = (lastDot >= 0) ? fullQualifiedName.substring(lastDot + 1) : fullQualifiedName;
-		// Для inner / anonymous классов: Outer$Inner → Inner
+		// For inner and anonymous classes: Outer$Inner → Inner
 		int lastDollar = name.lastIndexOf('$');
 		if (lastDollar >= 0 && lastDollar < name.length() - 1) {
 			name = name.substring(lastDollar + 1);
@@ -452,7 +452,7 @@ public class DebugUtils {
 		if ("java.lang.String".equals(typeName)) {
 			return ValueCategory.STRING;
 		}
-		// ---------- Wrapper (строго) ----------
+		// ---------- Wrapper types (strict) ----------
 		switch (typeName) {
 		case "java.lang.Integer":
 		case "java.lang.Long":
@@ -480,7 +480,7 @@ public class DebugUtils {
 		try {
 			if (value == null)
 				return "null";
-			// ---------- Примитивы ----------
+			// ---------- Primitive ----------
 			if (value instanceof PrimitiveValue pv) {
 				return pv.toString();
 			}
@@ -490,8 +490,7 @@ public class DebugUtils {
 			}
 			// ---------- Object ----------
 			if (value instanceof ObjectReference objRef) {
-				return objRef.toString(); // по умолчанию toString() объекта
-				// если нужно можно получать className: objRef.referenceType().name()
+				return objRef.toString(); // Default object representation.
 			}
 			return value.toString();
 		} catch (Exception e) {
@@ -553,7 +552,8 @@ public class DebugUtils {
 	}
 
 	/**
-	 * Проверка, реализует ли объект интерфейс (с учетом суперклассов)
+	 * Checks whether the type implements the specified interface, including
+	 * interfaces inherited from superclasses.
 	 */
 	private static boolean implementsInterface(ReferenceType refType, String interfaceName) {
 		try {
@@ -576,7 +576,7 @@ public class DebugUtils {
 	}
 
 	/**
-	 * Ищет метод в ReferenceType по имени и сигнатуре
+	 * Finds a method in ReferenceType by name and signature.
 	 */
 	private static Method findMethod(ReferenceType refType, String name, String signature) {
 		for (Method m : refType.methodsByName(name, signature)) {
@@ -589,28 +589,28 @@ public class DebugUtils {
 		if (val == null) {
 			return null;
 		}
-		// 1. Если уже ObjectReference — просто вернуть
+		// 1. Return the value directly if it is already an ObjectReference.
 		if (val instanceof ObjectReference objRef) {
 			return objRef;
 		}
-		// 2. Если массив — ArrayReference наследует ObjectReference
+		// 2. ArrayReference extends ObjectReference.
 		if (val instanceof ArrayReference arrayRef) {
 			return arrayRef;
 		}
-		// 3. Если это объект коллекции, упакованный как внутренний wrapper
+		// 3. Handle collection objects wrapped in an internal wrapper.
 		Type type = val.type();
 		if (type instanceof ReferenceType refType) {
 			try {
-				// Попытка привести к ClassType и создать ObjectReference
+				// Attempt to cast to ClassType and create an ObjectReference.
 				if (refType instanceof ClassType classType) {
-					// Берем первый поток виртуальной машины для создания экземпляра
+					// Use the first virtual machine thread to create an instance.
 					VirtualMachine vm = classType.virtualMachine();
 					return classType.newInstance(vm.allThreads().get(0),
 							classType.concreteMethodByName("<init>", "()V"), java.util.Collections.emptyList(),
 							ClassType.INVOKE_SINGLE_THREADED);
 				}
 			} catch (Exception ignored) {
-				// Если не удалось создать, просто возвращаем null
+				// If creation fails, simply return null.
 				return null;
 			}
 		}
@@ -620,15 +620,15 @@ public class DebugUtils {
 	public static int getCollectionSize(ObjectReference instance, BreakpointEvent breakpointEvent) {
 		if (instance == null)
 			return -1;
-		// ===== Если массив =====
+		// ===== Array =====
 		if (instance instanceof ArrayReference arrayRef) {
 			return arrayRef.length();
 		}
 		ReferenceType refType = instance.referenceType();
 		if (!(refType instanceof ClassType classType))
 			return -1;
-		// ===== Попытка получить через поле "size" =====
-		// Для стандартных mutable коллекций
+		// ===== Attempt to get the size through the "size" field =====
+		// For standard mutable collections.
 		Field sizeField = refType.fieldByName("size");
 		if (sizeField != null) {
 			Value sizeValue = instance.getValue(sizeField);
@@ -636,11 +636,11 @@ public class DebugUtils {
 				return intVal.value();
 			}
 		}
-		// ===== Попытка через метод size() =====
+		// ===== Attempt to get the size through the size() method =====
 		Method sizeMethod = classType.concreteMethodByName("size", "()I");
 		if (sizeMethod != null && breakpointEvent.thread() != null) {
 			try {
-				// Оборачиваем вызов для защиты от ошибок JDI
+				// Wrap the call to protect against JDI errors.
 				Value result = instance.invokeMethod(breakpointEvent.thread(), sizeMethod, Collections.emptyList(),
 						ObjectReference.INVOKE_SINGLE_THREADED);
 				if (result instanceof IntegerValue intVal) {
@@ -649,9 +649,9 @@ public class DebugUtils {
 			} catch (Exception e) {
 			}
 		}
-		// ===== Проверка известных immutable коллекций (Java 9+) через внутренние поля
+		// ===== Check known immutable collections (Java 9+) through internal fields
 		// =====
-		List<String> knownFields = Arrays.asList("a", "table", "elements"); // возможные внутренние поля массивов
+		List<String> knownFields = Arrays.asList("a", "table", "elements"); // Possible internal array fields.
 		for (String fieldName : knownFields) {
 			Field field = refType.fieldByName(fieldName);
 			if (field != null) {
@@ -661,7 +661,7 @@ public class DebugUtils {
 				}
 			}
 		}
-		// Если не удалось определить размер
+		// Return -1 if the size could not be determined.
 		return -1;
 	}
 
@@ -672,10 +672,10 @@ public class DebugUtils {
 		String collectionType = N_A;
 		String collectionFirstParameter = N_A;
 		String collectionSecondParameter = null;
-		// Проверяем, что это класс (а не интерфейс)
+		// Check that this is a class, not an interface.
 		ReferenceType refType = instance.referenceType();
 		if (refType instanceof ClassType classType) {
-			// Берём все интерфейсы, которые реализует этот класс (включая унаследованные)
+			// Get all interfaces implemented by this class, including inherited ones.
 			List<InterfaceType> interfaces = classType.allInterfaces();
 			for (InterfaceType iface : interfaces) {
 				if (iface.name().equals("java.util.Map")) {
@@ -753,7 +753,7 @@ public class DebugUtils {
 		}
 		return TripletDTO.empty();
 	}
-	// ---------------------- Вспомогательные методы ----------------------
+	// ---------------------- Helper methods ----------------------
 
 	private static ObjectReference getFirstElementFromIterator(ObjectReference collectionOrIterator,
 			ThreadReference thread) throws Exception {
@@ -763,7 +763,7 @@ public class DebugUtils {
 			iterator = collectionOrIterator;
 			iteratorType = (ClassType) iterator.referenceType();
 		} else {
-			// Получаем iterator() для коллекции
+			// Obtain the iterator() for the collection.
 			Method iteratorMethod = ((ClassType) collectionOrIterator.referenceType()).concreteMethodByName("iterator",
 					"()Ljava/util/Iterator;");
 			iterator = (ObjectReference) collectionOrIterator.invokeMethod(thread, iteratorMethod,
@@ -782,8 +782,8 @@ public class DebugUtils {
 	}
 
 	private static boolean isLocalVariable(ReferenceType refType) {
-		// Если имя пакета начинается с "java." или "jdk." – скорее всего поле, иначе
-		// локальная переменная
+		// If the package name starts with "java." or "jdk.", it is most likely a field;
+		// otherwise, it is a local variable.
 		return !refType.name().startsWith("java.") && !refType.name().startsWith("jdk.");
 	}
 
@@ -856,9 +856,9 @@ public class DebugUtils {
 	}
 
 	/**
-	 * Преобразует ObjectReference в читаемое строковое значение. Для примитивов,
-	 * обёрток и String возвращает значение. Для коллекций и массивов возвращает
-	 * краткое описание.
+	 * Converts an ObjectReference into a readable string value. Returns the value
+	 * for primitives, wrappers, and strings. Returns a brief description for
+	 * collections and arrays.
 	 */
 	public static String getObjectReferenceValueAsString(ObjectReference objRef) {
 		if (objRef == null)
@@ -870,7 +870,7 @@ public class DebugUtils {
 			if ("java.lang.String".equals(typeName) && objRef instanceof StringReference sRef) {
 				return sRef.value();
 			}
-			// Обёртки примитивов
+			// Primitive wrappers
 			if (typeName.startsWith("java.lang.")
 					&& List.of("Integer", "Long", "Short", "Byte", "Double", "Float", "Boolean", "Character")
 							.contains(typeName.substring(10))) {
@@ -880,11 +880,11 @@ public class DebugUtils {
 					return val != null ? val.toString() : "null";
 				}
 			}
-			// Массивы
+			// Arrays
 			if (objRef instanceof ArrayReference arrayRef) {
 				return "Array[" + arrayRef.length() + "]";
 			}
-			// Коллекции
+			// Collections
 			if (implementsInterface(refType, "java.util.Collection")) {
 				return "Collection[size=" + getCollectionSize(objRef) + "]";
 			}
@@ -892,7 +892,7 @@ public class DebugUtils {
 			if (implementsInterface(refType, "java.util.Map")) {
 				return "Map[size=" + getCollectionSize(objRef) + "]";
 			}
-			// Любой другой объект
+			// Any other object
 			return typeName;
 		} catch (Exception e) {
 			return "<error>";
@@ -900,7 +900,7 @@ public class DebugUtils {
 	}
 
 	/**
-	 * Получает размер коллекции или карты через invokeMethod.
+	 * Gets the size of a collection or map using invokeMethod.
 	 */
 	public static int getCollectionSize(ObjectReference objRef) {
 		try {
@@ -952,10 +952,11 @@ public class DebugUtils {
 		if (typeName.equals("java.lang.Short")) {
 			return ((ShortValue) ref.getValue(refType.fieldByName("value"))).value();
 		}
-		// ---------- Примитивные поля (если ObjectReference ссылается на объект с одним
-		// полем value) ----------
-		// можно расширить при необходимости
-		// ---------- Неизвестный объект ----------
+		// ---------- Primitive fields (if ObjectReference refers to an object with a
+		// single
+		// value field) ----------
+		// Can be extended if necessary.
+		// ---------- Unknown object ----------
 		return null;
 	}
 
@@ -976,7 +977,8 @@ public class DebugUtils {
 	}
 
 	/**
-	 * Проверяет, является ли objRef экземпляром класса/интерфейса с именем typeName
+	 * Checks whether objRef is an instance of a class or interface with the
+	 * specified name.
 	 */
 	public static boolean isInstanceOf(ObjectReference objRef, String typeName) {
 		if (objRef == null || typeName == null)
@@ -984,10 +986,10 @@ public class DebugUtils {
 		ReferenceType refType = objRef.referenceType();
 		if (refType == null)
 			return false;
-		// если сам объект нужного типа
+		// Check whether the object itself has the required type.
 		if (refType.name().equals(typeName))
 			return true;
-		// проверяем все интерфейсы класса
+		// Check all interfaces implemented by the class.
 		if (refType instanceof ClassType classType) {
 			for (InterfaceType iface : classType.allInterfaces()) {
 				if (iface.name().equals(typeName)) {
@@ -999,9 +1001,9 @@ public class DebugUtils {
 	}
 
 	/**
-	 * Проходит по объекту Map и возвращает пары ключ-значение.
-	 * 
-	 * @param mapRef ObjectReference на объект Map
+	 * Iterates through a Map and returns its key-value pairs.
+	 *
+	 * @param mapRef ObjectReference referring to a Map object.
 	 */
 	public static List<Map.Entry<Value, Value>> iterateThroughMap(ObjectReference instance,
 			BreakpointEvent breakpointEvent) {
@@ -1016,7 +1018,7 @@ public class DebugUtils {
 			return result;
 		ThreadReference thread = breakpointEvent.thread();
 		try {
-			// получаем keySet()
+			// Get keySet().
 			Method keySetMethod = classType.concreteMethodByName("keySet", "()Ljava/util/Set;");
 			if (keySetMethod == null)
 				return result;
@@ -1039,7 +1041,7 @@ public class DebugUtils {
 			Method nextMethod = iteratorType.concreteMethodByName("next", "()Ljava/lang/Object;");
 			if (hasNextMethod == null || nextMethod == null)
 				return result;
-			// проходим по ключам
+			// Iterate through the keys.
 			while (true) {
 				Value hasNextVal = iterator.invokeMethod(thread, hasNextMethod, Collections.emptyList(),
 						ObjectReference.INVOKE_SINGLE_THREADED);
@@ -1101,11 +1103,11 @@ public class DebugUtils {
 			int start = Math.min(offset, entries.size());
 			int end = Math.min(start + limit, entries.size());
 			// =========================================================
-			// 4. cache entry methods (ВАЖНО — один раз)
+			// 4. Cache entry methods (IMPORTANT — only once)
 			// =========================================================
 			Method getKeyMethod = null;
 			Method getValueMethod = null;
-			// лениво берём из первого элемента
+			// Lazily obtain methods from the first element.
 			for (int i = start; i < end; i++) {
 				ObjectReference entryRef = (ObjectReference) entries.get(i);
 				ClassType entryType = (ClassType) entryRef.referenceType();
@@ -1130,12 +1132,12 @@ public class DebugUtils {
 	}
 
 	/**
-	 * Создаёт DTO для ключа или значения Map.
-	 * 
-	 * @param value     ключ или значение
-	 * @param parent    родительский элемент (Map)
-	 * @param index     индекс пары
-	 * @param roleLabel "key" или "value"
+	 * Creates a DTO for a Map key or value.
+	 *
+	 * @param value     key or value
+	 * @param parent    parent element (Map)
+	 * @param index     pair index
+	 * @param roleLabel "key" or "value"
 	 */
 	public static InnerElementRepresentationDTO createInnerElementDTO(Value value,
 			UniversalElementRepresentation parent, int index) {
@@ -1149,7 +1151,7 @@ public class DebugUtils {
 					.valueCategory(DebugUtils.determineValueCategory(value)).uniqueId(java.util.UUID.randomUUID())
 					.parentUniqueId(parent.getTag().getUniqueId()).level(parent.getLevel() + 1).build();
 		} else {
-			// Примитив
+			// Primitive value.
 			uer = UniversalElementRepresentation.builder().elementName(value.toString()).value(value.toString())
 					.valueCategory(ValueCategory.PRIMITIVE).uniqueId(java.util.UUID.randomUUID())
 					.parentUniqueId(parent.getTag().getUniqueId()).level(parent.getLevel() + 1).build();
@@ -1173,16 +1175,16 @@ public class DebugUtils {
 			if (Objects.equals(element.getTag().getParentId(), parentId)) {
 				UUID childId = element.getTag().getUniqueId();
 				if (visited.contains(childId))
-					continue; // защита от зацикливания
+					continue; // Prevent infinite recursion.
 				visited.add(childId);
-				// Получаем DTO из мапы или создаём новый
+				// Get the DTO from the map or create a new one.
 				InnerElementRepresentationDTO childDTO = dtoMap.get(element.getTag());
 				if (childDTO == null) {
 					childDTO = InnerElementRepresentationDTO.InnerElementRepresentationDTOFactory.fromElement(element);
 					dtoMap.put(element.getTag(), childDTO);
 				}
 				result.add(childDTO);
-				// Рекурсивно собираем потомков
+				// Recursively collect descendants.
 				collectRecursiveDTO(childDTO, allElements, dtoMap, visited, result);
 			}
 		}
@@ -1207,15 +1209,15 @@ public class DebugUtils {
 
 	public static boolean shouldSkipMethod(Method method) {
 		String name = method.name();
-		// конструкторы и статика
+		// Constructors and static initializers.
 		if ("<init>".equals(name) || "<clinit>".equals(name)) {
 			return true;
 		}
-		// lambda методы
+		// Lambda methods.
 		if (name.startsWith("lambda$")) {
 			return true;
 		}
-		// synthetic / bridge
+		// Synthetic and bridge methods.
 		if (method.isSynthetic() || method.isBridge()) {
 			return true;
 		}

@@ -37,7 +37,8 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.ui.utils.UiUtils;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.ui.window.SimpleDebugerWindowsManager;
 
 /**
- * Вкладка инспектора объекта с полным набором иконок в Value-колонке.
+ * Displays the object inspector tab with the full set of icons in the Value
+ * column.
  */
 public class UserObjectStructureTab implements InspectorTab {
 	private final Composite root;
@@ -144,26 +145,26 @@ public class UserObjectStructureTab implements InspectorTab {
 	}
 
 	// =========================================================
-	// Icons (полный набор как в главной вкладке)
+	// Icons (full set, matching the main tab)
 	// =========================================================
 	private Image getIcon(InnerElementRepresentationDTO dto) {
 		if (dto == null)
 			return null;
 		ValueCategory category = dto.getValueCategory();
-		// 1. Коллекции и мапы
+		// 1. Collections and maps
 		if (category == ValueCategory.COLLECTION || category == ValueCategory.MAP) {
 			return SimpleDebugerWindowsManager.instance().icons.get("lens").getFirst();
 		}
-		// 2. Пользовательские объекты (inspect)
+		/// 2. User-defined objects (inspect)
 		if (category == ValueCategory.USER_OBJECT && dto.getValue() != null
 				&& !UiUtils.isStandartJavaType(dto.getTypeOrReturnType())) {
 			return SimpleDebugerWindowsManager.instance().icons.get("inspectIcon").getFirst();
 		}
-		// 3. Методы
+		// 3. Methods
 		if (dto.getElementType() == UniversalElementType.METHOD) {
 			return SimpleDebugerWindowsManager.instance().icons.get("method").getFirst();
 		}
-		// 4. Поля
+		// 4. Fields
 		if (dto.getElementType() == UniversalElementType.FIELD) {
 			if (dto.isStatic()) {
 				return SimpleDebugerWindowsManager.instance().icons.get("static_field").getFirst();

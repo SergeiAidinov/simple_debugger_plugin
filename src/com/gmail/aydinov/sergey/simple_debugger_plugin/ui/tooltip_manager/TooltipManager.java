@@ -56,8 +56,7 @@ public class TooltipManager {
 	}
 
 	/**
-	 * Устанавливает функцию, которая возвращает текст тултипа для конкретного
-	 * TableItem.
+	 * Sets the function that returns tooltip text for a specific TableItem.
 	 */
 	public void setTooltipProvider(Function<TableItem, String> tooltipProvider) {
 		this.tooltipProvider = tooltipProvider;
@@ -79,8 +78,8 @@ public class TooltipManager {
 	}
 
 	/**
-	 * Получение индекса колонки по координате X (аналог getColumnIndexAtPoint из
-	 * твоего класса)
+	 * Gets the column index at the specified X coordinate (similar to
+	 * getColumnIndexAtPoint in the calling class).
 	 */
 	public static int getColumnIndexAtPoint(Table table, int x) {
 		int offset = 0;
@@ -174,7 +173,6 @@ public class TooltipManager {
 				dto.getTag(), dto.getElementName(), dto.getAdditionalInfo(), dto.getElementType(), dto.getValue(),
 				dto.isStatic(), dto.getValueCategory(), dto.getTypeOrReturnType(), dto.getLevel(), dto.getObjectId(), 0,
 				20);
-//			uiEventCollector
 		showPopup(dto, location, d -> buildCollectionText((InnerElementRepresentationDTO) d), () -> {
 			switch (dto.getValueCategory()) {
 			case COLLECTION -> uiEventCollector.collectUiEvent(
@@ -195,11 +193,11 @@ public class TooltipManager {
 			closePopup();
 			Shell popup = new Shell(root.getShell(), SWT.ON_TOP | SWT.TOOL | SWT.NO_FOCUS);
 			popup.setLayout(new GridLayout(1, false));
-// 👉 курсор только если кликабельный
+			// Show a hand cursor only when the popup is clickable.
 			if (onClick != null) {
 				popup.setCursor(display.getSystemCursor(SWT.CURSOR_HAND));
 			}
-// UI
+			// UI
 			ScrolledComposite scrolled = new ScrolledComposite(popup, SWT.V_SCROLL | SWT.H_SCROLL);
 			scrolled.setLayoutData(new GridData(400, 200));
 			Composite content = new Composite(scrolled, SWT.NONE);
@@ -214,7 +212,7 @@ public class TooltipManager {
 			scrolled.setExpandHorizontal(true);
 			scrolled.setExpandVertical(true);
 			scrolled.setMinSize(content.computeSize(SWT.DEFAULT, SWT.DEFAULT));
-// 👉 обработчик только если есть действие
+			// 👉 Add the click handler only when an action is available.
 			if (onClick != null) {
 				Listener clickHandler = e -> {
 					onClick.run();
