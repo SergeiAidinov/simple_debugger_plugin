@@ -305,6 +305,7 @@ public class MapInspectorTab implements InspectorTab {
 		return root;
 	}
 
+	@SuppressWarnings("unchecked")
 	@Override
 	public void showPage(AbstractInspectionDTO dto) {
 		if (!(dto instanceof MapPageDTO mapPageDTO))

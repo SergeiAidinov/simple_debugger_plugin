@@ -75,7 +75,6 @@ public class InspectionSeance {
 			inspectionProcedure();
 		}
 
-		@SuppressWarnings("unchecked")
 		private boolean inspectionProcedure() {
 			debugEventCollector
 					.collectDebugEvent(new DebugEvent<Boolean>(SimpleDebuggerEventType.SET_RESUME_BUTTON_STATE, false));

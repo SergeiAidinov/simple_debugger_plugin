@@ -28,6 +28,7 @@ public class SimpleDataProviderHolderImpl implements DataProviderHolder {
 	@Override
 	public void handleEvent(AbstractSimpleDebuggerEvent abstractSimpleDebuggerEvent) {
 		AbstractUIEvent event = (AbstractUIEvent) abstractSimpleDebuggerEvent;
+		@SuppressWarnings("unchecked")
 		UIEvent<InnerElementRepresentationDTO> uiEvent = (UIEvent<InnerElementRepresentationDTO>) event;
 		simpleDataProvider.handleElementRequest(uiEvent.getPayload());
 	}

@@ -29,7 +29,7 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.inspection.Map
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.inspection.UserObjectPageDTO;
 
 /**
- * Types of events emitted by the simple debugger.
+ * Types of events exchanged between the debugger and the user interface.
  *
  * Author: Sergei Aidinov Email: sergey.aydinov@gmail.com
  */
@@ -39,47 +39,81 @@ public final class SimpleDebuggerEventTypes {
 	}
 
 	/**
-	 * Enum of all event types.
+	 * Defines all event types exchanged between the debugger and the user
+	 * interface.
 	 */
 	public enum SimpleDebuggerEventType {
-		// ============= DEBUG EVENTS =============
-		/** Event triggered when the debugger stops at a breakpoint */
+		// ============= DEBUGGER EVENTS =============
+		/** The target application stopped at a breakpoint. */
 		STOPPED_AT_BREAKPOINT(DebugWindowDataDTO.class, null),
-		/** Event triggered to refresh the debugger console */
-		REFRESH_CONSOLE(String.class, null), SET_RESUME_BUTTON_STATE(Boolean.class, new IgnoreEverntHandler()),
-		/** Event triggered when a method is invoked in the target application */
-		METHOD_INVOKE(String.class, null), DISPLAY_ADDITIONAL_INFO(UserInstanceDetailsDTO.class, null),
+		/** A method was invoked in the target application. */
+		METHOD_INVOKE(String.class, null),
+		// ============= DEBUG WINDOW EVENTS =============
+		/** Refreshes the debugger console. */
+		REFRESH_CONSOLE(String.class, null),
+		/** Updates the state of the resume button. */
+		SET_RESUME_BUTTON_STATE(Boolean.class, new IgnoreEverntHandler()),
+		/** Opens or closes the inspection window. */
 		DISPLAY_INSPECTION_WINDOW(Boolean.class, null),
-		// ============= USER INTERFACE DEBUG WINDOW EVENTS =============
+		/** The user requested resuming the target application. */
 		USER_PRESSED_RESUME_BUTTON(Void.class, new EmptyHandler()),
+		/** The user changed a field value. */
 		USER_CHANGED_FIELD(UserChangedFieldEventDTO.class, new UserChangedFieldHandler()),
+		/** The user changed a variable value. */
 		USER_CHANGED_VARIABLE(UserChangedVariableEventDTO.class, new UserChangedVariableHandler()),
+		/** The user closed the debug window. */
 		USER_CLOSED_DEBUG_WINDOW(Void.class, new UserClosedDebugWindowHandler()),
+		/**
+		 * The user requested additional information about an object in the debug
+		 * session.
+		 */
 		USER_REQUESTED_ADDITIONAL_INFO_ABOUT_OBJECT_IN_DEBUG_SESSION(InnerElementRepresentationDTO.class,
 				new UserRerquestedAdditionalInfoAboutObjectHandler()),
-		USER_REQUESTED_ADDITIONAL_INFO_ABOUT_OBJECT_IN_INSPECTION_SEANCE(InnerElementRepresentationDTO.class,
-				new UserRequestedAdditionalInfoAboutObjectInInspectionSeanceHandler()),
+		/** The user requested additional information about a collection. */
 		USER_REQUESTED_ADDITIONAL_INFO_ABOUT_COLLECTION(InnerElementRepresentationDTO.class,
 				new UserRequestedAdditionalInfoAboutCollectionHandler()),
-		// ============= USER INTERFACE INSPECTION WINDOW EVENTS =============
-		SHOW_ANCHOR_ELEMENT(TopLevelElementRepresentationDTO.class, null),
-		// null),
+		// ============= INSPECTION WINDOW USER EVENTS =============
+		/** The user closed the current inspection session. */
 		USER_CLOSED_INSPECTION_SEANCE(null, new IgnoreEverntHandler()),
+		/** Updates the state of the collection inspection window. */
 		SET_COLLECTION_INSPECT_WINDOW_STATE(Boolean.class, null),
+		/** The user requested a page of an inspected collection. */
 		USER_REQUESTED_COLLECTION_PAGE(PairDTO.class, new UserRequestedCollectionPageHandler()),
-		DISPLAY_PAGE_OF_INSPECTABLE_ITERABLE(ArrayPageDTO.class, null), SHOW_LOADING_POPUP(PairDTO.class, null),
-		// === MAP ===
-//
+		/** The user requested a page of an inspected map. */
 		USER_REQUESTED_MAP_PAGE(PairDTO.class, new UserRequestedMapPageHandler()),
-		DISPLAY_PAGE_OF_INSPECTABLE_MAP(MapPageDTO.class, null),
-		DISPLAY_PAGE_OF_INSPECTABLE_USER_OBJECT(UserObjectPageDTO.class, null),
+		/**
+		 * The user requested additional information about an object in an inspection
+		 * session.
+		 */
+		USER_REQUESTED_ADDITIONAL_INFO_ABOUT_OBJECT_IN_INSPECTION_SEANCE(InnerElementRepresentationDTO.class,
+				new UserRequestedAdditionalInfoAboutObjectInInspectionSeanceHandler()),
+		/** The user started inspecting an object at a breakpoint. */
 		USER_EXAMINES_USER_OBJECT_AT_BREAKPOINT(InnerElementRepresentationDTO.class, new UserObjectExamHandler()),
+		/** The user started inspecting an object in a debug session. */
 		USER_INSPECTS_USER_OBJECT_IN_DEBUG_SESSION(InnerElementRepresentationDTO.class,
 				new UserObjectInspectionSeanceHandler()),
+		/** The user started inspecting an object in an inspection session. */
 		USER_INSPECTS_USER_OBJECT_IN_INSPECTION_SEANCE(InnerElementRepresentationDTO.class,
 				new UserObjectInspectionSeanceHandler()),
+		/** The user selected a breadcrumb in the inspection window. */
 		USER_CLICKED_BREADCRUMB(PairDTO.class, new UserClickedBreadcrumbHandler()),
-		USER_CANCELLED_LOADING(Long.class, new UserCancelledLoading()), CLOSE_LOADING_POPUP(null, null),;
+		/** The user cancelled a loading operation. */
+		USER_CANCELLED_LOADING(Long.class, new UserCancelledLoading()),
+		// ============= INSPECTION WINDOW DISPLAY EVENTS =============
+		/** Displays the anchor element in the inspection window. */
+		SHOW_ANCHOR_ELEMENT(TopLevelElementRepresentationDTO.class, null),
+		/** Displays additional information about an object in an inspection session. */
+		DISPLAY_ADDITIONAL_INFO_ABOUT_OBJECT_IN_INSPECTION_SEANCE(UserInstanceDetailsDTO.class, null),
+		/** Displays a page of an inspected iterable. */
+		DISPLAY_PAGE_OF_INSPECTABLE_ITERABLE(ArrayPageDTO.class, null),
+		/** Displays a page of an inspected map. */
+		DISPLAY_PAGE_OF_INSPECTABLE_MAP(MapPageDTO.class, null),
+		/** Displays a page of an inspected user object. */
+		DISPLAY_PAGE_OF_INSPECTABLE_USER_OBJECT(UserObjectPageDTO.class, null),
+		/** Displays the loading popup. */
+		SHOW_LOADING_POPUP(PairDTO.class, null),
+		/** Closes the loading popup. */
+		CLOSE_LOADING_POPUP(null, null);
 
 		private final Class<?> payloadType;
 		private final UIEventHandler uiEventHandler;
@@ -97,13 +131,13 @@ public final class SimpleDebuggerEventTypes {
 			return uiEventHandler;
 		}
 	}
-	// --- Groups of event types ---
+	// --- Event groups used for event routing ---
 
 	private static final EnumSet<SimpleDebuggerEventType> INSPECTION_EVENTS = EnumSet.of(
-			// Workaround
 			SimpleDebuggerEventType.SET_COLLECTION_INSPECT_WINDOW_STATE,
 			SimpleDebuggerEventType.USER_REQUESTED_COLLECTION_PAGE, SimpleDebuggerEventType.USER_REQUESTED_MAP_PAGE,
-			SimpleDebuggerEventType.USER_CLOSED_INSPECTION_SEANCE, SimpleDebuggerEventType.DISPLAY_ADDITIONAL_INFO,
+			SimpleDebuggerEventType.USER_CLOSED_INSPECTION_SEANCE,
+			SimpleDebuggerEventType.DISPLAY_ADDITIONAL_INFO_ABOUT_OBJECT_IN_INSPECTION_SEANCE,
 			SimpleDebuggerEventType.DISPLAY_PAGE_OF_INSPECTABLE_ITERABLE,
 			SimpleDebuggerEventType.DISPLAY_PAGE_OF_INSPECTABLE_MAP,
 			SimpleDebuggerEventType.USER_REQUESTED_ADDITIONAL_INFO_ABOUT_OBJECT_IN_INSPECTION_SEANCE,

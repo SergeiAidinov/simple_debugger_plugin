@@ -16,11 +16,9 @@ public class LoadingWindow {
 	private final Label messageLabel;
 	private final Button cancelButton;
 	private final UiEventCollector uiEventCollector = SimpleDebuggerEventCollector.instance();
-	private final long dataProviderHolderId;
 
 	public LoadingWindow(long dataProviderHolderId) {
 		this.display = Display.getDefault();
-		this.dataProviderHolderId = dataProviderHolderId;
 		// A full-fledged window with a frame, just like in Eclipse
 		shell = new Shell(display.getActiveShell(), SWT.SHELL_TRIM);
 		shell.setText("Loading");

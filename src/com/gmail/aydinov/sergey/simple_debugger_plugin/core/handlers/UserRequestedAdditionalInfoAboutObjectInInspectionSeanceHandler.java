@@ -29,6 +29,7 @@ public class UserRequestedAdditionalInfoAboutObjectInInspectionSeanceHandler imp
 	@Override
 	public boolean handle(HandlerContext context, AbstractUIEvent event) {
 		InspectionHandlerContext inspectionContext = (InspectionHandlerContext) context;
+		@SuppressWarnings("unchecked")
 		UIEvent<InnerElementRepresentationDTO> uiEvent = (UIEvent<InnerElementRepresentationDTO>) event;
 		InnerElementRepresentationDTO anchorElement = uiEvent.getPayload();
 		Long objectId = anchorElement.getObjectId();
@@ -44,8 +45,8 @@ public class UserRequestedAdditionalInfoAboutObjectInInspectionSeanceHandler imp
 				return false;
 			}
 			UserInstanceDetailsDTO details = compileAdditionalInfo(anchorElement, objectReference);
-			debugEventCollector
-					.collectDebugEvent(new DebugEvent<>(SimpleDebuggerEventType.DISPLAY_ADDITIONAL_INFO, details));
+			debugEventCollector.collectDebugEvent(new DebugEvent<>(
+					SimpleDebuggerEventType.DISPLAY_ADDITIONAL_INFO_ABOUT_OBJECT_IN_INSPECTION_SEANCE, details));
 		} finally {
 			DataProvider.jdiAccessLock.unlock();
 		}

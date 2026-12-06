@@ -15,7 +15,6 @@ import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.List;
 import org.eclipse.swt.widgets.Shell;
 
-import com.gmail.aydinov.sergey.simple_debugger_plugin.core.inspection.NavigationHistoryStep;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.holder.CurrentlyInspectedObjectIdHolder;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.PairDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.BreadCrumbDTO;
@@ -59,7 +58,6 @@ public class UniversalInspectorWindow implements CurrentlyInspectedObjectIdHolde
 
 	private static InspectionTabs currentTab = InspectionTabs.NONE;
 	private AtomicLong currentlyInspectedObjectId = new AtomicLong();
-	private final CurrentlyInspectedObjectIdHolder currentlyInspectedObjectIdHolder;
 
 	private UniversalInspectorWindow() {
 		Display display = Display.getDefault();
@@ -95,7 +93,6 @@ public class UniversalInspectorWindow implements CurrentlyInspectedObjectIdHolde
 			close();
 		});
 		shell.open();
-		currentlyInspectedObjectIdHolder = this;
 	}
 
 	public static UniversalInspectorWindow getInstance() {
@@ -221,7 +218,7 @@ public class UniversalInspectorWindow implements CurrentlyInspectedObjectIdHolde
 			showBreadcrumbs(e.getPayload().getBreadcrumbs());
 			showUserObjectTab(e.getPayload());
 		}
-		case DISPLAY_ADDITIONAL_INFO -> {
+		case DISPLAY_ADDITIONAL_INFO_ABOUT_OBJECT_IN_INSPECTION_SEANCE -> {
 			DebugEvent<UserInstanceDetailsDTO> e = (DebugEvent<UserInstanceDetailsDTO>) event;
 			if (currentTab == InspectionTabs.COLLECTION) {
 				iterableInspectorTab.showFieldInfoPopupFromBackend(e.getPayload());
@@ -243,16 +240,6 @@ public class UniversalInspectorWindow implements CurrentlyInspectedObjectIdHolde
 		default -> {
 		}
 		}
-	}
-
-	private InspectorTab getLinkToCurrentTab() {
-		return switch (currentTab) {
-		case MAP -> mapInspectorTab;
-		case COLLECTION -> iterableInspectorTab;
-		case USER_OBJECT -> userObjectTab;
-		case NONE -> throw new IllegalArgumentException("Tab not created yet");
-		default -> throw new IllegalArgumentException("Unexpected value: " + currentTab);
-		};
 	}
 	// =========================================================
 	// Window management
@@ -281,7 +268,6 @@ public class UniversalInspectorWindow implements CurrentlyInspectedObjectIdHolde
 			return;
 		Display.getDefault().asyncExec(() -> {
 			navigationList.removeAll(); // Clear previous items
-			int index = 0;
 		});
 	}
 
