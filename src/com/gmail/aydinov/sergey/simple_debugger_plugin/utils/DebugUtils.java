@@ -6,7 +6,6 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -14,21 +13,18 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.MethodCallInStackDTO;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.PairDTO;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.TargetApplicationMethodParameterDTO;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.TripletDTO;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.UserInvokedMethodEventDTO;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.DebugWindowDataDTO;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.InnerElementRepresentationDTO;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.logging.SimpleDebuggerLogger;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.AbstractElementRepresentation;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.UniversalElementRepresentation;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.AbstractElementRepresentation.Tag;
+import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.UniversalElementRepresentation;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.UniversalElementRepresentation.CurrentRole;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.UniversalElementRepresentation.UniversalElementType;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.UniversalElementRepresentation.ValueCategory;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.data_model.TargetApplicationRepresentation;
+import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.MethodCallInStackDTO;
+import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.TargetApplicationMethodParameterDTO;
+import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.TripletDTO;
+import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.UserInvokedMethodEventDTO;
+import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.InnerElementRepresentationDTO;
+import com.gmail.aydinov.sergey.simple_debugger_plugin.logging.SimpleDebuggerLogger;
 import com.sun.jdi.AbsentInformationException;
 import com.sun.jdi.ArrayReference;
 import com.sun.jdi.BooleanValue;
@@ -353,7 +349,7 @@ public class DebugUtils {
 	}
 
 	public static Map<Field, Value> compileFields(StackFrame frame) {
-		Map<Field, Value> fields = Collections.EMPTY_MAP;
+		Map<Field, Value> fields = Collections.emptyMap();
 		try {
 			if (Objects.nonNull(frame.thisObject())) {
 				fields = frame.thisObject().getValues(frame.thisObject().referenceType().fields());
@@ -403,7 +399,7 @@ public class DebugUtils {
 			return UniversalElementRepresentation.UniversalElementType.CLASS;
 		}
 		// ---------- Fields ----------
-		if (jdiElement instanceof com.sun.jdi.Field field) {
+		if (jdiElement instanceof com.sun.jdi.Field) {
 			return UniversalElementRepresentation.UniversalElementType.FIELD;
 		}
 		// ---------- Methods ----------
@@ -575,16 +571,6 @@ public class DebugUtils {
 		return false;
 	}
 
-	/**
-	 * Finds a method in ReferenceType by name and signature.
-	 */
-	private static Method findMethod(ReferenceType refType, String name, String signature) {
-		for (Method m : refType.methodsByName(name, signature)) {
-			return m;
-		}
-		return null;
-	}
-
 	public static ObjectReference wrapValueAsObjectReference(Value val) {
 		if (val == null) {
 			return null;
@@ -754,44 +740,6 @@ public class DebugUtils {
 		return TripletDTO.empty();
 	}
 	// ---------------------- Helper methods ----------------------
-
-	private static ObjectReference getFirstElementFromIterator(ObjectReference collectionOrIterator,
-			ThreadReference thread) throws Exception {
-		ClassType iteratorType;
-		ObjectReference iterator;
-		if (collectionOrIterator.referenceType().name().equals("java.util.Iterator")) {
-			iterator = collectionOrIterator;
-			iteratorType = (ClassType) iterator.referenceType();
-		} else {
-			// Obtain the iterator() for the collection.
-			Method iteratorMethod = ((ClassType) collectionOrIterator.referenceType()).concreteMethodByName("iterator",
-					"()Ljava/util/Iterator;");
-			iterator = (ObjectReference) collectionOrIterator.invokeMethod(thread, iteratorMethod,
-					Collections.emptyList(), ObjectReference.INVOKE_SINGLE_THREADED);
-			iteratorType = (ClassType) iterator.referenceType();
-		}
-		Method hasNext = iteratorType.concreteMethodByName("hasNext", "()Z");
-		Value hasNextVal = iterator.invokeMethod(thread, hasNext, Collections.emptyList(),
-				ObjectReference.INVOKE_SINGLE_THREADED);
-		if (hasNextVal instanceof BooleanValue bool && bool.value()) {
-			Method next = iteratorType.concreteMethodByName("next", "()Ljava/lang/Object;");
-			return (ObjectReference) iterator.invokeMethod(thread, next, Collections.emptyList(),
-					ObjectReference.INVOKE_SINGLE_THREADED);
-		}
-		return null;
-	}
-
-	private static boolean isLocalVariable(ReferenceType refType) {
-		// If the package name starts with "java." or "jdk.", it is most likely a field;
-		// otherwise, it is a local variable.
-		return !refType.name().startsWith("java.") && !refType.name().startsWith("jdk.");
-	}
-
-	private static Value invokeMethod(ObjectReference obj, String methodName, ThreadReference thread) throws Exception {
-		ClassType type = (ClassType) obj.referenceType();
-		Method method = type.concreteMethodByName(methodName, "()Ljava/lang/Object;");
-		return obj.invokeMethod(thread, method, Collections.emptyList(), ObjectReference.INVOKE_SINGLE_THREADED);
-	}
 
 	public static List<Value> iterateThroughCollection(ObjectReference instance, BreakpointEvent breakpointEvent) {
 		List<Value> result = new ArrayList<>();

@@ -2,7 +2,6 @@ package com.gmail.aydinov.sergey.simple_debugger_plugin.event.debug_event;
 
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.AbstractSimpleDebuggerEvent;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.SimpleDebuggerEventTypes;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.event.SimpleDebuggerEventTypes.SimpleDebuggerEventType;
 
 /**
  * Base class for all events emitted by the simple debugger.

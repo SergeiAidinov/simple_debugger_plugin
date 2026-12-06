@@ -1,9 +1,6 @@
 package com.gmail.aydinov.sergey.simple_debugger_plugin.ui.tooltip_manager;
 
-import java.util.ArrayList;
 import java.util.Comparator;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.MapEntryDTO;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -18,28 +15,23 @@ import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.widgets.Listener;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableItem;
-import org.eclipse.swt.widgets.Listener;
 
-import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.UniversalElementRepresentation;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.UniversalElementRepresentation.UniversalElementType;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.UniversalElementRepresentation.ValueCategory;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.DebuggerContext;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.PairDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.InnerElementRepresentationDTO;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.InnerPageableElementRepresentationDTO;
+import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.MapEntryDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.details.UserElementDetailDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.details.UserInstanceDetailsDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.SimpleDebuggerEventTypes.SimpleDebuggerEventType;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.event.collectors.DebugEventCollector;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.collectors.SimpleDebuggerEventCollector;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.collectors.UiEventCollector;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.event.debug_event.DebugEvent;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.ui_event.UIEvent;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.ui.utils.UiUtils;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.ui.window.SimpleDebugerWindowsManager;
 
 public class TooltipManager {
 	private final Table table;
@@ -47,8 +39,6 @@ public class TooltipManager {
 	private Function<TableItem, String> tooltipProvider;
 	private Shell currentPopup;
 	private final UiEventCollector uiEventCollector = SimpleDebuggerEventCollector.instance();
-	private final DebugEventCollector debugEventCollector = SimpleDebuggerEventCollector.instance();
-
 	public TooltipManager(Table table, Composite root) {
 		this.table = table;
 		this.root = root;
@@ -117,8 +107,6 @@ public class TooltipManager {
 		Display display = root.getDisplay();
 		Point cursor = display.getCursorLocation();
 		Rectangle popupBounds = currentPopup.getBounds();
-		Point rootLocation = root.toDisplay(0, 0);
-		Rectangle rootBounds = new Rectangle(rootLocation.x, rootLocation.y, root.getSize().x, root.getSize().y);
 		boolean cursorInsidePopup = popupBounds.contains(cursor);
 		Point tableLocation = table.toDisplay(0, 0);
 		Rectangle tableBounds = new Rectangle(tableLocation.x, tableLocation.y, table.getSize().x, table.getSize().y);
@@ -169,10 +157,6 @@ public class TooltipManager {
 	}
 
 	public void showTooltipForCollection(InnerElementRepresentationDTO dto, Point location) {
-		InnerPageableElementRepresentationDTO innerPageableElementRepresentationDTO = new InnerPageableElementRepresentationDTO(
-				dto.getTag(), dto.getElementName(), dto.getAdditionalInfo(), dto.getElementType(), dto.getValue(),
-				dto.isStatic(), dto.getValueCategory(), dto.getTypeOrReturnType(), dto.getLevel(), dto.getObjectId(), 0,
-				20);
 		showPopup(dto, location, d -> buildCollectionText((InnerElementRepresentationDTO) d), () -> {
 			switch (dto.getValueCategory()) {
 			case COLLECTION -> uiEventCollector.collectUiEvent(

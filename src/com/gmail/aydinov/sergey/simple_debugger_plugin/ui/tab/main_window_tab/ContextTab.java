@@ -24,7 +24,6 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.DebugWindowDat
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.InnerElementRepresentationDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.ui.tooltip_manager.TooltipManager;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.ui.utils.UiUtils;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.ui.window.SimpleDebugerWindowsManager;
 
 public class ContextTab {
 	private final Composite root;
@@ -128,6 +127,7 @@ public class ContextTab {
 			public void dispose() {
 			}
 
+			@SuppressWarnings("unchecked")
 			@Override
 			public void inputChanged(org.eclipse.jface.viewers.Viewer viewer, Object oldInput, Object newInput) {
 				if (newInput instanceof List<?> list) {

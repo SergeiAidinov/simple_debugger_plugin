@@ -79,7 +79,9 @@ import com.sun.jdi.request.EventRequestManager;
  * @see TargetApplicationRepresentation
  */
 public class SimpleDebuggerWorkFlow {
+	@SuppressWarnings("unused")
 	private final IBreakpointManager breakpointManager; // do NOT remove
+	@SuppressWarnings("unused")
 	private final BreakpointSubscriberRegistrar breakpointListener; // do NOT remove
 
 	private SimpleDebuggerWorkFlow(IBreakpointManager breakpointManager,

@@ -5,7 +5,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map.Entry;
 import java.util.Objects;
-import java.util.UUID;
 import java.util.function.Function;
 
 import org.eclipse.jface.viewers.ArrayContentProvider;
@@ -27,8 +26,6 @@ import org.eclipse.swt.widgets.TableItem;
 
 import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.UniversalElementRepresentation.UniversalElementType;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.UniversalElementRepresentation.ValueCategory;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.core.DebuggerContext;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.core.DebuggerContext.SimpleDebuggerStatus;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.PairDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.UserChangedFieldEventDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.UserChangedVariableEventDTO;
@@ -36,7 +33,6 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.DebugWindowDat
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.InnerElementRepresentationDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.details.UserInstanceDetailsDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.SimpleDebuggerEventTypes.SimpleDebuggerEventType;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.event.collectors.DebugEventCollector;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.collectors.SimpleDebuggerEventCollector;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.collectors.UiEventCollector;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.ui_event.UIEvent;
@@ -57,7 +53,6 @@ public class ClassMembersAtBreakpointTab {
 	private static final String SPACE = "     ";
 	private static final String BRANCH = "├── ";
 	private static final String LAST = "└── ";
-	private UUID currentElementId;
 	private TooltipManager tooltipManager;
 
 	public ClassMembersAtBreakpointTab(Composite parent) {
@@ -178,8 +173,6 @@ public class ClassMembersAtBreakpointTab {
 	// =========================================================
 
 	private void setupColumns() {
-		// 0: Name
-		char arrow = '⮡';
 		createColumn(0, "Name", 250, e -> {
 			InnerElementRepresentationDTO dto = (InnerElementRepresentationDTO) e;
 			List<?> input = (List<?>) viewer.getInput();
