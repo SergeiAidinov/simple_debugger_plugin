@@ -20,6 +20,7 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.core.inspection.Inspectio
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.provider.DataProvider;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.provider.TerminableDataProvider;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.PairDTO;
+import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.TripletDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.BreadCrumbDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.InnerElementRepresentationDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.MapEntryDTO;
@@ -64,8 +65,8 @@ public final class MapDataProvider implements TerminableDataProvider {
 	private final AtomicBoolean currentRequestActive = new AtomicBoolean(true);
 	private long dataProviderHolderId;
 
-	public MapDataProvider(UniversalElementRepresentation mapRepresentation,
-			InspectionHandlerContext inspectionHandlerContext) {
+	public MapDataProvider(long id, UniversalElementRepresentation mapRepresentation, InspectionHandlerContext inspectionHandlerContext) {
+		dataProviderHolderId = id;
 		this.mapRepresentation = mapRepresentation;
 		this.inspectionHandlerContext = inspectionHandlerContext;
 	}
@@ -76,6 +77,12 @@ public final class MapDataProvider implements TerminableDataProvider {
 
 	@Override
 	public void handlePageRequest(Integer pageNumber) {
+		System.out.println(
+		        "MapDataProvider: page request. Holder ID: " + dataProviderHolderId
+		                + ", requested page: " + pageNumber
+		                + ", loaded elements: " + mapElements.size()
+		                + ", next index: " + order.get()
+		                + ", all elements loaded: " + allElementsLoaded.get());
 		if (Objects.isNull(pageNumber))
 			this.pageNumber = 0;
 		else
@@ -100,7 +107,10 @@ public final class MapDataProvider implements TerminableDataProvider {
 		} finally {
 			DataProvider.jdiAccessLock.unlock();
 		}
+		
 		NavigableMap<Integer, Entry<Value, Value>> selectedItems = waitForPageLoading();
+		if (!currentRequestActive.get())
+		    return;
 		MapPageDTO<InnerElementRepresentationDTO, InnerElementRepresentationDTO> page = createPageOfMap(
 				mapRepresentation, selectedItems);
 		List<PairDTO<Integer, BreadCrumbDTO>> breadCrumbs = inspectionHandlerContext.getInspectionSeanceCache()
@@ -113,6 +123,9 @@ public final class MapDataProvider implements TerminableDataProvider {
 	}
 
 	private void iterateThroughMap() {
+		System.out.println(
+		        "MapDataProvider: iteration started. Holder ID: " + dataProviderHolderId
+		                + ", next index: " + order.get());
 		if (allElementsLoaded.get())
 			return;
 		new Thread(() -> {
@@ -140,6 +153,8 @@ public final class MapDataProvider implements TerminableDataProvider {
 									.put(valueObjectReference.uniqueID(), valueObjectReference);
 						final int index = order.getAndIncrement();
 						mapElements.put(index, new AbstractMap.SimpleEntry<>(key, value));
+						if (index % 1000 == 0)
+						    System.out.println("MapDataProvider: loaded element index: " + index);
 					} catch (Exception e) {
 						break;
 					} finally {
@@ -154,6 +169,11 @@ public final class MapDataProvider implements TerminableDataProvider {
 				}
 			} finally {
 				readingInProgress.set(false);
+				System.out.println(
+			            "MapDataProvider: loading thread terminated. Holder ID: " + dataProviderHolderId
+			                    + ", loaded elements: " + mapElements.size()
+			                    + ", all elements loaded: " + allElementsLoaded.get()
+			    );
 			}
 		}).start();
 	}
@@ -274,10 +294,12 @@ public final class MapDataProvider implements TerminableDataProvider {
 			}
 			if (((mapElements.size() / DebugUtils.PAGE_SIZE) > lastSentPageNumber)
 					&& ((mapElements.size() / DebugUtils.PAGE_SIZE) < pageNumber)) {
-				debugEventCollector.collectDebugEvent(new DebugEvent<>(SimpleDebuggerEventType.SHOW_LOADING_POPUP,
-						// TODO: Replace this workaround with a proper solution
-						PairDTO.of("Loading page: " + (mapElements.size() / DebugUtils.PAGE_SIZE),
-								Long.valueOf(mapElements.size() / DebugUtils.PAGE_SIZE))));
+				debugEventCollector.collectDebugEvent(new DebugEvent<>(
+				        SimpleDebuggerEventType.SHOW_LOADING_POPUP,
+				        TripletDTO.of(
+				                "Loading page: " + (mapElements.size() / DebugUtils.PAGE_SIZE),
+				                mapElements.size() / DebugUtils.PAGE_SIZE,
+				                dataProviderHolderId)));
 				lastSentPageNumber = mapElements.size() / DebugUtils.PAGE_SIZE;
 			}
 		}
@@ -339,9 +361,11 @@ public final class MapDataProvider implements TerminableDataProvider {
 
 	@Override
 	public void terminateCurrentRequest() {
+		 System.out.println(
+		            "MapDataProvider: cancellation requested. Holder ID: " + dataProviderHolderId
+		    );
 		currentRequestActive.set(false);
 	}
-//
 
 	@Override
 	public long getDataProviderHolderId() {
