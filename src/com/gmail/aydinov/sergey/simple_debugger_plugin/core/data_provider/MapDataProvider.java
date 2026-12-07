@@ -60,7 +60,7 @@ public final class MapDataProvider implements TerminableDataProvider {
 	private volatile String totalEntries = "calculating...";
 	private InitializationState initState = InitializationState.NOT_STARTED;
 	private final AtomicBoolean allElementsLoaded = new AtomicBoolean(false);
-	private final AtomicBoolean readingStarted = new AtomicBoolean(false);
+	private final AtomicBoolean readingInProgress = new AtomicBoolean(false);
 	private final AtomicBoolean currentRequestActive = new AtomicBoolean(true);
 	private long dataProviderHolderId;
 
@@ -80,6 +80,7 @@ public final class MapDataProvider implements TerminableDataProvider {
 			this.pageNumber = 0;
 		else
 			this.pageNumber = pageNumber;
+		currentRequestActive.set(true);
 		DataProvider.jdiAccessLock.lock();
 		try {
 			if (initState == InitializationState.NOT_STARTED) {
@@ -94,12 +95,11 @@ public final class MapDataProvider implements TerminableDataProvider {
 		}
 		DataProvider.jdiAccessLock.lock();
 		try {
-			if (readingStarted.compareAndSet(false, true))
+			if (readingInProgress.compareAndSet(false, true))
 				iterateThroughMap();
 		} finally {
 			DataProvider.jdiAccessLock.unlock();
 		}
-		currentRequestActive.set(true);
 		NavigableMap<Integer, Entry<Value, Value>> selectedItems = waitForPageLoading();
 		MapPageDTO<InnerElementRepresentationDTO, InnerElementRepresentationDTO> page = createPageOfMap(
 				mapRepresentation, selectedItems);
@@ -116,36 +116,45 @@ public final class MapDataProvider implements TerminableDataProvider {
 		if (allElementsLoaded.get())
 			return;
 		new Thread(() -> {
-			while (true) {
-				Value hasNextVal = null;
-				DataProvider.jdiAccessLock.lock();
-				try {
-					hasNextVal = iterator.invokeMethod(thread, hasNextMethod, Collections.emptyList(),
-							ObjectReference.INVOKE_SINGLE_THREADED);
-					if (!(hasNextVal instanceof BooleanValue bv) || !bv.value())
+			try {
+				while (currentRequestActive.get()) {
+					DataProvider.jdiAccessLock.lock();
+					try {
+						final Value hasNextVal = iterator.invokeMethod(thread, hasNextMethod, Collections.emptyList(),
+								ObjectReference.INVOKE_SINGLE_THREADED);
+						if (!(hasNextVal instanceof BooleanValue bv))
+							break;
+						if (!bv.value()) {
+							allElementsLoaded.set(true);
+							break;
+						}
+						final Value key = iterator.invokeMethod(thread, nextMethod, Collections.emptyList(),
+								ObjectReference.INVOKE_SINGLE_THREADED);
+						final Value value = mapRepresentation.getObjectReference().invokeMethod(thread, getMethod,
+								List.of(key), ObjectReference.INVOKE_SINGLE_THREADED);
+						if (key instanceof ObjectReference keyObjectReference)
+							inspectionHandlerContext.getInspectionSeanceCache().getLoadedPieces()
+									.put(keyObjectReference.uniqueID(), keyObjectReference);
+						if (value instanceof ObjectReference valueObjectReference)
+							inspectionHandlerContext.getInspectionSeanceCache().getLoadedPieces()
+									.put(valueObjectReference.uniqueID(), valueObjectReference);
+						final int index = order.getAndIncrement();
+						mapElements.put(index, new AbstractMap.SimpleEntry<>(key, value));
+					} catch (Exception e) {
 						break;
-					Value key = iterator.invokeMethod(thread, nextMethod, Collections.emptyList(),
-							ObjectReference.INVOKE_SINGLE_THREADED);
-					Value value = mapRepresentation.getObjectReference().invokeMethod(thread, getMethod, List.of(key),
-							ObjectReference.INVOKE_SINGLE_THREADED);
-					if (key instanceof ObjectReference keyObjectReference)
-						inspectionHandlerContext.getInspectionSeanceCache().getLoadedPieces()
-								.put(keyObjectReference.uniqueID(), keyObjectReference);
-					if (value instanceof ObjectReference valueObjectReference)
-						inspectionHandlerContext.getInspectionSeanceCache().getLoadedPieces()
-								.put(valueObjectReference.uniqueID(), valueObjectReference);
-					final int index = order.getAndIncrement();
-					mapElements.put(index, new AbstractMap.SimpleEntry<>(key, value));
-				} catch (Exception e) {
-				} finally {
-					DataProvider.jdiAccessLock.unlock();
+					} finally {
+						DataProvider.jdiAccessLock.unlock();
+					}
 				}
+				if (allElementsLoaded.get()) {
+					totalEntries = String.valueOf(mapElements.size());
+					final int total = Integer.parseInt(totalEntries);
+					final int pages = (total + DebugUtils.PAGE_SIZE - 1) / DebugUtils.PAGE_SIZE;
+					totalPages = String.valueOf(pages);
+				}
+			} finally {
+				readingInProgress.set(false);
 			}
-			allElementsLoaded.set(true);
-			totalEntries = String.valueOf(mapElements.size());
-			int total = Integer.parseInt(totalEntries);
-			int pages = (total + DebugUtils.PAGE_SIZE - 1) / DebugUtils.PAGE_SIZE;
-			totalPages = String.valueOf(pages);
 		}).start();
 	}
 
@@ -260,6 +269,8 @@ public final class MapDataProvider implements TerminableDataProvider {
 			try {
 				Thread.sleep(250);
 			} catch (InterruptedException ignored) {
+				Thread.currentThread().interrupt();
+			    break;
 			}
 			if (((mapElements.size() / DebugUtils.PAGE_SIZE) > lastSentPageNumber)
 					&& ((mapElements.size() / DebugUtils.PAGE_SIZE) < pageNumber)) {

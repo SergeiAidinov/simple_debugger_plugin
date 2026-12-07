@@ -43,10 +43,11 @@ public class PageableDataProviderHolderImpl implements PageableDataProviderHolde
 
 	@Override
 	public void stopDataProvider() {
-		stopped.set(true);
-		thread.interrupt();
+	    stopped.set(true);
+	    terminateCurrentRequest();
+	    thread.interrupt();
 	}
-
+	
 	@Override
 	public PageableDataProvider getDataProvider() {
 		return dataProvider;
@@ -59,7 +60,6 @@ public class PageableDataProviderHolderImpl implements PageableDataProviderHolde
 			AbstractSimpleDebuggerEvent abstractSimpleDebuggerUIEvent = null;
 			try {
 				abstractSimpleDebuggerUIEvent = eventsForProvider.poll(1, TimeUnit.SECONDS);
-				;
 			} catch (InterruptedException e) {
 				Thread.currentThread().interrupt();
 				break;
