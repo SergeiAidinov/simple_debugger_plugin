@@ -62,7 +62,7 @@ public class UserRequestedMapPageHandler implements UIEventHandler {
 						requestedMap.getValueCategory(), requestedMap.getTypeOrReturnType(),
 						requestedMap.getObjectId());
 			}
-			PageableDataProvider mapDataProvider = new MapDataProvider(mapRepresentation, inspectionHandlerContext);
+			PageableDataProvider mapDataProvider = new MapDataProvider(id, mapRepresentation, inspectionHandlerContext);
 			dataProviderHolder = new PageableDataProviderHolderImpl(mapDataProvider,
 					DebuggerContext.context().getInspectionSeanceId());
 			dataProviderHolder.startDataProvider();

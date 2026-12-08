@@ -15,6 +15,7 @@ import org.eclipse.swt.widgets.List;
 import org.eclipse.swt.widgets.Shell;
 
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.PairDTO;
+import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.TripletDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.BreadCrumbDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.InnerElementRepresentationDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.details.UserInstanceDetailsDTO;
@@ -223,9 +224,9 @@ public class UniversalInspectorWindow {
 			}
 		}
 		case SHOW_LOADING_POPUP -> {
-			DebugEvent<PairDTO<String, Long>> e = (DebugEvent<PairDTO<String, Long>>) event;
+			DebugEvent<TripletDTO<String, Integer, Long>> e = (DebugEvent<TripletDTO<String, Integer, Long>>) event;
 			if (Objects.isNull(loadingWindow))
-				loadingWindow = new LoadingWindow(e.getPayload().getSecond());
+				loadingWindow = new LoadingWindow(e.getPayload().getThird());
 			loadingWindow.setMessage(e.getPayload().getFirst());
 			loadingWindow.show();
 		}

@@ -17,6 +17,7 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers.UserRequest
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.handlers.UserRerquestedAdditionalInfoAboutObjectHandler;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.UIEventHandler;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.PairDTO;
+import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.TripletDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.UserChangedFieldEventDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.UserChangedVariableEventDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.DebugWindowDataDTO;
@@ -100,7 +101,7 @@ public final class SimpleDebuggerEventTypes {
 		/** Displays a page of an inspected user object. */
 		DISPLAY_PAGE_OF_INSPECTABLE_USER_OBJECT(UserObjectPageDTO.class, null),
 		/** Displays the loading popup. */
-		SHOW_LOADING_POPUP(PairDTO.class, null),
+		SHOW_LOADING_POPUP(TripletDTO.class, null),
 		/** Closes the loading popup. */
 		CLOSE_LOADING_POPUP(null, null);
 

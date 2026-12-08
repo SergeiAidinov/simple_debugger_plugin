@@ -16,6 +16,7 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.core.inspection.Inspectio
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.provider.DataProvider;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.provider.TerminableDataProvider;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.PairDTO;
+import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.TripletDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.BreadCrumbDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.inspection.ArrayPageDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.SimpleDebuggerEventTypes;
@@ -39,7 +40,7 @@ public class IterableDataProvider implements TerminableDataProvider {
 	private final DebugEventCollector debugEventCollector = SimpleDebuggerEventCollector.instance();
 	private final AtomicInteger order = new AtomicInteger(0);
 	private final AtomicBoolean allElementsLoaded = new AtomicBoolean(false);
-	private final AtomicBoolean readingStarted = new AtomicBoolean(false);
+	private final AtomicBoolean readingInProgress = new AtomicBoolean(false);
 	private final AtomicBoolean currentRequestActive = new AtomicBoolean(true);
 	private ThreadReference thread;
 	private ObjectReference iterator;
@@ -57,9 +58,9 @@ public class IterableDataProvider implements TerminableDataProvider {
 
 	private InitializationState initState = InitializationState.NOT_STARTED;
 
-	public IterableDataProvider(UniversalElementRepresentation iterableRepresentation,
+	public IterableDataProvider(long id, UniversalElementRepresentation iterableRepresentation,
 			InspectionHandlerContext inspectionHandlerContext) {
-		super();
+		this.dataProviderHolderId = id;
 		this.iterableRepresentation = iterableRepresentation;
 		this.inspectionHandlerContext = inspectionHandlerContext;
 	}
@@ -76,11 +77,13 @@ public class IterableDataProvider implements TerminableDataProvider {
 		} finally {
 			DataProvider.jdiAccessLock.unlock();
 		}
-		if (readingStarted.compareAndSet(false, true)) {
+		currentRequestActive.set(true);
+		if (readingInProgress.compareAndSet(false, true)) {
 			iterateThroughIterable();
 		}
-		currentRequestActive.set(true);
 		NavigableMap<Integer, Value> selectedItems = waitForPageLoading();
+		if (!currentRequestActive.get())
+			return;
 		ArrayPageDTO page = createPage(selectedItems);
 		List<PairDTO<Integer, BreadCrumbDTO>> breadCrumbs = inspectionHandlerContext.getInspectionSeanceCache()
 				.groupBreadCrumbsintoPairs();
@@ -127,33 +130,48 @@ public class IterableDataProvider implements TerminableDataProvider {
 	}
 
 	private void iterateThroughIterable() {
+		if (allElementsLoaded.get()) {
+			readingInProgress.set(false);
+			return;
+		}
 		new Thread(() -> {
-			while (true) {
-				Value hasNextVal;
-				DataProvider.jdiAccessLock.lock();
-				try {
-					hasNextVal = iterator.invokeMethod(thread, hasNextMethod, Collections.emptyList(),
-							ObjectReference.INVOKE_SINGLE_THREADED);
-					if (!(hasNextVal instanceof BooleanValue bv) || !bv.value()) {
+			try {
+				while (currentRequestActive.get()) {
+					Value hasNextVal;
+					DataProvider.jdiAccessLock.lock();
+					try {
+						hasNextVal = iterator.invokeMethod(thread, hasNextMethod, Collections.emptyList(),
+								ObjectReference.INVOKE_SINGLE_THREADED);
+						if (!(hasNextVal instanceof BooleanValue bv)) {
+							break;
+						}
+						if (!bv.value()) {
+							allElementsLoaded.set(true);
+							break;
+						}
+						Value next = iterator.invokeMethod(thread, nextMethod, Collections.emptyList(),
+								ObjectReference.INVOKE_SINGLE_THREADED);
+						if (next instanceof ObjectReference ref) {
+							inspectionHandlerContext.getInspectionSeanceCache().getLoadedPieces().put(ref.uniqueID(),
+									ref);
+						}
+						int index = order.getAndIncrement();
+						elements.put(index, next);
+					} catch (Exception ignored) {
 						break;
+					} finally {
+						DataProvider.jdiAccessLock.unlock();
 					}
-					Value next = iterator.invokeMethod(thread, nextMethod, Collections.emptyList(),
-							ObjectReference.INVOKE_SINGLE_THREADED);
-					if (next instanceof ObjectReference ref) {
-						inspectionHandlerContext.getInspectionSeanceCache().getLoadedPieces().put(ref.uniqueID(), ref);
-					}
-					int index = order.getAndIncrement();
-					elements.put(index, next);
-				} catch (Exception ignored) {
-				} finally {
-					DataProvider.jdiAccessLock.unlock();
 				}
+				if (allElementsLoaded.get()) {
+					totalEntries = String.valueOf(elements.size());
+					int total = Integer.parseInt(totalEntries);
+					int pages = (total + DebugUtils.PAGE_SIZE - 1) / DebugUtils.PAGE_SIZE;
+					totalPages = String.valueOf(pages);
+				}
+			} finally {
+				readingInProgress.set(false);
 			}
-			allElementsLoaded.set(true);
-			totalEntries = String.valueOf(elements.size());
-			int total = Integer.parseInt(totalEntries);
-			int pages = (total + DebugUtils.PAGE_SIZE - 1) / DebugUtils.PAGE_SIZE;
-			totalPages = String.valueOf(pages);
 		}).start();
 	}
 
@@ -204,11 +222,11 @@ public class IterableDataProvider implements TerminableDataProvider {
 				Thread.sleep(250);
 			} catch (InterruptedException ignored) {
 			}
-			if (((elements.size() / DebugUtils.PAGE_SIZE) > lastSentPageNumber)
-					&& ((elements.size() / DebugUtils.PAGE_SIZE) < pageNumber)) {
+			int loadedPageNumber = elements.size() / DebugUtils.PAGE_SIZE;
+			if (loadedPageNumber > lastSentPageNumber && loadedPageNumber < pageNumber) {
 				debugEventCollector.collectDebugEvent(new DebugEvent<>(SimpleDebuggerEventType.SHOW_LOADING_POPUP,
-						PairDTO.of("Loading page: " + (elements.size() / DebugUtils.PAGE_SIZE),
-								getDataProviderHolderId())));
+						TripletDTO.of("Loading page: " + loadedPageNumber, loadedPageNumber, dataProviderHolderId)));
+				lastSentPageNumber = loadedPageNumber;
 			}
 		}
 		return Collections.emptyNavigableMap();
@@ -216,8 +234,7 @@ public class IterableDataProvider implements TerminableDataProvider {
 
 	@Override
 	public void terminateCurrentRequest() {
-		totalPages = totalEntries = "canceled";
-		currentRequestActive.compareAndExchange(true, false);
+		currentRequestActive.set(false);
 	}
 
 	@Override

@@ -62,7 +62,7 @@ public class UserRequestedCollectionPageHandler implements UIEventHandler {
 						requestedCollection.getElementType(), requestedCollection.getValueCategory(),
 						requestedCollection.getTypeOrReturnType(), requestedCollection.getObjectId());
 			}
-			PageableDataProvider pageableDataProvider = new IterableDataProvider(collectionRepresentation,
+			PageableDataProvider pageableDataProvider = new IterableDataProvider(id, collectionRepresentation,
 					inspectionHandlerContext);
 			dataProviderHolder = new PageableDataProviderHolderImpl(pageableDataProvider,
 					DebuggerContext.context().getInspectionSeanceId());
