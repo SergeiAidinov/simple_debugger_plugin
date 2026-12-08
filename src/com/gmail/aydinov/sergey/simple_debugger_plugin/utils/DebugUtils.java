@@ -679,25 +679,36 @@ public class DebugUtils {
 								Collections.emptyList(), ObjectReference.INVOKE_SINGLE_THREADED);
 						ClassType iteratorType = (ClassType) iterator.referenceType();
 						Method hasNextMethod = iteratorType.concreteMethodByName("hasNext", "()Z");
-						BooleanValue hasNext = (BooleanValue) iterator.invokeMethod(thread, hasNextMethod,
-								Collections.emptyList(), ObjectReference.INVOKE_SINGLE_THREADED);
-						if (!hasNext.value()) {
-							return TripletDTO.of(collectionType, N_A, N_A);
-						}
 						Method nextMethod = iteratorType.concreteMethodByName("next", "()Ljava/lang/Object;");
-						ObjectReference entry = (ObjectReference) iterator.invokeMethod(thread, nextMethod,
-								Collections.emptyList(), ObjectReference.INVOKE_SINGLE_THREADED);
-						// getKey / getValue
-						ClassType entryType = (ClassType) entry.referenceType();
-						Method getKeyMethod = entryType.concreteMethodByName("getKey", "()Ljava/lang/Object;");
-						Method getValueMethod = entryType.concreteMethodByName("getValue", "()Ljava/lang/Object;");
-						Value key = entry.invokeMethod(thread, getKeyMethod, Collections.emptyList(),
-								ObjectReference.INVOKE_SINGLE_THREADED);
-						Value value = entry.invokeMethod(thread, getValueMethod, Collections.emptyList(),
-								ObjectReference.INVOKE_SINGLE_THREADED);
-						key.type();
-						collectionFirstParameter = key.type().name();
-						collectionSecondParameter = value.type().name();
+						boolean keyTypeFound = false;
+						boolean valueTypeFound = false;
+						while (true) {
+							BooleanValue hasNext = (BooleanValue) iterator.invokeMethod(thread, hasNextMethod,
+									Collections.emptyList(), ObjectReference.INVOKE_SINGLE_THREADED);
+							if (!hasNext.value()) {
+								break;
+							}
+							ObjectReference entry = (ObjectReference) iterator.invokeMethod(thread, nextMethod,
+									Collections.emptyList(), ObjectReference.INVOKE_SINGLE_THREADED);
+							ClassType entryType = (ClassType) entry.referenceType();
+							Method getKeyMethod = entryType.concreteMethodByName("getKey", "()Ljava/lang/Object;");
+							Method getValueMethod = entryType.concreteMethodByName("getValue", "()Ljava/lang/Object;");
+							Value key = entry.invokeMethod(thread, getKeyMethod, Collections.emptyList(),
+									ObjectReference.INVOKE_SINGLE_THREADED);
+							Value value = entry.invokeMethod(thread, getValueMethod, Collections.emptyList(),
+									ObjectReference.INVOKE_SINGLE_THREADED);
+							if (key != null && !keyTypeFound) {
+								collectionFirstParameter = key.type().name();
+								keyTypeFound = true;
+							}
+							if (value != null && !valueTypeFound) {
+								collectionSecondParameter = value.type().name();
+								valueTypeFound = true;
+							}
+							if (keyTypeFound && valueTypeFound) {
+								break;
+							}
+						}
 						return TripletDTO.of(collectionType, collectionFirstParameter, collectionSecondParameter);
 					} catch (Exception e) {
 						// TODO Auto-generated catch block
@@ -716,12 +727,18 @@ public class DebugUtils {
 							collectionType = parts[2];
 						Method nextMethod = iteratorType.concreteMethodByName("next", "()Ljava/lang/Object;");
 						Method hasNextMethod = iteratorType.concreteMethodByName("hasNext", "()Z");
-						Value resultHasNext = iterator.invokeMethod(breakpointEvent.thread(), hasNextMethod,
-								Collections.emptyList(), ObjectReference.INVOKE_SINGLE_THREADED);
-						if ((resultHasNext instanceof BooleanValue bool) && (bool.value())) {
+						while (true) {
+							Value resultHasNext = iterator.invokeMethod(breakpointEvent.thread(), hasNextMethod,
+									Collections.emptyList(), ObjectReference.INVOKE_SINGLE_THREADED);
+							if (!(resultHasNext instanceof BooleanValue bool) || !bool.value()) {
+								break;
+							}
 							Value element = iterator.invokeMethod(breakpointEvent.thread(), nextMethod,
 									Collections.emptyList(), ObjectReference.INVOKE_SINGLE_THREADED);
-							collectionFirstParameter = element.type().name();
+							if (element != null) {
+								collectionFirstParameter = element.type().name();
+								break;
+							}
 						}
 						return TripletDTO.of(collectionType, collectionFirstParameter, collectionSecondParameter);
 					} catch (InvocationException e) {
@@ -999,7 +1016,7 @@ public class DebugUtils {
 				Method getMethod = classType.concreteMethodByName("get", "(Ljava/lang/Object;)Ljava/lang/Object;");
 				if (getMethod == null)
 					continue;
-				Value value = instance.invokeMethod(thread, getMethod, List.of(key),
+				Value value = instance.invokeMethod(thread, getMethod, Collections.singletonList(key),
 						ObjectReference.INVOKE_SINGLE_THREADED);
 				result.add(new AbstractMap.SimpleEntry<>(key, value));
 			}
@@ -1098,10 +1115,11 @@ public class DebugUtils {
 					.valueCategory(DebugUtils.determineValueCategory(value)).uniqueId(java.util.UUID.randomUUID())
 					.parentUniqueId(parent.getTag().getUniqueId()).level(parent.getLevel() + 1).build();
 		} else {
-			// Primitive value.
-			uer = UniversalElementRepresentation.builder().elementName(value.toString()).value(value.toString())
-					.valueCategory(ValueCategory.PRIMITIVE).uniqueId(java.util.UUID.randomUUID())
-					.parentUniqueId(parent.getTag().getUniqueId()).level(parent.getLevel() + 1).build();
+			String valueText = value == null ? "null" : value.toString();
+			uer = UniversalElementRepresentation.builder().elementName(valueText).value(valueText)
+					.valueCategory(value == null ? ValueCategory.NULL : ValueCategory.PRIMITIVE)
+					.uniqueId(java.util.UUID.randomUUID()).parentUniqueId(parent.getTag().getUniqueId())
+					.level(parent.getLevel() + 1).build();
 		}
 		return InnerElementRepresentationDTO.InnerElementRepresentationDTOFactory.fromElement(uer);
 	}
