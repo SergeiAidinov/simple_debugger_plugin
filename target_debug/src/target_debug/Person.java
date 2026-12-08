@@ -1,6 +1,8 @@
 package target_debug;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class Person {
 	
@@ -11,11 +13,15 @@ public class Person {
 	private Person friend;
 	private int[] intArray = {1, 2, 3};
 	private List<String> favoriteAuthors = List.of("Gogol", "Dickens");
+	private final Map<Object, Object> nullMap = new HashMap<Object, Object>();
 	
 	public Person(String name, String surname) {
 		super();
 		this.name = name;
 		this.surname = surname;
+		nullMap.put(null, Integer.valueOf(42));
+		nullMap.put(Integer.valueOf(42), null);
+		nullMap.put(Integer.valueOf(43), "Forty two");
 	}
 	public String getName() {
 		return name;
