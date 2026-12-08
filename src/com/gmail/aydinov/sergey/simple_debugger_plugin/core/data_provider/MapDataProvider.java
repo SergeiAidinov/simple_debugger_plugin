@@ -77,12 +77,6 @@ public final class MapDataProvider implements TerminableDataProvider {
 
 	@Override
 	public void handlePageRequest(Integer pageNumber) {
-		System.out.println(
-		        "MapDataProvider: page request. Holder ID: " + dataProviderHolderId
-		                + ", requested page: " + pageNumber
-		                + ", loaded elements: " + mapElements.size()
-		                + ", next index: " + order.get()
-		                + ", all elements loaded: " + allElementsLoaded.get());
 		if (Objects.isNull(pageNumber))
 			this.pageNumber = 0;
 		else
@@ -123,9 +117,6 @@ public final class MapDataProvider implements TerminableDataProvider {
 	}
 
 	private void iterateThroughMap() {
-		System.out.println(
-		        "MapDataProvider: iteration started. Holder ID: " + dataProviderHolderId
-		                + ", next index: " + order.get());
 		if (allElementsLoaded.get())
 			return;
 		new Thread(() -> {
@@ -153,8 +144,6 @@ public final class MapDataProvider implements TerminableDataProvider {
 									.put(valueObjectReference.uniqueID(), valueObjectReference);
 						final int index = order.getAndIncrement();
 						mapElements.put(index, new AbstractMap.SimpleEntry<>(key, value));
-						if (index % 1000 == 0)
-						    System.out.println("MapDataProvider: loaded element index: " + index);
 					} catch (Exception e) {
 						break;
 					} finally {
@@ -169,11 +158,6 @@ public final class MapDataProvider implements TerminableDataProvider {
 				}
 			} finally {
 				readingInProgress.set(false);
-				System.out.println(
-			            "MapDataProvider: loading thread terminated. Holder ID: " + dataProviderHolderId
-			                    + ", loaded elements: " + mapElements.size()
-			                    + ", all elements loaded: " + allElementsLoaded.get()
-			    );
 			}
 		}).start();
 	}
@@ -361,9 +345,6 @@ public final class MapDataProvider implements TerminableDataProvider {
 
 	@Override
 	public void terminateCurrentRequest() {
-		 System.out.println(
-		            "MapDataProvider: cancellation requested. Holder ID: " + dataProviderHolderId
-		    );
 		currentRequestActive.set(false);
 	}
 

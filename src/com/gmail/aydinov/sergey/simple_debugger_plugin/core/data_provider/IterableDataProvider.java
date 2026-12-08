@@ -67,12 +67,6 @@ public class IterableDataProvider implements TerminableDataProvider {
 
 	@Override
 	public void handlePageRequest(Integer pageNumber) {
-		System.out.println(
-		        "IterableDataProvider: page request. Holder ID: " + dataProviderHolderId
-		                + ", requested page: " + pageNumber
-		                + ", loaded elements: " + elements.size()
-		                + ", next index: " + order.get()
-		                + ", all elements loaded: " + allElementsLoaded.get());
 		this.pageNumber = (pageNumber == null) ? 0 : pageNumber;
 		DataProvider.jdiAccessLock.lock();
 		try {
@@ -136,9 +130,6 @@ public class IterableDataProvider implements TerminableDataProvider {
 	}
 
 	private void iterateThroughIterable() {
-		System.out.println(
-		        "IterableDataProvider: iteration started. Holder ID: " + dataProviderHolderId
-		                + ", next index: " + order.get());
 		if (allElementsLoaded.get()) {
 			readingInProgress.set(false);
 			return;
@@ -166,19 +157,11 @@ public class IterableDataProvider implements TerminableDataProvider {
 						}
 						int index = order.getAndIncrement();
 						elements.put(index, next);
-						if (index % 1000 == 0)
-						    System.out.println("IterableDataProvider: loaded element index: " + index);
 					} catch (Exception ignored) {
 						break;
 					} finally {
 						DataProvider.jdiAccessLock.unlock();
 					}
-					 try {
-					        Thread.sleep(1);
-					    } catch (InterruptedException e) {
-					        Thread.currentThread().interrupt();
-					        break;
-					    }
 				}
 				if (allElementsLoaded.get()) {
 					totalEntries = String.valueOf(elements.size());
@@ -188,10 +171,6 @@ public class IterableDataProvider implements TerminableDataProvider {
 				}
 			} finally {
 				readingInProgress.set(false);
-				System.out.println(
-				        "IterableDataProvider: loading thread terminated. Holder ID: " + dataProviderHolderId
-				                + ", loaded elements: " + elements.size()
-				                + ", all elements loaded: " + allElementsLoaded.get());
 			}
 		}).start();
 	}
@@ -255,8 +234,6 @@ public class IterableDataProvider implements TerminableDataProvider {
 
 	@Override
 	public void terminateCurrentRequest() {
-		System.out.println(
-	            "IterableDataProvider: cancellation requested. Holder ID: " + dataProviderHolderId);
 		currentRequestActive.set(false);
 	}
 
