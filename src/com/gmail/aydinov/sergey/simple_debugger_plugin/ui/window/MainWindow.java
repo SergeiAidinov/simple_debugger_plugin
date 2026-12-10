@@ -37,21 +37,16 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.ui.tab.main_window_tab.St
  * </p>
  */
 public class MainWindow {
-
 	private static MainWindow INSTANCE = null;
-
 	private Shell shell;
 	private CTabFolder tabFolder;
-
 	// Combined Variables + Fields tab
 	private ClassMembersAtBreakpointTab classMembersAtBreakpoint;
 	private StackTabContent stackTabContent;
 	private ConsoleContentTab consoleTabContent;
 	private ContextTab contextTab;
-
 	private Button resumeButton;
 	private Label locationLabel;
-
 	private final UiEventCollector uiEventCollector = SimpleDebuggerEventCollector.instance();
 	private final String STOP_INFO = "Stopped at: ";
 
@@ -64,66 +59,54 @@ public class MainWindow {
 		shell.setText("Simple Debugger");
 		shell.setSize(1024, 600);
 		shell.setLayout(new GridLayout(1, false));
-
 		// ----------------- Top panel -----------------
 		Composite topPanel = new Composite(shell, SWT.NONE);
-		GridLayout topLayout = new GridLayout(2, false); // 2 колонки: label + кнопка
+		GridLayout topLayout = new GridLayout(2, false); // 2 columns: label + button
 		topLayout.marginWidth = 0;
 		topLayout.marginHeight = 0;
 		topPanel.setLayout(topLayout);
 		topPanel.setLayoutData(new GridData(SWT.FILL, SWT.TOP, true, false));
-
-		// Label слева — занимает всё доступное пространство
+		// Label on the left — takes up all available space
 		locationLabel = new Label(topPanel, SWT.NONE);
 		locationLabel.setText(STOP_INFO);
 		locationLabel.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, false));
-
-		// Кнопка Resume справа — не растягивается
+		// Resume button on the right — does not stretch
 		resumeButton = new Button(topPanel, SWT.PUSH);
 		resumeButton.setText("Resume");
 		resumeButton.setEnabled(false);
 		resumeButton.setLayoutData(new GridData(SWT.RIGHT, SWT.CENTER, false, false));
-
-		// Опционально: зафиксировать высоту панели по высоте кнопки + небольшой отступ
+		// Optional: set the panel height to the button height plus a small margin
 		int buttonHeight = resumeButton.computeSize(SWT.DEFAULT, SWT.DEFAULT).y;
 		GridData topPanelGridData = new GridData(SWT.FILL, SWT.TOP, true, false);
 		topPanelGridData.heightHint = buttonHeight + 10;
 		topPanel.setLayoutData(topPanelGridData);
-
 		// ----------------- TAB folder -----------------
 		tabFolder = new CTabFolder(shell, SWT.BORDER);
 		tabFolder.setSimple(false);
 		tabFolder.setLayoutData(new GridData(SWT.FILL, SWT.FILL, true, true));
-
 		// Combined Variables + Fields tab
 		classMembersAtBreakpoint = new ClassMembersAtBreakpointTab(tabFolder);
 		CTabItem varsFieldsTabItem = new CTabItem(tabFolder, SWT.NONE);
 		varsFieldsTabItem.setText("Class Members at Breakpoint");
 		varsFieldsTabItem.setControl(classMembersAtBreakpoint.getControl());
-
 		// Stack tab
 		stackTabContent = new StackTabContent(tabFolder);
 		CTabItem stackTabItem = new CTabItem(tabFolder, SWT.NONE);
 		stackTabItem.setText("Stack");
 		stackTabItem.setControl(stackTabContent.getControl());
-
 		// Console tab
 		consoleTabContent = new ConsoleContentTab(tabFolder);
 		CTabItem consoleTabItem = new CTabItem(tabFolder, SWT.NONE);
 		consoleTabItem.setText("Console");
 		consoleTabItem.setControl(consoleTabContent.getControl());
-		
 		contextTab = new ContextTab(tabFolder);
 		CTabItem contextTabItem = new CTabItem(tabFolder, SWT.NONE);
 		contextTabItem.setText("Context");
 		contextTabItem.setControl(contextTab.getControl());
-
 		tabFolder.setSelection(0);
-
 		// ----------------- Hook Resume button -----------------
 		hookResumeButton();
 		hookCross();
-
 	}
 
 	protected static MainWindow getOrCreateMainWindow() {
@@ -150,7 +133,6 @@ public class MainWindow {
 		int response = messageBox.open();
 		if (response == SWT.NO)
 			return false;
-
 		shell.dispose();
 		uiEventCollector.collectUiEvent(new UIEvent<Void>(SimpleDebuggerEventType.USER_CLOSED_DEBUG_WINDOW, null));
 		return true;
@@ -173,10 +155,6 @@ public class MainWindow {
 		shell.open();
 	}
 
-	public boolean isOpen() {
-		return Objects.nonNull(shell) && !shell.isDisposed();
-	}
-
 	// ----------------- Debug events -----------------
 	@SuppressWarnings("unchecked")
 	public void handleDebugEvent(AbstractDebugEvent event) {
@@ -190,8 +168,8 @@ public class MainWindow {
 			} else if (Objects.equals(event.getType(),
 					SimpleDebuggerEventTypes.SimpleDebuggerEventType.REFRESH_CONSOLE)) {
 				DebugEvent<String> simpleDebugEvent = (DebugEvent<String>) event;
-				System.out.println("===> " + simpleDebugEvent.getPayload());
 				consoleTabContent.appendLine(simpleDebugEvent.getPayload());
+				// Reserved for method invocation feature planned for version 3.
 			} else if (Objects.equals(event.getType(),
 					SimpleDebuggerEventTypes.SimpleDebuggerEventType.METHOD_INVOKE)) {
 			} else if (Objects.equals(event.getType(),
@@ -199,7 +177,7 @@ public class MainWindow {
 				DebugEvent<Boolean> simpleDebugEvent = (DebugEvent<Boolean>) event;
 				resumeButton.setEnabled(simpleDebugEvent.getPayload());
 			} else if (Objects.equals(event.getType(),
-					SimpleDebuggerEventTypes.SimpleDebuggerEventType.DISPLAY_ADDITIONAL_INFO)) {
+					SimpleDebuggerEventTypes.SimpleDebuggerEventType.DISPLAY_ADDITIONAL_INFO_ABOUT_OBJECT_IN_INSPECTION_SEANCE)) {
 				DebugEvent<UserInstanceDetailsDTO> simpleDebugEvent = (DebugEvent<UserInstanceDetailsDTO>) event;
 				classMembersAtBreakpoint.showFieldInfoPopupFromBackend(simpleDebugEvent.getPayload());
 			}
@@ -215,10 +193,6 @@ public class MainWindow {
 		classMembersAtBreakpoint.showInnerElementsInTable(debugWindowDataDTO);
 		contextTab.showElementsFromDebugWindowData(debugWindowDataDTO);
 		stackTabContent.updateStack(debugWindowDataDTO.getCompileStackInfo());
-	}
-
-	protected void appendConsoleLine(String line) {
-		consoleTabContent.appendLine(line);
 	}
 
 	@Override
@@ -257,13 +231,11 @@ public class MainWindow {
 	}
 
 	public void close() {
-	    Display.getDefault().syncExec(() -> {
-	        if (Objects.isNull(shell) || shell.isDisposed())
-	            return;
-
-	        shell.removeListener(SWT.Close, shell.getListeners(SWT.Close)[0]);
-	        shell.close();
-	    });
+		Display.getDefault().syncExec(() -> {
+			if (Objects.isNull(shell) || shell.isDisposed())
+				return;
+			shell.removeListener(SWT.Close, shell.getListeners(SWT.Close)[0]);
+			shell.close();
+		});
 	}
-
 }

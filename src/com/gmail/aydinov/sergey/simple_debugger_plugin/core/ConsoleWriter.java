@@ -14,13 +14,11 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.event.debug_event.DebugEv
  * Reads an InputStream (e.g., process output) and sends each line to the debug
  * console.
  * <p>
- * Author: Sergei Aidinov
- * <br>
+ * Author: Sergei Aidinov <br>
  * Email: <a href="mailto:sergey.aydinov@gmail.com">sergey.aydinov@gmail.com</a>
  * </p>
  */
 public class ConsoleWriter implements Runnable {
-
 	private final InputStream inputStream;
 	private final String prefix;
 
@@ -47,12 +45,12 @@ public class ConsoleWriter implements Runnable {
 		String line;
 		try {
 			while (Objects.nonNull(line = bufferedReader.readLine())) {
-				if (DebuggerContext.context().isInTerminalState()) break;
+				if (DebuggerContext.context().isInTerminalState())
+					break;
 				String text = prefix + line;
-//				System.out.println("===> " + line);
 //				SimpleDebuggerEventQueue.instance().collectDebugEvent(new ConsoleUpdateDebugEvent(
-//						SimpleDebuggerEventTypes.EventType.REFRESH_CONSOLE, text));
-				SimpleDebuggerEventCollector.instance().collectDebugEvent(new DebugEvent<String>(SimpleDebuggerEventTypes.SimpleDebuggerEventType.REFRESH_CONSOLE, text));
+				SimpleDebuggerEventCollector.instance().collectDebugEvent(
+						new DebugEvent<String>(SimpleDebuggerEventTypes.SimpleDebuggerEventType.REFRESH_CONSOLE, text));
 			}
 		} catch (IOException exception) {
 			exception.printStackTrace();

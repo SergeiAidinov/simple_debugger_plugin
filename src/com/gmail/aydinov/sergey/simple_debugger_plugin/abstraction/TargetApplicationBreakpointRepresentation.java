@@ -1,6 +1,5 @@
 package com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -12,12 +11,12 @@ import org.eclipse.core.runtime.CoreException;
 import org.eclipse.debug.core.IBreakpointManager;
 import org.eclipse.debug.core.model.IBreakpoint;
 
+import com.gmail.aydinov.sergey.simple_debugger_plugin.core.DebuggerContext;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.logging.SimpleDebuggerLogger;
 import com.sun.jdi.AbsentInformationException;
 import com.sun.jdi.Location;
 import com.sun.jdi.ReferenceType;
 import com.sun.jdi.VMDisconnectedException;
-import com.sun.jdi.VirtualMachine;
 import com.sun.jdi.request.BreakpointRequest;
 import com.sun.jdi.request.EventRequestManager;
 
@@ -32,34 +31,35 @@ import com.sun.jdi.request.EventRequestManager;
  * </p>
  */
 public class TargetApplicationBreakpointRepresentation implements BreakpointSubscriber {
-
 	private static TargetApplicationBreakpointRepresentation INSTANCE;
-
 	private final IBreakpointManager breakpointManager;
 	private final Set<BreakpointWrapper> breakpoints = ConcurrentHashMap.newKeySet();
 
 	private TargetApplicationBreakpointRepresentation(IBreakpointManager breakpointManager) {
-		this.breakpointManager = Objects.requireNonNull(breakpointManager, "IBreakpointManager не может быть null");
+		this.breakpointManager = Objects.requireNonNull(breakpointManager, "IBreakpointManager must not be null");
 	}
 
-	/** Создаём синглтон с IBreakpointManager */
+	/**
+	 * Creates the singleton with the specified IBreakpointManager.
+	 */
 	public static synchronized TargetApplicationBreakpointRepresentation getInstanceFor(
 			IBreakpointManager breakpointManager) {
 		if (INSTANCE != null) {
-			throw new IllegalStateException("TargetApplicationBreakpointRepresentation уже создан");
+			throw new IllegalStateException("TargetApplicationBreakpointRepresentation has already been created");
 		}
 		INSTANCE = new TargetApplicationBreakpointRepresentation(breakpointManager);
 		return INSTANCE;
 	}
 
-	/** Получаем уже созданный синглтон */
+	/**
+	 * Returns the previously created singleton.
+	 */
 	public static TargetApplicationBreakpointRepresentation getInstance() {
 		if (INSTANCE == null) {
-			throw new IllegalStateException("TargetApplicationBreakpointRepresentation ещё не создан");
+			throw new IllegalStateException("TargetApplicationBreakpointRepresentation has not been created yet");
 		}
 		return INSTANCE;
 	}
-
 	// ======================================================================
 	// BreakpointSubscriber
 	// ======================================================================
@@ -68,11 +68,11 @@ public class TargetApplicationBreakpointRepresentation implements BreakpointSubs
 	public synchronized void addBreakepoint(IBreakpoint iBreakpoint) {
 		if (Objects.isNull(iBreakpoint))
 			return;
+		if (DebuggerContext.context().isInTerminalState())
+			return;
 		if (breakpoints.stream().anyMatch(b -> b.getBreakpoint().equals(iBreakpoint)))
 			return;
-
 		Optional<Location> locationOptional = findLocation(iBreakpoint);
-
 		if (locationOptional.isPresent()) {
 			BreakpointRequest breakpointRequest = TargetVirtualMachineRepresentation.getInstance().getVirtualMachine()
 					.eventRequestManager().createBreakpointRequest(locationOptional.get());
@@ -86,21 +86,19 @@ public class TargetApplicationBreakpointRepresentation implements BreakpointSubs
 
 	@Override
 	public synchronized void deleteBreakepoint(IBreakpoint iBreakpoint) {
+		if (DebuggerContext.context().isInTerminalState())
+			return;
 		BreakpointWrapper toDelete = null;
-
 		for (BreakpointWrapper wrapper : breakpoints) {
 			if (wrapper.getBreakpoint().equals(iBreakpoint)) {
 				toDelete = wrapper;
-
 				try {
 					iBreakpoint.setEnabled(false);
 				} catch (CoreException e) {
 					e.printStackTrace();
 				}
-
 				EventRequestManager erm = TargetVirtualMachineRepresentation.getInstance().getVirtualMachine()
 						.eventRequestManager();
-
 				for (BreakpointRequest br : erm.breakpointRequests()) {
 					if (br.equals(wrapper.getBreakpointRequest())) {
 						erm.deleteEventRequest(br);
@@ -108,17 +106,17 @@ public class TargetApplicationBreakpointRepresentation implements BreakpointSubs
 				}
 			}
 		}
-
 		if (toDelete != null)
 			breakpoints.remove(toDelete);
 	}
 
 	@Override
 	public synchronized void changeBreakpoint(IBreakpoint iBreakpoint) {
+		if (DebuggerContext.context().isInTerminalState())
+			return;
 		deleteBreakepoint(iBreakpoint);
 		addBreakepoint(iBreakpoint);
 	}
-
 	// ======================================================================
 	// Lifecycle
 	// ======================================================================
@@ -127,16 +125,13 @@ public class TargetApplicationBreakpointRepresentation implements BreakpointSubs
 		for (BreakpointWrapper wrapper : breakpoints) {
 			if (wrapper.getBreakpointRequest() != null)
 				continue;
-
 			IBreakpoint iBreakpoint = wrapper.getBreakpoint();
 			String typeName = getTypeName(iBreakpoint);
 			if (!Objects.equals(typeName, referenceType.name()))
 				continue;
-
 			Optional<Location> locationOptional = findLocation(iBreakpoint);
 			if (locationOptional.isEmpty())
 				continue;
-
 			BreakpointRequest br = TargetVirtualMachineRepresentation.getInstance().getVirtualMachine()
 					.eventRequestManager().createBreakpointRequest(locationOptional.get());
 			br.enable();
@@ -145,61 +140,48 @@ public class TargetApplicationBreakpointRepresentation implements BreakpointSubs
 	}
 
 	public synchronized void refreshBreakpoints() {
-
+		if (DebuggerContext.context().isInTerminalState())
+			return;
 		SimpleDebuggerLogger.info("=== REFRESH BREAKPOINTS STARTED ===");
-
 		for (BreakpointWrapper wrapper : breakpoints) {
 			deleteJdiRequest(wrapper);
 		}
-
 		breakpoints.clear();
-
 		IBreakpoint[] eclipseBreakpoints = breakpointManager.getBreakpoints();
-
 		SimpleDebuggerLogger.info("ECLIPSE BREAKPOINTS COUNT: " + eclipseBreakpoints.length);
-
 		for (IBreakpoint breakpoint : eclipseBreakpoints) {
-
 			try {
 				SimpleDebuggerLogger.info("ECLIPSE BREAKPOINT: enabled=" + breakpoint.isEnabled() + ", type="
 						+ getTypeName(breakpoint) + ", line=" + getLineNumber(breakpoint));
 			} catch (CoreException e) {
 				SimpleDebuggerLogger.error("Cannot read breakpoint state", e);
 			}
-
 			addBreakepoint(breakpoint);
 		}
-
 		SimpleDebuggerLogger.info("REGISTERED BREAKPOINTS COUNT: " + breakpoints.size());
-
 		for (BreakpointWrapper wrapper : breakpoints) {
 			SimpleDebuggerLogger.info("REGISTERED BREAKPOINT: type=" + getTypeName(wrapper.getBreakpoint()) + ", line="
 					+ getLineNumber(wrapper.getBreakpoint()) + ", JDI REQUEST="
 					+ (wrapper.getBreakpointRequest() == null ? "NULL" : "CREATED"));
 		}
-
 		SimpleDebuggerLogger.info("=== REFRESH BREAKPOINTS FINISHED ===");
 	}
 
 	public synchronized void refreshPendingBreakpoints() {
+		if (DebuggerContext.context().isInTerminalState())
+			return;
 		try {
 			for (BreakpointWrapper wrapper : breakpoints) {
-
-				// Уже зарегистрированные JDI-запросы не трогаем
+				// Do not touch already registered JDI requests.
 				if (wrapper.getBreakpointRequest() != null)
 					continue;
-
 				Optional<Location> locationOptional = findLocation(wrapper.getBreakpoint());
-
 				if (locationOptional.isEmpty())
 					continue;
-
 				BreakpointRequest br = TargetVirtualMachineRepresentation.getInstance().getVirtualMachine()
 						.eventRequestManager().createBreakpointRequest(locationOptional.get());
-
 				br.enable();
 				wrapper.setBreakpointRequest(br);
-
 				SimpleDebuggerLogger.info("PENDING BREAKPOINT ACTIVATED: type=" + getTypeName(wrapper.getBreakpoint())
 						+ ", line=" + getLineNumber(wrapper.getBreakpoint()));
 			}
@@ -207,7 +189,6 @@ public class TargetApplicationBreakpointRepresentation implements BreakpointSubs
 			SimpleDebuggerLogger.info("VM disconnected. Pending breakpoint monitoring stopped.");
 		}
 	}
-
 	// ======================================================================
 	// Helpers
 	// ======================================================================
@@ -228,16 +209,13 @@ public class TargetApplicationBreakpointRepresentation implements BreakpointSubs
 	private Optional<Location> findLocation(IBreakpoint iBreakpoint) {
 		String className = getTypeName(iBreakpoint);
 		int line = getLineNumber(iBreakpoint);
-
 		if (className == null || line < 0)
 			return Optional.empty();
-
 		List<ReferenceType> classes = TargetVirtualMachineRepresentation.getInstance().getVirtualMachine()
 				.classesByName(className);
 		SimpleDebuggerLogger.info("FIND LOCATION: class=" + className + ", loaded classes count=" + classes.size());
 		if (classes.isEmpty())
 			return Optional.empty();
-
 		ReferenceType referenceType = classes.get(0);
 		try {
 			return referenceType.locationsOfLine(line).stream().findFirst();
@@ -266,5 +244,4 @@ public class TargetApplicationBreakpointRepresentation implements BreakpointSubs
 		}
 		return -1;
 	}
-
 }

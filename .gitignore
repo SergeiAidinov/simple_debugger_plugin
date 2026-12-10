@@ -40,11 +40,12 @@ Thumbs.db
 *.bak
 *.swp
 *~
+audit-report.md
 
 # Logs
 *.log
 logs/
 
-# Virtual environments (если используешь)
+# Virtual environments
 venv/
 env/

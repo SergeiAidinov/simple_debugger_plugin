@@ -9,51 +9,40 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.event.ui_event.AbstractUI
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.ui_event.UIEvent;
 
 public class SimpleDataProviderHolderImpl implements DataProviderHolder {
+	private final SimpleDataProvider simpleDataProvider;
+	private final int inspectionSeanceId;
 
-    private final SimpleDataProvider simpleDataProvider;
-    private final int inspectionSeanceId;
+	public SimpleDataProviderHolderImpl(SimpleDataProvider simpleDataProvider, int inspectionSeanceId) {
+		this.simpleDataProvider = simpleDataProvider;
+		this.inspectionSeanceId = inspectionSeanceId;
+	}
 
-    public SimpleDataProviderHolderImpl(
-            SimpleDataProvider simpleDataProvider,
-            int inspectionSeanceId) {
+	public long getDataProviderHolderId() {
+		return inspectionSeanceId;
+	}
 
-        this.simpleDataProvider = simpleDataProvider;
-        this.inspectionSeanceId = inspectionSeanceId;
-    }
+	public void handleElementRequest(InnerElementRepresentationDTO innerElementRepresentationDTO) {
+		simpleDataProvider.handleElementRequest(innerElementRepresentationDTO);
+	}
 
-    public long getDataProviderHolderId() {
-        return inspectionSeanceId;
-    }
+	@Override
+	public void handleEvent(AbstractSimpleDebuggerEvent abstractSimpleDebuggerEvent) {
+		AbstractUIEvent event = (AbstractUIEvent) abstractSimpleDebuggerEvent;
+		@SuppressWarnings("unchecked")
+		UIEvent<InnerElementRepresentationDTO> uiEvent = (UIEvent<InnerElementRepresentationDTO>) event;
+		simpleDataProvider.handleElementRequest(uiEvent.getPayload());
+	}
 
-    public void handleElementRequest(
-            InnerElementRepresentationDTO innerElementRepresentationDTO) {
+	@Override
+	public void startDataProvider() {
+	}
 
-        simpleDataProvider.handleElementRequest(innerElementRepresentationDTO);
-    }
+	@Override
+	public void terminateCurrentRequest() {
+	}
 
-    @Override
-    public void handleEvent(
-            AbstractSimpleDebuggerEvent abstractSimpleDebuggerEvent) {
-
-        AbstractUIEvent event =
-                (AbstractUIEvent) abstractSimpleDebuggerEvent;
-
-        UIEvent<InnerElementRepresentationDTO> uiEvent =
-                (UIEvent<InnerElementRepresentationDTO>) event;
-
-        simpleDataProvider.handleElementRequest(uiEvent.getPayload());
-    }
-
-    @Override
-    public void startDataProvider() {
-    }
-
-    @Override
-    public void terminateCurrentRequest() {
-    }
-
-    @Override
-    public DataProvider getDataProvider() {
-        return simpleDataProvider;       // ВОТ ЭТО
-    }
+	@Override
+	public DataProvider getDataProvider() {
+		return simpleDataProvider;
+	}
 }

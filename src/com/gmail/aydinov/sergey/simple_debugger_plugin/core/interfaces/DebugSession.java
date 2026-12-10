@@ -5,5 +5,4 @@ package com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces;
  * {@link Runnable} so that the session can run in a separate thread.
  */
 public interface DebugSession extends Runnable {
-
 }

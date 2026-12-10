@@ -7,8 +7,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.DebuggerContext;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.InspectionSeanceCache;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.holder.DataProviderHolder;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.holder.PageableDataProviderHolder;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.provider.PageableDataProvider;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.provider.TerminableDataProvider;
@@ -18,20 +16,17 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.event.AbstractSimpleDebug
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.ui_event.UIEvent;
 
 public class PageableDataProviderHolderImpl implements PageableDataProviderHolder {
-
 	private final PageableDataProvider dataProvider;
 	private final int inspectionSeanceId;
 	private final Thread thread;
 	private final AtomicBoolean started = new AtomicBoolean(false);
 	private final AtomicBoolean stopped = new AtomicBoolean(false);
-
 	private final BlockingQueue<AbstractSimpleDebuggerEvent> eventsForProvider = new LinkedBlockingQueue<>();
 
 	public PageableDataProviderHolderImpl(PageableDataProvider dataProvider, int inspectionSeanceId) {
 		this.dataProvider = dataProvider;
 		this.inspectionSeanceId = inspectionSeanceId;
 		this.thread = new Thread(this::starter);
-		// this.thread.start();
 	}
 
 	@Override
@@ -49,21 +44,14 @@ public class PageableDataProviderHolderImpl implements PageableDataProviderHolde
 	@Override
 	public void stopDataProvider() {
 		stopped.set(true);
+		terminateCurrentRequest();
 		thread.interrupt();
 	}
-
-//	public Thread getThread() {
-//		return thread;
-//	}
 
 	@Override
 	public PageableDataProvider getDataProvider() {
 		return dataProvider;
 	}
-
-//	public BlockingQueue<AbstractSimpleDebuggerEvent> getEventsForProvider() {
-//		return eventsForProvider;
-//	}
 
 	@SuppressWarnings({ "unchecked", "unused" })
 	private void starter() {
@@ -72,7 +60,6 @@ public class PageableDataProviderHolderImpl implements PageableDataProviderHolde
 			AbstractSimpleDebuggerEvent abstractSimpleDebuggerUIEvent = null;
 			try {
 				abstractSimpleDebuggerUIEvent = eventsForProvider.poll(1, TimeUnit.SECONDS);
-				;
 			} catch (InterruptedException e) {
 				Thread.currentThread().interrupt();
 				break;
@@ -92,15 +79,12 @@ public class PageableDataProviderHolderImpl implements PageableDataProviderHolde
 					}
 				}
 			}
-
 		}
 	}
 
 	@Override
 	public void terminateCurrentRequest() {
 		if (dataProvider instanceof TerminableDataProvider terminableDataProvider)
-		terminableDataProvider.terminateCurrentRequest();
-
+			terminableDataProvider.terminateCurrentRequest();
 	}
-
 }

@@ -1,13 +1,14 @@
 /**
  * Events generated on the UI side of the Simple Debugger Plugin.
  * <p>
- * These events are used to notify UI components about user actions,
- * updates in the debugger interface, or requests for debugger operations.
+ * These events are used to notify UI components about user actions, updates in
+ * the debugger interface, or requests for debugger operations.
  * </p>
  *
  * <p>
  * Author: Sergei Aidinov &lt;sergey.aydinov@gmail.com&gt;<br>
- * LinkedIn: <a href="https://www.linkedin.com/in/sergei-aidinov/">https://www.linkedin.com/in/sergei-aidinov/</a>
+ * LinkedIn: <a href=
+ * "https://www.linkedin.com/in/sergei-aidinov/">https://www.linkedin.com/in/sergei-aidinov/</a>
  * </p>
  *
  * @since 1.0

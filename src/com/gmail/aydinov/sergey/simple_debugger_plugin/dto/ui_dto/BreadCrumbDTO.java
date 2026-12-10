@@ -3,14 +3,14 @@ package com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto;
 import java.util.Optional;
 
 public class BreadCrumbDTO {
-	
 	private final int breadCrumbOrder;
 	private final String description;
 	private final long objectId;
 	private final Optional<Integer> pageNumber;
 	private final boolean holdsHead;
-	
-	public BreadCrumbDTO(int breadCrumbOrder, String description, long objectId, Integer pageNumber,  boolean holdsHead) {
+
+	public BreadCrumbDTO(int breadCrumbOrder, String description, long objectId, Integer pageNumber,
+			boolean holdsHead) {
 		super();
 		this.breadCrumbOrder = breadCrumbOrder;
 		this.description = description;
@@ -26,7 +26,7 @@ public class BreadCrumbDTO {
 	public int getBreadCrumbOrder() {
 		return breadCrumbOrder;
 	}
-	
+
 	public Optional<Integer> getPageNumber() {
 		return pageNumber;
 	}
@@ -38,5 +38,4 @@ public class BreadCrumbDTO {
 	public long getObjectId() {
 		return objectId;
 	}
-
 }

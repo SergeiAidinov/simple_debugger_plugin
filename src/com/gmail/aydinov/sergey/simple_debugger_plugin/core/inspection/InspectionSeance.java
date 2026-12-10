@@ -20,7 +20,6 @@ import com.sun.jdi.StackFrame;
 import com.sun.jdi.event.BreakpointEvent;
 
 public class InspectionSeance {
-
 	private final StackFrame currentFrame;
 	private final BreakpointEvent breakpointEvent;
 	private final AbstractUIEvent initialSimpleDebuggerUIEvent;
@@ -41,19 +40,10 @@ public class InspectionSeance {
 		startInspectionProcedure();
 	}
 
-//	public List<PairDTO<Integer, String>> getBreadCrumbs() {
-//		List<PairDTO<Integer, String>> result = new ArrayList<PairDTO<Integer, String>>();
-//		for (BreadCrumb breadCrumb : inspectionSeanceCache.getBreadcrumbs().values()) {
-//			result.add(PairDTO.of(breadCrumb.getBreadCrumbOrder(), breadCrumb.getDescription()));
-//		}
-//		return result;
-//	}
-
 	public static boolean startInspectionSeanceForAnchorElement(AbstractUIEvent abstractSimpleDebuggerUIEvent,
 			StackFrame currentFrame, BreakpointEvent breakpointEvent) {
 		if (!alreadyStarted.compareAndSet(false, true))
 			return false;
-
 		new InspectionSeance(abstractSimpleDebuggerUIEvent, currentFrame, breakpointEvent);
 		return true;
 	}
@@ -77,17 +67,14 @@ public class InspectionSeance {
 			inspectionSeanceCache.getBreadcrumbs().clear();
 			alreadyStarted.set(false);
 		}
-
 	}
 
 	private class InspectionProcedure implements Runnable {
-
 		@Override
 		public void run() {
 			inspectionProcedure();
 		}
 
-		@SuppressWarnings("unchecked")
 		private boolean inspectionProcedure() {
 			debugEventCollector
 					.collectDebugEvent(new DebugEvent<Boolean>(SimpleDebuggerEventType.SET_RESUME_BUTTON_STATE, false));
@@ -96,7 +83,6 @@ public class InspectionSeance {
 				if (initialEventHandled) {
 					try {
 						uiEvent = uiEventCollector.takeUiEvent();
-						System.out.println("EVENT IN SEANCE: " + uiEvent);
 					} catch (InterruptedException e) {
 					}
 				} else {

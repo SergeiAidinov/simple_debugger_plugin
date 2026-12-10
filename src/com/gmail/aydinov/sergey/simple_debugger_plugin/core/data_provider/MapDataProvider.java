@@ -18,9 +18,9 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.UniversalElem
 import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.UniversalElementRepresentation.ValueCategory;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.inspection.InspectionHandlerContext;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.provider.DataProvider;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.provider.PageableDataProvider;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.provider.TerminableDataProvider;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.PairDTO;
+import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.TripletDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.BreadCrumbDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.InnerElementRepresentationDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.MapEntryDTO;
@@ -45,10 +45,8 @@ import com.sun.jdi.ThreadReference;
 import com.sun.jdi.Value;
 
 public final class MapDataProvider implements TerminableDataProvider {
-
 	private final UniversalElementRepresentation mapRepresentation;
 	private final InspectionHandlerContext inspectionHandlerContext;
-
 	private final NavigableMap<Integer, Map.Entry<Value, Value>> mapElements = new ConcurrentSkipListMap<>();
 	private final DebugEventCollector debugEventCollector = SimpleDebuggerEventCollector.instance();
 	private final AtomicInteger order = new AtomicInteger(0);
@@ -61,15 +59,15 @@ public final class MapDataProvider implements TerminableDataProvider {
 	private Integer pageNumber = null;
 	private volatile String totalPages = "calculating...";
 	private volatile String totalEntries = "calculating...";
-
 	private InitializationState initState = InitializationState.NOT_STARTED;
 	private final AtomicBoolean allElementsLoaded = new AtomicBoolean(false);
-	private final AtomicBoolean readingStarted = new AtomicBoolean(false);
+	private final AtomicBoolean readingInProgress = new AtomicBoolean(false);
 	private final AtomicBoolean currentRequestActive = new AtomicBoolean(true);
 	private long dataProviderHolderId;
 
-	public MapDataProvider(UniversalElementRepresentation mapRepresentation,
+	public MapDataProvider(long id, UniversalElementRepresentation mapRepresentation,
 			InspectionHandlerContext inspectionHandlerContext) {
+		dataProviderHolderId = id;
 		this.mapRepresentation = mapRepresentation;
 		this.inspectionHandlerContext = inspectionHandlerContext;
 	}
@@ -84,6 +82,7 @@ public final class MapDataProvider implements TerminableDataProvider {
 			this.pageNumber = 0;
 		else
 			this.pageNumber = pageNumber;
+		currentRequestActive.set(true);
 		DataProvider.jdiAccessLock.lock();
 		try {
 			if (initState == InitializationState.NOT_STARTED) {
@@ -98,19 +97,18 @@ public final class MapDataProvider implements TerminableDataProvider {
 		}
 		DataProvider.jdiAccessLock.lock();
 		try {
-			if (readingStarted.compareAndSet(false, true))
+			if (readingInProgress.compareAndSet(false, true))
 				iterateThroughMap();
 		} finally {
 			DataProvider.jdiAccessLock.unlock();
 		}
-		currentRequestActive.set(true);
 		NavigableMap<Integer, Entry<Value, Value>> selectedItems = waitForPageLoading();
-
+		if (!currentRequestActive.get())
+			return;
 		MapPageDTO<InnerElementRepresentationDTO, InnerElementRepresentationDTO> page = createPageOfMap(
 				mapRepresentation, selectedItems);
 		List<PairDTO<Integer, BreadCrumbDTO>> breadCrumbs = inspectionHandlerContext.getInspectionSeanceCache()
 				.groupBreadCrumbsintoPairs();
-
 		page.setBreadcrumbs(breadCrumbs);
 		debugEventCollector.collectDebugEvent(new DebugEvent<>(
 				SimpleDebuggerEventTypes.SimpleDebuggerEventType.DISPLAY_PAGE_OF_INSPECTABLE_MAP, page));
@@ -119,39 +117,48 @@ public final class MapDataProvider implements TerminableDataProvider {
 	}
 
 	private void iterateThroughMap() {
-		if (allElementsLoaded.get()) return;
+		if (allElementsLoaded.get())
+			return;
 		new Thread(() -> {
-			while (true) {
-				Value hasNextVal = null;
-				DataProvider.jdiAccessLock.lock();
-				try {
-					hasNextVal = iterator.invokeMethod(thread, hasNextMethod, Collections.emptyList(),
-							ObjectReference.INVOKE_SINGLE_THREADED);
-					if (!(hasNextVal instanceof BooleanValue bv) || !bv.value())
+			try {
+				while (currentRequestActive.get()) {
+					DataProvider.jdiAccessLock.lock();
+					try {
+						final Value hasNextVal = iterator.invokeMethod(thread, hasNextMethod, Collections.emptyList(),
+								ObjectReference.INVOKE_SINGLE_THREADED);
+						if (!(hasNextVal instanceof BooleanValue bv))
+							break;
+						if (!bv.value()) {
+							allElementsLoaded.set(true);
+							break;
+						}
+						final Value key = iterator.invokeMethod(thread, nextMethod, Collections.emptyList(),
+								ObjectReference.INVOKE_SINGLE_THREADED);
+						final Value value = mapRepresentation.getObjectReference().invokeMethod(thread, getMethod,
+								Collections.singletonList(key), ObjectReference.INVOKE_SINGLE_THREADED);
+						if (key instanceof ObjectReference keyObjectReference)
+							inspectionHandlerContext.getInspectionSeanceCache().getLoadedPieces()
+									.put(keyObjectReference.uniqueID(), keyObjectReference);
+						if (value instanceof ObjectReference valueObjectReference)
+							inspectionHandlerContext.getInspectionSeanceCache().getLoadedPieces()
+									.put(valueObjectReference.uniqueID(), valueObjectReference);
+						final int index = order.getAndIncrement();
+						mapElements.put(index, new AbstractMap.SimpleEntry<>(key, value));
+					} catch (Exception e) {
 						break;
-					Value key = iterator.invokeMethod(thread, nextMethod, Collections.emptyList(),
-							ObjectReference.INVOKE_SINGLE_THREADED);
-					Value value = mapRepresentation.getObjectReference().invokeMethod(thread, getMethod, List.of(key),
-							ObjectReference.INVOKE_SINGLE_THREADED);
-					if (key instanceof ObjectReference keyObjectReference)
-						inspectionHandlerContext.getInspectionSeanceCache().getLoadedPieces()
-								.put(keyObjectReference.uniqueID(), keyObjectReference);
-					if (value instanceof ObjectReference valueObjectReference)
-						inspectionHandlerContext.getInspectionSeanceCache().getLoadedPieces()
-								.put(valueObjectReference.uniqueID(), valueObjectReference);
-
-					final int index = order.getAndIncrement();
-					mapElements.put(index, new AbstractMap.SimpleEntry<>(key, value));
-				} catch (Exception e) {
-				} finally {
-					DataProvider.jdiAccessLock.unlock();
+					} finally {
+						DataProvider.jdiAccessLock.unlock();
+					}
 				}
+				if (allElementsLoaded.get()) {
+					totalEntries = String.valueOf(mapElements.size());
+					final int total = Integer.parseInt(totalEntries);
+					final int pages = (total + DebugUtils.PAGE_SIZE - 1) / DebugUtils.PAGE_SIZE;
+					totalPages = String.valueOf(pages);
+				}
+			} finally {
+				readingInProgress.set(false);
 			}
-			allElementsLoaded.set(true);
-			totalEntries = String.valueOf(mapElements.size());
-			int total = Integer.parseInt(totalEntries);
-			int pages = (total + DebugUtils.PAGE_SIZE - 1) / DebugUtils.PAGE_SIZE;
-			totalPages = String.valueOf(pages);
 		}).start();
 	}
 
@@ -197,7 +204,6 @@ public final class MapDataProvider implements TerminableDataProvider {
 		if (!(iteratorValue instanceof ObjectReference iterator))
 			return false;
 		this.iterator = iterator;
-
 		iteratorType = (ClassType) this.iterator.referenceType();
 		hasNextMethod = iteratorType.concreteMethodByName("hasNext", "()Z");
 		nextMethod = iteratorType.concreteMethodByName("next", "()Ljava/lang/Object;");
@@ -214,40 +220,37 @@ public final class MapDataProvider implements TerminableDataProvider {
 		for (Integer order : sortedIndexes) {
 			Value keyValue = selectedItems.get(order).getKey();
 			Value valueValue = selectedItems.get(order).getValue();
-			if ((keyValue instanceof ObjectReference keyReference)
-					&& (valueValue instanceof ObjectReference valueReference)) {
-				List<UniversalElementRepresentation> keySubordinates = populateSubordinatesElements(keyReference);
-				List<UniversalElementRepresentation> valueSubordinates = populateSubordinatesElements(valueReference);
+			if ((keyValue == null || keyValue instanceof ObjectReference)
+					&& (valueValue == null || valueValue instanceof ObjectReference)) {
+				ObjectReference keyReference = (ObjectReference) keyValue;
+				ObjectReference valueReference = (ObjectReference) valueValue;
+				List<UniversalElementRepresentation> keySubordinates = keyReference == null ? Collections.emptyList()
+						: populateSubordinatesElements(keyReference);
+				List<UniversalElementRepresentation> valueSubordinates = valueReference == null
+						? Collections.emptyList()
+						: populateSubordinatesElements(valueReference);
 				List<InnerElementRepresentationDTO> keyEntries = keySubordinates.stream()
 						.map(e -> InnerElementRepresentationDTO.InnerElementRepresentationDTOFactory.fromElement(e))
 						.toList();
 				List<InnerElementRepresentationDTO> valueEntries = valueSubordinates.stream()
 						.map(e -> InnerElementRepresentationDTO.InnerElementRepresentationDTOFactory.fromElement(e))
 						.toList();
-				String keyValueText = DebugUtils.getObjectReferenceValueAsString(keyReference) + " ("
-						+ keyReference.type().name() + ", id=" + keyReference.uniqueID() + ")";
+				String keyValueText = keyReference == null ? "<null>"
+						: DebugUtils.getObjectReferenceValueAsString(keyReference) + " (" + keyReference.type().name()
+								+ ", id=" + keyReference.uniqueID() + ")";
 				ValueCategory keyCategory = DebugUtils.determineValueCategory(keyValue);
 				ValueCategory valueCategory = DebugUtils.determineValueCategory(valueValue);
-				String valueValueText = DebugUtils.getObjectReferenceValueAsString(valueReference) + " (id="
-						+ valueReference.uniqueID() + ")";
+				String valueValueText = valueReference == null ? "<null>"
+						: DebugUtils.getObjectReferenceValueAsString(valueReference) + " (id="
+								+ valueReference.uniqueID() + ")";
 				collectionElements.put(
-				        new MapEntryDTO(
-				                null,
-				                keyValueText,
-				                keyReference.uniqueID(),
-				                keyCategory,
-				                keyEntries,
-				                keyReference.type().name()
-				        ),
-				        new MapEntryDTO(
-				                DebugUtils.getObjectReferenceValueAsString(keyReference),
-				                valueValueText,
-				                valueReference.uniqueID(),
-				                valueCategory,
-				                valueEntries,
-				                valueReference.type().name()
-				        )
-				);
+						new MapEntryDTO(null, keyValueText, keyReference == null ? -1L : keyReference.uniqueID(),
+								keyCategory, keyEntries, keyReference == null ? null : keyReference.type().name()),
+						new MapEntryDTO(
+								keyReference == null ? "<null>"
+										: DebugUtils.getObjectReferenceValueAsString(keyReference),
+								valueValueText, valueReference == null ? -1L : valueReference.uniqueID(), valueCategory,
+								valueEntries, valueReference == null ? null : valueReference.type().name()));
 			}
 		}
 		int fromIndex = pageNumber * DebugUtils.PAGE_SIZE;
@@ -270,25 +273,24 @@ public final class MapDataProvider implements TerminableDataProvider {
 			pageNumber = 0;
 		NavigableMap<Integer, Entry<Value, Value>> selectedItems = Collections.emptyNavigableMap();
 		int lastSentPageNumber = -1;
-
 		while (currentRequestActive.get()) {
 			selectedItems = mapElements.subMap(pageNumber * DebugUtils.PAGE_SIZE, true,
 					pageNumber * DebugUtils.PAGE_SIZE + DebugUtils.PAGE_SIZE, false);
 			if (selectedItems.size() == DebugUtils.PAGE_SIZE)
 				return selectedItems;
-
 			if (allElementsLoaded.get())
 				return selectedItems;
 			try {
 				Thread.sleep(250);
 			} catch (InterruptedException ignored) {
+				Thread.currentThread().interrupt();
+				break;
 			}
 			if (((mapElements.size() / DebugUtils.PAGE_SIZE) > lastSentPageNumber)
 					&& ((mapElements.size() / DebugUtils.PAGE_SIZE) < pageNumber)) {
 				debugEventCollector.collectDebugEvent(new DebugEvent<>(SimpleDebuggerEventType.SHOW_LOADING_POPUP,
-						// TODO: Replace this workaround with a proper solution
-						PairDTO.of("Loading page: " + (mapElements.size() / DebugUtils.PAGE_SIZE), Long.valueOf(mapElements.size() / DebugUtils.PAGE_SIZE))
-						));
+						TripletDTO.of("Loading page: " + (mapElements.size() / DebugUtils.PAGE_SIZE),
+								mapElements.size() / DebugUtils.PAGE_SIZE, dataProviderHolderId)));
 				lastSentPageNumber = mapElements.size() / DebugUtils.PAGE_SIZE;
 			}
 		}
@@ -296,7 +298,6 @@ public final class MapDataProvider implements TerminableDataProvider {
 	}
 
 	public List<UniversalElementRepresentation> populateSubordinatesElements(ObjectReference objRef) {
-
 		if (objRef == null)
 			return Collections.emptyList();
 		List<UniversalElementRepresentation> subordinates = new ArrayList<>();
@@ -304,7 +305,6 @@ public final class MapDataProvider implements TerminableDataProvider {
 		try {
 			ReferenceType refType = objRef.referenceType();
 			for (Method method : refType.allMethods()) {
-
 				if (DebugUtils.shouldSkipMethod(method))
 					continue;
 				List<String> args = method.argumentTypeNames();
@@ -353,18 +353,10 @@ public final class MapDataProvider implements TerminableDataProvider {
 	@Override
 	public void terminateCurrentRequest() {
 		currentRequestActive.set(false);
-
 	}
-
-//	@Override
-//	public void setDataProviderHolderId(long id) {
-//		dataProviderHolderId = id;
-//
-//	}
 
 	@Override
 	public long getDataProviderHolderId() {
 		return dataProviderHolderId;
 	}
-
 }

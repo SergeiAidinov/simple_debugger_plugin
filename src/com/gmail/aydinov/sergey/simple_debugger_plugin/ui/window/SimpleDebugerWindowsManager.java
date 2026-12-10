@@ -2,50 +2,35 @@ package com.gmail.aydinov.sergey.simple_debugger_plugin.ui.window;
 
 import java.io.InputStream;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Queue;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Display;
 
-import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.AbstractElementRepresentation.Tag;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.DebuggerContext;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.DebuggerContext.SimpleDebuggerStatus;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.PairDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.TripletDTO;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.InnerElementRepresentationDTO;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.inspection.ArrayPageDTO;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.inspection.MapPageDTO;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.inspection.UserObjectInspectionDTO;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.inspection.UserObjectPageDTO;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.event.SimpleDebuggerEventTypes;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.SimpleDebuggerEventTypes.SimpleDebuggerEventType;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.collectors.SimpleDebuggerEventCollector;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.debug_event.AbstractDebugEvent;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.event.debug_event.DebugEvent;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.logging.SimpleDebuggerLogger;
 
 public class SimpleDebugerWindowsManager implements Runnable {
-
 	private static SimpleDebugerWindowsManager INSTANCE;
-
 	private MainWindow mainWindow;
 	private UniversalInspectorWindow universalInspectorWindow;
-//	private final Queue<Tag> tagQueue = new LinkedList();
-
-	/** Минимальный ресурсный источник: карта с изображениями */
+	/** Minimal resource source: a map of images */
 	public final Map<String, PairDTO<Image, String>> icons;
 
 	private SimpleDebugerWindowsManager() {
 		Map<String, PairDTO<Image, String>> iconsTemp = new HashMap<>();
 		List<TripletDTO<String, String, String>> namesAndPaths = List.of(
 				TripletDTO.of("interface", "/icons/interface.png", "interface"),
-				TripletDTO.of("class", "/icons/class.png", "class"), 
-				TripletDTO.of("enum", "/icons/enum.png", "enum"),
+				TripletDTO.of("class", "/icons/class.png", "class"), TripletDTO.of("enum", "/icons/enum.png", "enum"),
 				TripletDTO.of("fieldIcon", "/icons/field.png", "non-static field"),
 				TripletDTO.of("debugger", "/icons/icon.png", "debugger_icon"),
 				TripletDTO.of("inspection_seance", "/icons/inspection_icon.png", "inspection_seance_icon"),
@@ -76,7 +61,7 @@ public class SimpleDebugerWindowsManager implements Runnable {
 	}
 
 	/**
-	 * Загружает изображение один раз и кладёт его в карту
+	 * Loads an image once and stores it in the map.
 	 */
 	public Image loadIcon(String path) {
 		Image image = null;
@@ -97,23 +82,17 @@ public class SimpleDebugerWindowsManager implements Runnable {
 	 * blocks when no events are available and will only stop if the thread is
 	 * interrupted.
 	 */
-	@SuppressWarnings("unchecked")
 	private void dispatchEventToWindow() {
 		Display display = Display.getDefault();
-
 		while (!DebuggerContext.context().isInTerminalState()) {
 			AtomicReference<AbstractDebugEvent> eventReference = new AtomicReference<AbstractDebugEvent>();
-
 			try {
 				eventReference.set(SimpleDebuggerEventCollector.instance().takeDebugEvent());
-
 			} catch (InterruptedException e) {
 				e.printStackTrace();
 			}
-
 			if (eventReference.get() == null)
 				continue;
-
 			SimpleDebuggerLogger.info("SimpleDebugEvent: " + eventReference.get());
 			if (eventReference.get().getType().equals(SimpleDebuggerEventType.SET_RESUME_BUTTON_STATE)) {
 				mainWindow.handleDebugEvent(eventReference.get());
@@ -123,53 +102,32 @@ public class SimpleDebugerWindowsManager implements Runnable {
 				mainWindow.handleDebugEvent(eventReference.get());
 				continue;
 			}
-
 			if (DebuggerContext.context().getStatus().equals(SimpleDebuggerStatus.DEBUG_SESSION_RUNNING)) {
 				mainWindow.handleDebugEvent(eventReference.get());
-			} else if (DebuggerContext.context().getStatus().equals(SimpleDebuggerStatus.INSPECTION_SEANCE_RUNNING))  {
+			} else if (DebuggerContext.context().getStatus().equals(SimpleDebuggerStatus.INSPECTION_SEANCE_RUNNING)) {
 				display.asyncExec(() -> {
-					// создаём новое окно только если его нет
+					// Create a new window only if one does not already exist.
 					if (universalInspectorWindow == null || universalInspectorWindow.getShell().isDisposed()) {
 						universalInspectorWindow = UniversalInspectorWindow.getInstance();
-						// tagQueue.offer(finalNewAnchorTag);
 						universalInspectorWindow.open();
 					}
-
 					universalInspectorWindow.handleDebugEvent(eventReference.get());
 				});
-
-//			} else {
-//				System.out.println("Ignored!!!");
 			}
 		}
-		if (Objects.nonNull(universalInspectorWindow)) universalInspectorWindow.close();
-		if (Objects.nonNull(mainWindow)) mainWindow.close();
+		if (Objects.nonNull(universalInspectorWindow))
+			universalInspectorWindow.close();
+		if (Objects.nonNull(mainWindow))
+			mainWindow.close();
 	}
 
 	/**
-	 * Возвращает или создаёт главное окно
+	 * Returns the main window or creates it if necessary.
 	 */
 	public synchronized MainWindow getOrCreateMainWindow() {
 		if (DebuggerContext.context().isInTerminalState())
 			return null;
 		this.mainWindow = MainWindow.getOrCreateMainWindow();
 		return this.mainWindow;
-	}
-
-	public UniversalInspectorWindow getUniversalInspectorWindowFor(
-			InnerElementRepresentationDTO innerElementRepresentationDTO) {
-		if (DebuggerContext.context().isInTerminalState())
-			return null;
-		this.universalInspectorWindow = UniversalInspectorWindow.getInstance();
-		return this.universalInspectorWindow;
-	}
-
-	public UniversalInspectorWindow getUniversalInspectorWindow() {
-		return universalInspectorWindow;
-	}
-
-	public void setManageableCollectionInspectorWindow(UniversalInspectorWindow universalInspectorWindow) {
-		this.universalInspectorWindow = universalInspectorWindow;
-
 	}
 }

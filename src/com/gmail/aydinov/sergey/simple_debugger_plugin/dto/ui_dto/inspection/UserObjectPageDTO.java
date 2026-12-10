@@ -4,38 +4,32 @@ import java.util.List;
 import java.util.Objects;
 
 import com.gmail.aydinov.sergey.simple_debugger_plugin.abstraction.AbstractElementRepresentation.Tag;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.core.inspection.NavigationHistoryStep;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.PairDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.BreadCrumbDTO;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.InnerElementRepresentationDTO;
 
 public class UserObjectPageDTO extends AbstractInspectionDTO {
+	private final String classType;
+	private List<InnerElementRepresentationDTO> entries;
 
-    private final String classType;
-    private List<InnerElementRepresentationDTO> entries;
+	private UserObjectPageDTO(Builder builder) {
+		super(builder.anchorTag, builder.elementName, builder.elementType, builder.breadcrumbs, builder.objectId);
+		this.classType = builder.classType;
+		this.entries = builder.entries;
+	}
 
-    private UserObjectPageDTO(Builder builder) {
-        super(
-            builder.anchorTag,
-            builder.elementName,
-            builder.elementType,
-            builder.breadcrumbs,
-            builder.objectId
-        );
-        this.classType = builder.classType;
-        this.entries = builder.entries;
-    }
+	public String getClassType() {
+		return classType;
+	}
 
-    public String getClassType() { return classType; }
-    public List<InnerElementRepresentationDTO> getEntries() { return entries; }
-    
+	public List<InnerElementRepresentationDTO> getEntries() {
+		return entries;
+	}
 
-    @Override
+	@Override
 	public String toString() {
 		return "UserObjectPageDTO [classType=" + classType + ", entries=" + entries + "]";
 	}
-    
-    
 
 	@Override
 	public int hashCode() {
@@ -54,27 +48,56 @@ public class UserObjectPageDTO extends AbstractInspectionDTO {
 		return Objects.equals(classType, other.classType) && Objects.equals(entries, other.entries);
 	}
 
-	public static Builder builder() { return new Builder(); }
+	public static Builder builder() {
+		return new Builder();
+	}
 
-    public static class Builder {
-        private Long objectId;
+	public static class Builder {
+		private Long objectId;
 		private String elementName;
-        private String elementType;
-        private String classType;
-        private List<InnerElementRepresentationDTO> entries;
-        private Tag anchorTag;
-        private List<PairDTO<Integer, BreadCrumbDTO>> breadcrumbs = List.of(); // по умолчанию пустой список
+		private String elementType;
+		private String classType;
+		private List<InnerElementRepresentationDTO> entries;
+		private Tag anchorTag;
+		private List<PairDTO<Integer, BreadCrumbDTO>> breadcrumbs = List.of();
 
-        public Builder elementName(String name) { this.elementName = name; return this; }
-        public Builder elementType(String type) { this.elementType = type; return this; }
-        public Builder classType(String classType) { this.classType = classType; return this; }
-        public Builder entries(List<InnerElementRepresentationDTO> fields) { this.entries = fields; return this; }
-        public Builder anchorTag(Tag tag) { this.anchorTag = tag; return this; }
-        public Builder breadcrumbs(List<PairDTO<Integer, BreadCrumbDTO>> breadcrumbs) { this.breadcrumbs = breadcrumbs; return this; }
-        public Builder objectId(Long objectId) {this.objectId = objectId; return this;}
+		public Builder elementName(String name) {
+			this.elementName = name;
+			return this;
+		}
 
-        public UserObjectPageDTO build() {
-            return new UserObjectPageDTO(this);
-        }
-    }
+		public Builder elementType(String type) {
+			this.elementType = type;
+			return this;
+		}
+
+		public Builder classType(String classType) {
+			this.classType = classType;
+			return this;
+		}
+
+		public Builder entries(List<InnerElementRepresentationDTO> fields) {
+			this.entries = fields;
+			return this;
+		}
+
+		public Builder anchorTag(Tag tag) {
+			this.anchorTag = tag;
+			return this;
+		}
+
+		public Builder breadcrumbs(List<PairDTO<Integer, BreadCrumbDTO>> breadcrumbs) {
+			this.breadcrumbs = breadcrumbs;
+			return this;
+		}
+
+		public Builder objectId(Long objectId) {
+			this.objectId = objectId;
+			return this;
+		}
+
+		public UserObjectPageDTO build() {
+			return new UserObjectPageDTO(this);
+		}
+	}
 }

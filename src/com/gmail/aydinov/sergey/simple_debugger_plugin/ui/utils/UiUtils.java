@@ -1,6 +1,5 @@
 package com.gmail.aydinov.sergey.simple_debugger_plugin.ui.utils;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -22,16 +21,14 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.details.UserIn
 import com.gmail.aydinov.sergey.simple_debugger_plugin.ui.window.SimpleDebugerWindowsManager;
 
 public class UiUtils {
-	
 	public static String GAP = "  ";
 	public static String SEPARATOR = "---------------------------------------------- \n";
-	
 	private static final Set<String> JAVA_STANDARD_TYPES = Set.of("int", "long", "short", "byte", "float", "double",
 			"boolean", "char", "java.lang.Integer", "java.lang.Long", "java.lang.Short", "java.lang.Byte",
 			"java.lang.Float", "java.lang.Double", "java.lang.Boolean", "java.lang.Character", "java.lang.String");
-	
+
 	/**
-	 * Преобразование строки в нужный примитив / объект
+	 * Converts a string to the required primitive or object type.
 	 */
 	public static Object convertToType(String value, String type) {
 		try {
@@ -45,97 +42,81 @@ public class UiUtils {
 			case "boolean", "java.lang.Boolean" -> Boolean.parseBoolean(value);
 			case "char", "java.lang.Character" -> value.length() > 0 ? value.charAt(0) : '\0';
 			case "java.lang.String" -> value;
-			default -> value; // fallback для неизвестных типов
+			default -> value; // Fallback for unknown types.
 			};
 		} catch (Exception e) {
-			return value; // если не удалось преобразовать, оставляем как строку
+			return value; // If conversion fails, keep the value as a string.
 		}
 	}
-	
+
 	public static boolean isStandartJavaType(String type) {
 		return JAVA_STANDARD_TYPES.contains(type);
 	}
-	
+
 	public static Image getIcon(InnerElementRepresentationDTO dto) {
-
-	    if (dto == null) {
-	        return null;
-	    }
-
-	    ValueCategory category = dto.getValueCategory();
-	    if (category == null) {
-	        return null;
-	    }
-
-	    // 1. Коллекции и Map
-	    if (category == ValueCategory.COLLECTION || category == ValueCategory.MAP) {
-	        return SimpleDebugerWindowsManager.instance()
-	                .icons.get("lens")
-	                .getFirst();
-	    }
-
-	    // 2. Только пользовательские объекты
-	    if (category != ValueCategory.USER_OBJECT) {
-	        return null;
-	    }
-
-	    // 3. Только поля (не локальные переменные, не методы)
-	    UniversalElementType type = dto.getElementType();
-	    if (type != UniversalElementType.FIELD) {
-	        return null;
-	    }
-
-	    // 4. Значение должно быть инициализировано
-	    if (dto.getValue() == null) {
-	        return null;
-	    }
-
-	    // 5. Исключаем стандартные типы Java (Integer, String и т.д.)
-	    if (UiUtils.isStandartJavaType(dto.getTypeOrReturnType())) {
-	        return null;
-	    }
-
-	    return SimpleDebugerWindowsManager.instance()
-	            .icons.get("inspectIcon")
-	            .getFirst();
+		if (dto == null) {
+			return null;
+		}
+		ValueCategory category = dto.getValueCategory();
+		if (category == null) {
+			return null;
+		}
+		// 1. Collections and maps
+		if (category == ValueCategory.COLLECTION || category == ValueCategory.MAP) {
+			return SimpleDebugerWindowsManager.instance().icons.get("lens").getFirst();
+		}
+		// 2. User-defined objects only
+		if (category != ValueCategory.USER_OBJECT) {
+			return null;
+		}
+		// 3. Fields only (not local variables or methods)
+		UniversalElementType type = dto.getElementType();
+		if (type != UniversalElementType.FIELD) {
+			return null;
+		}
+		// 4. The value must be initialized
+		if (dto.getValue() == null) {
+			return null;
+		}
+		// 5. Exclude standard Java types (Integer, String, etc.)
+		if (UiUtils.isStandartJavaType(dto.getTypeOrReturnType())) {
+			return null;
+		}
+		return SimpleDebugerWindowsManager.instance().icons.get("inspectIcon").getFirst();
 	}
-	
+
 	public static Image getTypeIcon(InnerElementRepresentationDTO dto) {
-	    if (dto == null || dto.getElementType() == UniversalElementType.REFERENCE)
-	        return null; // REFERENCE не отображаем
-
-	    String key = switch (dto.getElementType()) {
-	        case INTERFACE -> "interface";
-	        case CLASS -> "class";
-	        case METHOD -> dto.isStatic() ? "static_method" : "method";
-	        case FIELD -> dto.isStatic() ? "static_field" : "fieldIcon";
-	        case LOCAL_VARIABLE -> "variableIcon";
-	        case ENUM -> "enum";
-	        default -> "unknown";
-	    };
-
-	    PairDTO<Image, String> pair = SimpleDebugerWindowsManager.instance().icons.get(key);
-	    return pair != null ? pair.getFirst() : null;
+		if (dto == null || dto.getElementType() == UniversalElementType.REFERENCE)
+			return null; // REFERENCE elements are not displayed.
+		String key = switch (dto.getElementType()) {
+		case INTERFACE -> "interface";
+		case CLASS -> "class";
+		case METHOD -> dto.isStatic() ? "static_method" : "method";
+		case FIELD -> dto.isStatic() ? "static_field" : "fieldIcon";
+		case LOCAL_VARIABLE -> "variableIcon";
+		case ENUM -> "enum";
+		default -> "unknown";
+		};
+		PairDTO<Image, String> pair = SimpleDebugerWindowsManager.instance().icons.get(key);
+		return pair != null ? pair.getFirst() : null;
 	}
-	
+
 	public static PairDTO<Image, String> getTypeTooltip(InnerElementRepresentationDTO dto) {
-        if (dto == null) return null;
+		if (dto == null)
+			return null;
+		String key = switch (dto.getElementType()) {
+		case INTERFACE -> "interface";
+		case CLASS -> "class";
+		case METHOD -> dto.isStatic() ? "static_method" : "method";
+		case FIELD -> dto.isStatic() ? "static_field" : "fieldIcon";
+		case LOCAL_VARIABLE -> "variableIcon";
+		case ENUM -> "enum";
+		default -> "unknown";
+		};
+		return SimpleDebugerWindowsManager.instance().icons.getOrDefault(key,
+				SimpleDebugerWindowsManager.instance().icons.get("unknown"));
+	}
 
-        String key = switch (dto.getElementType()) {
-            case INTERFACE -> "interface";
-            case CLASS -> "class";
-            case METHOD -> dto.isStatic() ? "static_method" : "method";
-            case FIELD -> dto.isStatic() ? "static_field" : "fieldIcon";
-            case LOCAL_VARIABLE -> "variableIcon";
-            case ENUM -> "enum";
-            default -> "unknown";
-        };
-
-        return SimpleDebugerWindowsManager.instance()
-                .icons.getOrDefault(key,
-                        SimpleDebugerWindowsManager.instance().icons.get("unknown"));
-    }
-	
 	public static Point adjustToScreen(Composite root, Point desiredLocation, Point popupSize) {
 		Display display = root.getDisplay();
 		Rectangle screen = display.getPrimaryMonitor().getClientArea();
@@ -155,28 +136,22 @@ public class UiUtils {
 		}
 		return new Point(x, y);
 	}
-	
+
 	public static String buildUserObjectText(UserInstanceDetailsDTO dto) {
 		StringBuilder info = new StringBuilder();
-
 		info.append("Field name: ").append(dto.getFieldName()).append("\n");
 		info.append("Field type: ").append(dto.getTypeName()).append("\n\n");
-
 		info.append("INFO:\nFields:\n");
 		addGroupOfElements(info, dto.getInnerElementsByGroups().get(1), List.of("name: ", "type: ", "value: "));
-
 		info.append("Methods:\n");
 		addGroupOfElements(info, dto.getInnerElementsByGroups().get(2), List.of("name: ", "return type: ", ""));
-
 		info.append("Others:\n");
 		addGroupOfElements(info, dto.getInnerElementsByGroups().get(3), List.of("name: ", "type: ", "value: "));
-
 		return info.toString();
 	}
 
 	private static void addGroupOfElements(StringBuilder stringBuilder, List<UserElementDetailDTO> list,
 			List<String> markers) {
-
 		for (int outer = 0; outer < list.size(); outer++) {
 			UserElementDetailDTO innerElement = list.get(outer);
 			for (int i = 0; i < markers.size(); i++) {
@@ -197,7 +172,7 @@ public class UiUtils {
 		}
 		stringBuilder.append(SEPARATOR + "\n");
 	}
-	
+
 	public static int getColumnIndexAtPoint(Table table, int x) {
 		int offset = 0;
 		for (int i = 0; i < table.getColumnCount(); i++) {
@@ -213,10 +188,6 @@ public class UiUtils {
 				.fromElement(UniversalElementRepresentation.builder().elementName(dto.getFieldName())
 						.elementType(UniversalElementType.FIELD).value(dto.toString())
 						.valueCategory(ValueCategory.USER_OBJECT).uniqueId(dto.getTag().getUniqueId())
-						.parentUniqueId(dto.getTag().getParentId())
-						.objectId(dto.getObjectId())
-						// .level(dto.)
-						.build());
+						.parentUniqueId(dto.getTag().getParentId()).objectId(dto.getObjectId()).build());
 	}
-
 }

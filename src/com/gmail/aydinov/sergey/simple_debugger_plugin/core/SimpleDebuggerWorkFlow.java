@@ -21,10 +21,8 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.Breakpoin
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.DebugSession;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.core.interfaces.OnWorkflowReadyListener;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.SimpleDebuggerEventTypes.SimpleDebuggerEventType;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.event.collectors.DebugEventCollector;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.collectors.SimpleDebuggerEventCollector;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.debug_event.DebugEvent;
-import com.gmail.aydinov.sergey.simple_debugger_plugin.event.ui_event.UIEvent;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.logging.SimpleDebuggerLogger;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.ui.window.MainWindow;
 import com.gmail.aydinov.sergey.simple_debugger_plugin.ui.window.SimpleDebugerWindowsManager;
@@ -81,8 +79,9 @@ import com.sun.jdi.request.EventRequestManager;
  * @see TargetApplicationRepresentation
  */
 public class SimpleDebuggerWorkFlow {
-
+	@SuppressWarnings("unused")
 	private final IBreakpointManager breakpointManager; // do NOT remove
+	@SuppressWarnings("unused")
 	private final BreakpointSubscriberRegistrar breakpointListener; // do NOT remove
 
 	private SimpleDebuggerWorkFlow(IBreakpointManager breakpointManager,
@@ -108,70 +107,68 @@ public class SimpleDebuggerWorkFlow {
 		startBreakpointMonitor();
 		TargetVirtualMachineRepresentation.getInstance().getVirtualMachine().resume();
 		try {
-		while (DebuggerContext.context().isRunning()) {
-			TargetApplicationRepresentation.getInstance().takeSnapshotOfTargetApplication(
-					TargetVirtualMachineRepresentation.getInstance().getVirtualMachine(), null);
-			TargetApplicationBreakpointRepresentation.getInstance().refreshBreakpoints();
-
-			EventSet eventSet = null;
-			try {
-				eventSet = TargetVirtualMachineRepresentation.getInstance().getVirtualMachine().eventQueue().remove();
-			} catch (InterruptedException ignored) {
-			} catch (com.sun.jdi.VMDisconnectedException e) {
-				SimpleDebuggerLogger.info("VM disconnected, exiting debug loop.");
-				break;
-			}
-
-			if (Objects.isNull(eventSet))
-				continue;
-
-			for (Event event : eventSet) {
-				if (DebuggerContext.context().getStatus().equals(SimpleDebuggerStatus.DEBUGGER_STOPPED))
+			while (DebuggerContext.context().isRunning()) {
+				TargetApplicationRepresentation.getInstance().takeSnapshotOfTargetApplication(
+						TargetVirtualMachineRepresentation.getInstance().getVirtualMachine(), null);
+				TargetApplicationBreakpointRepresentation.getInstance().refreshBreakpoints();
+				EventSet eventSet = null;
+				try {
+					eventSet = TargetVirtualMachineRepresentation.getInstance().getVirtualMachine().eventQueue()
+							.remove();
+				} catch (InterruptedException ignored) {
+				} catch (com.sun.jdi.VMDisconnectedException e) {
+					SimpleDebuggerLogger.info("VM disconnected, exiting debug loop.");
 					break;
-				if (event instanceof ClassPrepareEvent classPrepareEvent) {
-					TargetApplicationBreakpointRepresentation.getInstance()
-							.onClassPrepared(classPrepareEvent.referenceType());
-					TargetApplicationBreakpointRepresentation.getInstance().refreshBreakpoints();
-				} else if (event instanceof BreakpointEvent) {
-					DebugSession debugSession = new DebugSessionImpl(event);
-					Thread sessionThread = new Thread(debugSession);
-					sessionThread.setDaemon(true);
-					sessionThread.start();
-					try {
-						sessionThread.join();
-					} catch (InterruptedException ignored) {
+				}
+				if (Objects.isNull(eventSet))
+					continue;
+				for (Event event : eventSet) {
+					if (DebuggerContext.context().getStatus().equals(SimpleDebuggerStatus.DEBUGGER_STOPPED))
+						break;
+					if (event instanceof ClassPrepareEvent classPrepareEvent) {
+						TargetApplicationBreakpointRepresentation.getInstance()
+								.onClassPrepared(classPrepareEvent.referenceType());
+						TargetApplicationBreakpointRepresentation.getInstance().refreshBreakpoints();
+					} else if (event instanceof BreakpointEvent) {
+						DebugSession debugSession = new DebugSessionImpl(event);
+						Thread sessionThread = new Thread(debugSession);
+						sessionThread.setDaemon(true);
+						sessionThread.start();
+						try {
+							sessionThread.join();
+						} catch (InterruptedException ignored) {
+						}
 					}
 				}
+				eventSet.resume();
 			}
-			eventSet.resume();
-		}
 		} catch (com.sun.jdi.VMDisconnectedException e) {
-		    SimpleDebuggerLogger.info("Target application terminated. Debugger disconnected.");
+			SimpleDebuggerLogger.info("Target application terminated. Debugger disconnected.");
 		} finally {
-			SimpleDebuggerEventCollector.instance().collectDebugEvent(new DebugEvent<SimpleDebuggerEventType>(SimpleDebuggerEventType.USER_CLOSED_INSPECTION_SEANCE, null));
-			SimpleDebuggerEventCollector.instance().collectDebugEvent(new DebugEvent<SimpleDebuggerEventType>(SimpleDebuggerEventType.USER_CLOSED_DEBUG_WINDOW, null));
+			TargetApplicationRepresentation.getInstance().detachDebugger();
+			SimpleDebuggerEventCollector.instance().collectDebugEvent(new DebugEvent<SimpleDebuggerEventType>(
+					SimpleDebuggerEventType.USER_CLOSED_INSPECTION_SEANCE, null));
+			SimpleDebuggerEventCollector.instance().collectDebugEvent(
+					new DebugEvent<SimpleDebuggerEventType>(SimpleDebuggerEventType.USER_CLOSED_DEBUG_WINDOW, null));
 			DebuggerContext.context().setStatus(SimpleDebuggerStatus.DEBUGGER_STOPPED);
 		}
 	}
-	
+
 	private void startBreakpointMonitor() {
-	    Thread breakpointMonitor = new Thread(() -> {
-	        while (DebuggerContext.context().isRunning()) {
-	            TargetApplicationBreakpointRepresentation.getInstance()
-	                    .refreshPendingBreakpoints();
-
-	            try {
-	                Thread.sleep(500);
-	            } catch (InterruptedException e) {
-	                Thread.currentThread().interrupt();
-	                break;
-	            }
-	        }
-	    });
-
-	    breakpointMonitor.setName("Breakpoint Monitor");
-	    breakpointMonitor.setDaemon(true);
-	    breakpointMonitor.start();
+		Thread breakpointMonitor = new Thread(() -> {
+			while (DebuggerContext.context().isRunning()) {
+				TargetApplicationBreakpointRepresentation.getInstance().refreshPendingBreakpoints();
+				try {
+					Thread.sleep(500);
+				} catch (InterruptedException e) {
+					Thread.currentThread().interrupt();
+					break;
+				}
+			}
+		});
+		breakpointMonitor.setName("Breakpoint Monitor");
+		breakpointMonitor.setDaemon(true);
+		breakpointMonitor.start();
 	}
 
 	private void prepareDebug(EventQueue queue, String mainClassName) {
@@ -183,7 +180,6 @@ public class SimpleDebuggerWorkFlow {
 		ClassPrepareRequest classPrepareRequest = eventRequestManager.createClassPrepareRequest();
 		classPrepareRequest.addClassFilter(mainClassName);
 		classPrepareRequest.enable();
-
 		boolean preparing = true;
 		while (preparing) {
 			EventSet eventSet = null;
@@ -191,7 +187,6 @@ public class SimpleDebuggerWorkFlow {
 				eventSet = queue.remove();
 			} catch (InterruptedException ignored) {
 			}
-
 			if (Objects.nonNull(eventSet)) {
 				for (Event event : eventSet) {
 					if (event instanceof VMStartEvent) {
@@ -205,7 +200,6 @@ public class SimpleDebuggerWorkFlow {
 							firstLine = mainMethod.allLineLocations().get(0);
 						} catch (AbsentInformationException ignored) {
 						}
-
 						BreakpointRequest breakpointRequest = eventRequestManager.createBreakpointRequest(firstLine);
 						breakpointRequest.enable();
 						try {
@@ -226,11 +220,9 @@ public class SimpleDebuggerWorkFlow {
 
 	/** Factory for creating a debug workflow asynchronously */
 	public static class SimpleDebuggerWorkFlowFactory {
-
 		public static void createWorkflow(DebugConfiguration debugConfiguration,
 				OnWorkflowReadyListener onWorkflowReadyListener) {
 			SimpleDebuggerLogger.info("Starting debug workflow");
-
 			CompletableFuture.runAsync(() -> {
 				if (isDebugPortBusy(debugConfiguration.getPort())) {
 					DebuggerContext.context().setStatus(SimpleDebuggerStatus.DEBUGGER_WILL_NOT_START);
@@ -310,7 +302,6 @@ public class SimpleDebuggerWorkFlow {
 					MainWindow debugWindow = SimpleDebugerWindowsManager.instance().getOrCreateMainWindow();
 					debugWindow.showError("Cannot launch VM", ex.getMessage());
 				});
-
 			}
 			return virtualMachine;
 		}

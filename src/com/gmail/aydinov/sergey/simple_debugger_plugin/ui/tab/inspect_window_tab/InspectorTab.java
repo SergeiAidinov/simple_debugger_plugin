@@ -6,12 +6,9 @@ import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.details.UserIn
 import com.gmail.aydinov.sergey.simple_debugger_plugin.dto.ui_dto.inspection.AbstractInspectionDTO;
 
 public interface InspectorTab {
-
 	Composite getControl();
 
 	void showPage(AbstractInspectionDTO page);
-	void showFieldInfoPopupFromBackend(UserInstanceDetailsDTO userInstanceDetailsDTO);
-	
-//	public void setDtoToDisplay(UserInstanceDetailsDTO dtoToDisplay);
 
+	void showFieldInfoPopupFromBackend(UserInstanceDetailsDTO userInstanceDetailsDTO);
 }

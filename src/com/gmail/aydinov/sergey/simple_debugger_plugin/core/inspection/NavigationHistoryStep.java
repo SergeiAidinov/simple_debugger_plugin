@@ -1,12 +1,10 @@
 package com.gmail.aydinov.sergey.simple_debugger_plugin.core.inspection;
 
-import java.util.Objects;
 import java.util.Optional;
 
 import com.gmail.aydinov.sergey.simple_debugger_plugin.event.ui_event.AbstractUIEvent;
 
 public class NavigationHistoryStep {
-
 	private final int breadCrumbOrder;
 	private final long objectId;
 	private final AbstractUIEvent abstractUIEvent;
