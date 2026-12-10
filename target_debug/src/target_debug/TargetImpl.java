@@ -1,6 +1,7 @@
 package target_debug;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -28,11 +29,18 @@ public class TargetImpl implements Target {
 	private Set<String> emptySet = Collections.EMPTY_SET;
 	private List<String> emptyList = Collections.EMPTY_LIST;
 	private final Map<Object, Object> nullMap = new HashMap<Object, Object>();
+	private final List<Object> nullList = new ArrayList<Object>();
+	private final Set<Object> nullSet = new HashSet<Object>();
 	
 	public TargetImpl() {
 		nullMap.put(null, Integer.valueOf(42));
 		nullMap.put(Integer.valueOf(42), null);
 		nullMap.put(Integer.valueOf(43), "Forty two");
+		nullList.add(null);
+		nullList.add("Seventeen nine");
+		nullList.add(79);
+		nullSet.add(null);
+		nullSet.add("plugin");
 	}
 
 	@Override

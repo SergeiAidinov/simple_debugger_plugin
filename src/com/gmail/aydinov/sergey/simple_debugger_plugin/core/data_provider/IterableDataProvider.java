@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.NavigableMap;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -36,7 +37,7 @@ import com.sun.jdi.Value;
 public class IterableDataProvider implements TerminableDataProvider {
 	private final UniversalElementRepresentation iterableRepresentation;
 	private final InspectionHandlerContext inspectionHandlerContext;
-	private final NavigableMap<Integer, Value> elements = new ConcurrentSkipListMap<>();
+	private final NavigableMap<Integer, Optional<Value>> elements = new ConcurrentSkipListMap<>();
 	private final DebugEventCollector debugEventCollector = SimpleDebuggerEventCollector.instance();
 	private final AtomicInteger order = new AtomicInteger(0);
 	private final AtomicBoolean allElementsLoaded = new AtomicBoolean(false);
@@ -81,7 +82,7 @@ public class IterableDataProvider implements TerminableDataProvider {
 		if (readingInProgress.compareAndSet(false, true)) {
 			iterateThroughIterable();
 		}
-		NavigableMap<Integer, Value> selectedItems = waitForPageLoading();
+		NavigableMap<Integer, Optional<Value>> selectedItems = waitForPageLoading();
 		if (!currentRequestActive.get())
 			return;
 		ArrayPageDTO page = createPage(selectedItems);
@@ -94,10 +95,10 @@ public class IterableDataProvider implements TerminableDataProvider {
 				new DebugEvent<>(SimpleDebuggerEventTypes.SimpleDebuggerEventType.CLOSE_LOADING_POPUP, null));
 	}
 
-	private ArrayPageDTO createPage(NavigableMap<Integer, Value> selectedItems) {
+	private ArrayPageDTO createPage(NavigableMap<Integer, Optional<Value>> selectedItems) {
 		Map<Integer, UniversalElementRepresentation> entries = new LinkedHashMap<>();
-		for (Entry<Integer, Value> entry : selectedItems.entrySet()) {
-			Value value = entry.getValue();
+		for (Entry<Integer, Optional<Value>> entry : selectedItems.entrySet()) {
+			Value value = entry.getValue().orElse(null);
 			if (value instanceof ObjectReference objectReference) {
 				UniversalElementRepresentation representation = UniversalElementRepresentation.builder()
 						.objectReference(objectReference).referenceType(objectReference.referenceType())
@@ -108,10 +109,11 @@ public class IterableDataProvider implements TerminableDataProvider {
 						.build();
 				entries.put(entry.getKey(), representation);
 			} else {
+				String valueText = value == null ? "<null>" : String.valueOf(value);
 				UniversalElementRepresentation representation = UniversalElementRepresentation.builder()
-						.objectReference(null).referenceType(null).elementName(String.valueOf(value))
+						.objectReference(null).referenceType(null).elementName(valueText)
 						.elementType(UniversalElementRepresentation.UniversalElementType.COLLECTION_ELEMENT)
-						.valueCategory(DebugUtils.determineValueCategory(value)).value(String.valueOf(value))
+						.valueCategory(DebugUtils.determineValueCategory(value)).value(valueText)
 						.uniqueId(UUID.randomUUID()).build();
 				entries.put(entry.getKey(), representation);
 			}
@@ -119,8 +121,8 @@ public class IterableDataProvider implements TerminableDataProvider {
 		int fromIndex = pageNumber * DebugUtils.PAGE_SIZE;
 		int toIndex = Math.min(elements.size(), fromIndex + DebugUtils.PAGE_SIZE);
 		String collectionType = iterableRepresentation.getObjectReference().referenceType().name();
-		String elementType = elements.values().stream().filter(value -> value != null).findFirst()
-				.map(value -> value.type().name()).orElse(null);
+		String elementType = elements.values().stream().filter(Optional::isPresent).map(Optional::get)
+				.map(value -> value.type().name()).findFirst().orElse(null);
 		ArrayPageDTO page = ArrayPageDTO.builder().objectId(iterableRepresentation.getObjectReferenceId())
 				.elementName(iterableRepresentation.getElementName()).collectionType(collectionType)
 				.elementType(elementType).totalElements(totalEntries).currentPage(pageNumber).totalPages(totalPages)
@@ -156,7 +158,7 @@ public class IterableDataProvider implements TerminableDataProvider {
 									ref);
 						}
 						int index = order.getAndIncrement();
-						elements.put(index, next);
+						elements.put(index, Optional.ofNullable(next));
 					} catch (Exception ignored) {
 						break;
 					} finally {
@@ -206,11 +208,11 @@ public class IterableDataProvider implements TerminableDataProvider {
 		return hasNextMethod != null && nextMethod != null;
 	}
 
-	private NavigableMap<Integer, Value> waitForPageLoading() {
+	private NavigableMap<Integer, Optional<Value>> waitForPageLoading() {
 		if (pageNumber == null) {
 			pageNumber = 0;
 		}
-		NavigableMap<Integer, Value> selected;
+		NavigableMap<Integer, Optional<Value>> selected;
 		int lastSentPageNumber = -1;
 		while (currentRequestActive.get()) {
 			selected = elements.subMap(pageNumber * DebugUtils.PAGE_SIZE, true,
