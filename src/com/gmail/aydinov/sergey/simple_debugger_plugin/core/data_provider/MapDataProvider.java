@@ -65,7 +65,8 @@ public final class MapDataProvider implements TerminableDataProvider {
 	private final AtomicBoolean currentRequestActive = new AtomicBoolean(true);
 	private long dataProviderHolderId;
 
-	public MapDataProvider(long id, UniversalElementRepresentation mapRepresentation, InspectionHandlerContext inspectionHandlerContext) {
+	public MapDataProvider(long id, UniversalElementRepresentation mapRepresentation,
+			InspectionHandlerContext inspectionHandlerContext) {
 		dataProviderHolderId = id;
 		this.mapRepresentation = mapRepresentation;
 		this.inspectionHandlerContext = inspectionHandlerContext;
@@ -101,10 +102,9 @@ public final class MapDataProvider implements TerminableDataProvider {
 		} finally {
 			DataProvider.jdiAccessLock.unlock();
 		}
-		
 		NavigableMap<Integer, Entry<Value, Value>> selectedItems = waitForPageLoading();
 		if (!currentRequestActive.get())
-		    return;
+			return;
 		MapPageDTO<InnerElementRepresentationDTO, InnerElementRepresentationDTO> page = createPageOfMap(
 				mapRepresentation, selectedItems);
 		List<PairDTO<Integer, BreadCrumbDTO>> breadCrumbs = inspectionHandlerContext.getInspectionSeanceCache()
@@ -135,7 +135,7 @@ public final class MapDataProvider implements TerminableDataProvider {
 						final Value key = iterator.invokeMethod(thread, nextMethod, Collections.emptyList(),
 								ObjectReference.INVOKE_SINGLE_THREADED);
 						final Value value = mapRepresentation.getObjectReference().invokeMethod(thread, getMethod,
-								List.of(key), ObjectReference.INVOKE_SINGLE_THREADED);
+								Collections.singletonList(key), ObjectReference.INVOKE_SINGLE_THREADED);
 						if (key instanceof ObjectReference keyObjectReference)
 							inspectionHandlerContext.getInspectionSeanceCache().getLoadedPieces()
 									.put(keyObjectReference.uniqueID(), keyObjectReference);
@@ -220,27 +220,37 @@ public final class MapDataProvider implements TerminableDataProvider {
 		for (Integer order : sortedIndexes) {
 			Value keyValue = selectedItems.get(order).getKey();
 			Value valueValue = selectedItems.get(order).getValue();
-			if ((keyValue instanceof ObjectReference keyReference)
-					&& (valueValue instanceof ObjectReference valueReference)) {
-				List<UniversalElementRepresentation> keySubordinates = populateSubordinatesElements(keyReference);
-				List<UniversalElementRepresentation> valueSubordinates = populateSubordinatesElements(valueReference);
+			if ((keyValue == null || keyValue instanceof ObjectReference)
+					&& (valueValue == null || valueValue instanceof ObjectReference)) {
+				ObjectReference keyReference = (ObjectReference) keyValue;
+				ObjectReference valueReference = (ObjectReference) valueValue;
+				List<UniversalElementRepresentation> keySubordinates = keyReference == null ? Collections.emptyList()
+						: populateSubordinatesElements(keyReference);
+				List<UniversalElementRepresentation> valueSubordinates = valueReference == null
+						? Collections.emptyList()
+						: populateSubordinatesElements(valueReference);
 				List<InnerElementRepresentationDTO> keyEntries = keySubordinates.stream()
 						.map(e -> InnerElementRepresentationDTO.InnerElementRepresentationDTOFactory.fromElement(e))
 						.toList();
 				List<InnerElementRepresentationDTO> valueEntries = valueSubordinates.stream()
 						.map(e -> InnerElementRepresentationDTO.InnerElementRepresentationDTOFactory.fromElement(e))
 						.toList();
-				String keyValueText = DebugUtils.getObjectReferenceValueAsString(keyReference) + " ("
-						+ keyReference.type().name() + ", id=" + keyReference.uniqueID() + ")";
+				String keyValueText = keyReference == null ? "<null>"
+						: DebugUtils.getObjectReferenceValueAsString(keyReference) + " (" + keyReference.type().name()
+								+ ", id=" + keyReference.uniqueID() + ")";
 				ValueCategory keyCategory = DebugUtils.determineValueCategory(keyValue);
 				ValueCategory valueCategory = DebugUtils.determineValueCategory(valueValue);
-				String valueValueText = DebugUtils.getObjectReferenceValueAsString(valueReference) + " (id="
-						+ valueReference.uniqueID() + ")";
+				String valueValueText = valueReference == null ? "<null>"
+						: DebugUtils.getObjectReferenceValueAsString(valueReference) + " (id="
+								+ valueReference.uniqueID() + ")";
 				collectionElements.put(
-						new MapEntryDTO(null, keyValueText, keyReference.uniqueID(), keyCategory, keyEntries,
-								keyReference.type().name()),
-						new MapEntryDTO(DebugUtils.getObjectReferenceValueAsString(keyReference), valueValueText,
-								valueReference.uniqueID(), valueCategory, valueEntries, valueReference.type().name()));
+						new MapEntryDTO(null, keyValueText, keyReference == null ? -1L : keyReference.uniqueID(),
+								keyCategory, keyEntries, keyReference == null ? null : keyReference.type().name()),
+						new MapEntryDTO(
+								keyReference == null ? "<null>"
+										: DebugUtils.getObjectReferenceValueAsString(keyReference),
+								valueValueText, valueReference == null ? -1L : valueReference.uniqueID(), valueCategory,
+								valueEntries, valueReference == null ? null : valueReference.type().name()));
 			}
 		}
 		int fromIndex = pageNumber * DebugUtils.PAGE_SIZE;
@@ -274,16 +284,13 @@ public final class MapDataProvider implements TerminableDataProvider {
 				Thread.sleep(250);
 			} catch (InterruptedException ignored) {
 				Thread.currentThread().interrupt();
-			    break;
+				break;
 			}
 			if (((mapElements.size() / DebugUtils.PAGE_SIZE) > lastSentPageNumber)
 					&& ((mapElements.size() / DebugUtils.PAGE_SIZE) < pageNumber)) {
-				debugEventCollector.collectDebugEvent(new DebugEvent<>(
-				        SimpleDebuggerEventType.SHOW_LOADING_POPUP,
-				        TripletDTO.of(
-				                "Loading page: " + (mapElements.size() / DebugUtils.PAGE_SIZE),
-				                mapElements.size() / DebugUtils.PAGE_SIZE,
-				                dataProviderHolderId)));
+				debugEventCollector.collectDebugEvent(new DebugEvent<>(SimpleDebuggerEventType.SHOW_LOADING_POPUP,
+						TripletDTO.of("Loading page: " + (mapElements.size() / DebugUtils.PAGE_SIZE),
+								mapElements.size() / DebugUtils.PAGE_SIZE, dataProviderHolderId)));
 				lastSentPageNumber = mapElements.size() / DebugUtils.PAGE_SIZE;
 			}
 		}

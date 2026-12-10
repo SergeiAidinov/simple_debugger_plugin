@@ -43,11 +43,11 @@ public class PageableDataProviderHolderImpl implements PageableDataProviderHolde
 
 	@Override
 	public void stopDataProvider() {
-	    stopped.set(true);
-	    terminateCurrentRequest();
-	    thread.interrupt();
+		stopped.set(true);
+		terminateCurrentRequest();
+		thread.interrupt();
 	}
-	
+
 	@Override
 	public PageableDataProvider getDataProvider() {
 		return dataProvider;
