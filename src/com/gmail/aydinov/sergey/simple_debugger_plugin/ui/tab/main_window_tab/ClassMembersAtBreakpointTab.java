@@ -233,7 +233,9 @@ public class ClassMembersAtBreakpointTab {
 			public Image getImage(Object element) {
 				if (!(element instanceof InnerElementRepresentationDTO dto))
 					return null;
-				if (dto.getLevel() != 1 && index == 2 && dto.getElementType() == UniversalElementType.FIELD)
+				if (dto.getLevel() != 1 && index == 2 && dto.getElementType() == UniversalElementType.FIELD
+						&& dto.getValueCategory() != ValueCategory.MAP
+						&& dto.getValueCategory() != ValueCategory.COLLECTION)
 					return null;
 				Image img = imageExtractor.apply(dto);
 				if (img == null)
